@@ -104,6 +104,7 @@ export const footerColumns = [
       { href: "/plafondpanelen", label: "Plafondpanelen" },
       { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
       { href: "/montage", label: "Bevestiging" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/merken", label: "Merken" },
     ],
   },
@@ -111,6 +112,7 @@ export const footerColumns = [
     title: "Service",
     links: [
       { href: "/contact", label: "Contact" },
+      { href: "/toepassingen", label: "Toepassingen" },
       { href: "/offerte", label: "Offerte" },
       { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
       { href: "/staalaanvraag", label: "Kleurstalen" },
