@@ -1,4 +1,5 @@
 import { resolveColour } from "@/lib/catalog/colours";
+import { shopifyVariantPriceIncl } from "@/lib/catalog/length-price";
 import { enrichProduct, inferProfileType } from "@/lib/catalog/derive";
 import { initialLength, isRealListedLength, parseWorkingWidthMm } from "@/lib/catalog/measures";
 import { correctVariantImages } from "@/lib/catalog/variant-images";
@@ -312,7 +313,7 @@ function mapVariant(product: ShopifyProduct, variant: ShopifyVariant, index: num
     colorName: color,
     hex: colorHex(color, product.title),
     length,
-    price: Number.parseFloat(variant.price.amount) || 0,
+    price: shopifyVariantPriceIncl(variant.price.amount),
     inStock: variant.availableForSale,
     stockText: variant.availableForSale ? undefined : "Niet op voorraad",
     options: variant.selectedOptions,
@@ -384,6 +385,7 @@ export function mapShopifyProduct(
     productType: product.productType || undefined,
     tags: product.tags,
     source: "shopify",
+    priceBasis: "length-incl",
     profileType,
     sampleable: false,
     updatedAt: product.updatedAt,

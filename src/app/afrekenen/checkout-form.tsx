@@ -9,7 +9,7 @@ import { shippingEstimateBothCopy, VatBoth } from "@/components/brand/vat-price"
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { resolveCartLine, useCart } from "@/lib/cart";
-import { formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { formatPrice, roundMoney } from "@/lib/format";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -139,14 +139,15 @@ export function CheckoutForm({ klarna, riverty }: { klarna: boolean; riverty: bo
                 {lines.map((line) => {
                   const resolved = resolveCartLine(line);
                   if (!resolved) return null;
-                  const lineExcl = resolved.unitExcl * line.qty;
+                  const lineExcl = roundMoney(resolved.unitExcl * line.qty);
+                  const lineIncl = roundMoney(resolved.unitIncl * line.qty);
                   const detail = resolved.kind === "kozijn" ? resolved.skuLabel : line.variantSku;
                   return (
                     <li key={line.variantSku} className="flex items-start justify-between gap-4">
                       <span>
                         {resolved.name} · <ColourName value={resolved.colorName} /> · {detail} × {line.qty}
                       </span>
-                      <VatBoth incl={inclVat(lineExcl)} excl={lineExcl} className="text-[14px] font-bold" />
+                      <VatBoth incl={lineIncl} excl={lineExcl} className="text-[14px] font-bold" />
                     </li>
                   );
                 })}

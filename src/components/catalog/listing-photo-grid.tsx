@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { VatPrice } from "@/components/brand/vat-price";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { productAlt } from "@/lib/seo/alt";
@@ -56,7 +57,15 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
       <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
         {priced ? (
           <>
-            <VatPrice incl={incl} suffix={card.saleUnit === "sheet" ? " /plaat" : ""} />
+            <VatPrice incl={incl} labeled={false} />
+            <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
+              <span className="kg-vat-incl">
+                {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length, "incl")}
+              </span>
+              <span className="kg-vat-excl">
+                {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length, "excl")}
+              </span>
+            </span>
             <SquareMetrePrice incl={perM2} />
           </>
         ) : (

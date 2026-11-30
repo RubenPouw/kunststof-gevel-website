@@ -6,7 +6,7 @@ import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { HPL_SHEET_M2, parseMeters, sheetOrder } from "@/lib/area";
 import { VatPrice } from "@/components/brand/vat-price";
-import { formatNlNumber, inclVat } from "@/lib/format";
+import { exclVat, formatNlNumber, roundMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -15,13 +15,14 @@ const fieldClass =
 export function SheetCalculator({
   sheetM2 = HPL_SHEET_M2,
   colourLabel,
-  unitExcl = 0,
+  unitIncl = 0,
   onTake,
   onOrder,
 }: {
   sheetM2?: number;
   colourLabel?: string;
-  unitExcl?: number;
+  /** Price of one whole sheet, including VAT. */
+  unitIncl?: number;
   onTake?: (sheets: number) => void;
   onOrder?: (sheets: number) => void;
 }) {
@@ -93,10 +94,13 @@ export function SheetCalculator({
         <p className="mt-3 font-mono text-[14px]">
           {formatNlNumber(order.netM2, 3)} m² netto / {formatNlNumber(order.sheetM2, 3)} m² = {order.sheets}{" "}
           {order.sheets === 1 ? "plaat" : "platen"}
-          {unitExcl > 0 ? (
+          {unitIncl > 0 ? (
             <>
               {" · "}
-              <VatPrice incl={inclVat(order.sheets * unitExcl)} excl={order.sheets * unitExcl} />
+              <VatPrice
+                incl={roundMoney(order.sheets * unitIncl)}
+                excl={roundMoney(order.sheets * exclVat(unitIncl))}
+              />
             </>
           ) : (
             ""

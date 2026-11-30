@@ -156,17 +156,17 @@ test("length price is the stored price of the full length, not a per-metre rate"
   assert.equal(offer?.incl, stored);
   assert.equal(offer?.length, "6 m");
   assert.notEqual(offer?.incl, stored / 6);
-  assert.equal(lengthCaption(offer?.length, "incl"), "Per lengte van 600 cm, incl. btw");
-  assert.equal(lengthCaption(offer?.length, "excl"), "Per lengte van 600 cm, excl. btw");
-  assert.equal(lengthCaption("5 m", "incl"), "Per lengte van 500 cm, incl. btw");
+  assert.equal(lengthCaption(offer?.length, "incl"), "per lengte van 600 cm incl. btw");
+  assert.equal(lengthCaption(offer?.length, "excl"), "per lengte van 600 cm excl. btw");
+  assert.equal(lengthCaption("5 m", "incl"), "per lengte van 500 cm incl. btw");
 });
 
 test("captions use the real length, including millimetres and a whole sheet", () => {
-  assert.equal(lengthCaption("600 cm", "incl"), "Per lengte van 600 cm, incl. btw");
-  assert.equal(lengthCaption("6000 mm", "incl"), "Per lengte van 600 cm, incl. btw");
-  assert.equal(lengthCaption("1096 mm", "incl"), "Per lengte van 109,6 cm, incl. btw");
-  assert.equal(lengthCaption("3050 × 1300 mm", "incl"), "Per plaat van 3050 × 1300 mm, incl. btw");
-  assert.equal(lengthCaption("stuk", "incl"), "Prijs is de hele productlengte, incl. btw");
+  assert.equal(lengthCaption("600 cm", "incl"), "per lengte van 600 cm incl. btw");
+  assert.equal(lengthCaption("6000 mm", "incl"), "per lengte van 600 cm incl. btw");
+  assert.equal(lengthCaption("1096 mm", "incl"), "per lengte van 109,6 cm incl. btw");
+  assert.equal(lengthCaption("3050 × 1300 mm", "incl"), "per plaat van 3050 × 1300 mm incl. btw");
+  assert.equal(lengthCaption("stuk", "incl"), "per stuk incl. btw");
 });
 
 test("a panel without a price does not invent one", () => {
@@ -251,7 +251,7 @@ test("Zierer strips count and a corner piece does not", () => {
   );
   const strip = picked.products.find((product) => product.slug === "zierer-steenstrip");
   assert.equal(lengthOffer(strip!)?.incl, 305.99);
-  assert.equal(lengthCaption(lengthOffer(strip!)?.length, "incl"), "Per lengte van 109,6 cm, incl. btw");
+  assert.equal(lengthCaption(lengthOffer(strip!)?.length, "incl"), "per lengte van 109,6 cm incl. btw");
 });
 
 test("brands without panels and blocked brands get no block", () => {
@@ -430,7 +430,7 @@ test("HPL sheets are cards, duplicates collapse, and a 2 mm offcut stays out", (
   assert.equal(compact.products[0]?.slug, "hpl-plaat-antraciet");
   assert.equal(compact.products.some((product) => /brandvertragend|\bFR\b/.test(product.name)), false);
   assert.equal(lengthOffer(compact.products[0])?.incl, 211.86);
-  assert.equal(lengthCaption(lengthOffer(compact.products[0])?.length, "incl"), "Per plaat van 3050 × 1300 mm, incl. btw");
+  assert.equal(lengthCaption(lengthOffer(compact.products[0])?.length, "incl"), "per plaat van 3050 × 1300 mm incl. btw");
   const milyt = pickBrandProfiles(sheets, { slug: "hpl", name: "HPL" });
   assert.deepEqual(
     milyt.products.map((product) => product.slug),

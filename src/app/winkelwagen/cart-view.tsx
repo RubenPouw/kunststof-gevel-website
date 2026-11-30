@@ -10,7 +10,8 @@ import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { resolveCartLine, useCart } from "@/lib/cart";
-import { formatLengthMm, formatNlNumber, formatPrice, inclVat } from "@/lib/format";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
+import { formatLengthMm, formatNlNumber, formatPrice, inclVat, roundMoney } from "@/lib/format";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { buildMontageQuoteDraft, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
 import { cn } from "@/lib/utils";
@@ -145,9 +146,16 @@ export function CartView() {
                       />
                       <p className="text-right font-mono text-[14px] tabular-nums">
                         <VatPrice
-                          incl={inclVat(resolved.unitExcl * line.qty)}
-                          excl={resolved.unitExcl * line.qty}
+                          incl={roundMoney(resolved.unitIncl * line.qty)}
+                          excl={roundMoney(resolved.unitExcl * line.qty)}
+                          labeled={false}
                         />
+                        {resolved.kind === "product" ? (
+                          <span className="kg-vat mt-1 block text-[12px] text-kg-text-2">
+                            <span className="kg-vat-incl">{lengthCaption(resolved.length, "incl")}</span>
+                            <span className="kg-vat-excl">{lengthCaption(resolved.length, "excl")}</span>
+                          </span>
+                        ) : null}
                       </p>
                       <p
                         className="text-right font-mono text-[13px] whitespace-nowrap"
