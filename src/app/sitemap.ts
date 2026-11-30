@@ -8,6 +8,7 @@ import { staticBrands } from "@/lib/catalog/static";
 import { getCatalog } from "@/lib/catalog";
 import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { clusterList } from "@/data/seo/kozijn-cluster";
+import { BE_LEAD_PATH } from "@/lib/be-lead";
 import { CONTENT_UPDATED } from "@/lib/seo/dates";
 
 export const revalidate = 3600;
@@ -39,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/staalaanvraag",
     "/offerte",
     "/offerte-montage",
+    BE_LEAD_PATH,
     ...clusterList.map((page) => page.path),
     "/contact",
     "/zakelijk",

@@ -18,6 +18,12 @@ import { resolveStaalLine, type StaalRequest } from "@/lib/staal/validate";
 import type { StaalTree } from "@/lib/staal/tree";
 import type { LeadAttachment } from "@/lib/mail";
 import {
+  belgiumLeadMail,
+  BE_LEAD_SOURCE,
+  validateBelgiumLead,
+  type BelgiumLeadInput,
+} from "@/lib/be-lead";
+import {
   projectQuoteMail,
   projectQuoteName,
   PROJECT_QUOTE_SOURCE,
@@ -389,6 +395,36 @@ export async function submitProjectQuoteLead(
     text: projectQuoteMail(input, { reference: ref, photoNames }).join("\n"),
     note: `Bron: ${PROJECT_QUOTE_SOURCE}. ${ref}. ${name}. Postcode: ${input.postcode.trim() || "-"}. Huisnummer: ${input.huisnummer.trim() || "-"}.`,
     attachments,
+  });
+  if (deliveryError) return { ok: false, error: deliveryError };
+  return { ok: true, reference: ref, quiet: false };
+}
+
+export async function submitBelgiumLead(
+  input: BelgiumLeadInput,
+): Promise<{ ok: true; reference: string; quiet: boolean } | { ok: false; error: string }> {
+  if (input.companyWebsite.trim()) {
+    return { ok: true, reference: "SKIP", quiet: true };
+  }
+
+  const error = validateBelgiumLead(input);
+  if (error) return { ok: false, error };
+
+  const ref = `BE-${Date.now().toString(36).toUpperCase()}`;
+  console.info("[be-landingspagina]", {
+    reference: ref,
+    postcode: input.postcode.trim(),
+    brand: input.brand.trim(),
+    customerType: input.customerType.trim(),
+  });
+
+  const deliveryError = await deliverLead({
+    email: input.email,
+    name: input.name,
+    phone: input.phone,
+    subject: `${BE_LEAD_SOURCE} ${ref}`,
+    text: belgiumLeadMail(input, { reference: ref }).join("\n"),
+    note: `Bron: ${BE_LEAD_SOURCE}. ${ref}. ${input.name.trim()}. ${input.postcode.trim()} ${input.city.trim()}. ${input.brand.trim()}. ${input.customerType.trim()}.`,
   });
   if (deliveryError) return { ok: false, error: deliveryError };
   return { ok: true, reference: ref, quiet: false };
