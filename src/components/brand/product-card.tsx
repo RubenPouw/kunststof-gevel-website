@@ -4,6 +4,7 @@ import { ProductPhoto } from "@/components/brand/product-photo";
 import { VatPrice } from "@/components/brand/vat-price";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { productHasPrice } from "@/lib/catalog/helpers";
 import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
@@ -52,7 +53,21 @@ export function ProductCard({
           {delivery}
         </p>
         <div className="mt-1 font-mono text-[14px]">
-          {productHasPrice(product) ? <VatPrice incl={incl} /> : "Prijs op aanvraag"}
+          {productHasPrice(product) ? (
+            <>
+              <VatPrice incl={incl} labeled={false} />
+              <span className="kg-vat mt-1 block text-[12px] text-kg-text-2">
+                <span className="kg-vat-incl">
+                  {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "incl")}
+                </span>
+                <span className="kg-vat-excl">
+                  {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "excl")}
+                </span>
+              </span>
+            </>
+          ) : (
+            "Prijs op aanvraag"
+          )}
         </div>
         <div className={cn("mt-2 flex gap-2", showSample && color ? "flex-col sm:flex-row" : "")}>
           <Link

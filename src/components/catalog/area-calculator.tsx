@@ -6,7 +6,7 @@ import { VatPrice } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { facadeOrder, FACADE_WASTE, parseMeters } from "@/lib/area";
-import { formatNlNumber, inclVat } from "@/lib/format";
+import { exclVat, formatNlNumber, roundMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -16,7 +16,7 @@ export function AreaCalculator({
   panelsPerM2,
   lengthLabel,
   colourLabel,
-  unitExcl,
+  unitIncl,
   assumedLength = false,
   onTake,
   onOrder,
@@ -24,7 +24,8 @@ export function AreaCalculator({
   panelsPerM2: number;
   lengthLabel: string;
   colourLabel?: string;
-  unitExcl: number;
+  /** Price of one whole length, including VAT. The same figure as the Shopify variant. */
+  unitIncl: number;
   assumedLength?: boolean;
   onTake: (panels: number) => void;
   onOrder: (panels: number) => void;
@@ -98,14 +99,18 @@ export function AreaCalculator({
           {formatNlNumber(order.grossM2, 1)} m² bruto
           {order.openingsM2 > 0 ? ` minus ${formatNlNumber(order.openingsM2, 1)} m² openingen` : ""} ={" "}
           {formatNlNumber(order.netM2, 1)} m². Met {wastePct}% snijverlies: {order.panels} panelen van{" "}
-          {lengthLabel} · <VatPrice incl={inclVat(order.panels * unitExcl)} excl={order.panels * unitExcl} />
+          {lengthLabel} ·{" "}
+          <VatPrice
+            incl={roundMoney(order.panels * unitIncl)}
+            excl={roundMoney(order.panels * exclVat(unitIncl))}
+          />
         </p>
       ) : (
         <p className="mt-3 border border-kg-navy px-3 py-2 text-[14px] text-kg-navy" role="alert">
           {order.error}
         </p>
       )}
-      {unitExcl > 0 ? (
+      {unitIncl > 0 ? (
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"

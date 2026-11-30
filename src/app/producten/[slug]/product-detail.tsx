@@ -22,6 +22,8 @@ import { getDefaultVariant } from "@/lib/catalog/helpers";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
 import { productHasPrice, profileRole } from "@/lib/catalog/helpers";
 import { colourOptionText } from "@/lib/catalog/colours";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
+import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
 import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
@@ -93,10 +95,15 @@ export function ProductDetail({
   const coverage = sheet ? undefined : selected.panelsPerM2;
   const canBuy = productHasPrice(product) && selected.price > 0;
   const unitExcl = exclVat(selected.price);
-  const priceM2Excl = canBuy && coverage ? unitExcl * coverage : undefined;
-  const priceM2Incl = canBuy && coverage ? selected.price * coverage : undefined;
-  const sheetM2Excl = canBuy && sheet && product.sheetM2 ? unitExcl / product.sheetM2 : undefined;
-  const sheetM2Incl = canBuy && sheet && product.sheetM2 ? selected.price / product.sheetM2 : undefined;
+  const priceM2Incl = canBuy
+    ? pricePerSquareMetre({
+        priceIncl: selected.price,
+        workingWidthMm: sheet ? undefined : product.workingWidthMm,
+        length: sheet ? undefined : selected.length,
+        sheetM2: sheet ? product.sheetM2 : undefined,
+      })
+    : undefined;
+  const priceM2Excl = priceM2Incl ? exclVat(priceM2Incl) : undefined;
   const status = stockLabel(selected.inStock, selected.stockText);
   const skuShort = selected.sku.replace(/-3M$/, "");
   const measure = describeMeasure(product.name, selected.length, product.workingWidthMm);
@@ -252,29 +259,16 @@ export function ProductDetail({
               <GoogleReviewInline className="mt-2" />
               <p className="mt-1 text-[14px] text-kg-text-2">
                 {canBuy ? (
-                  sheet ? (
-                    <span className="kg-vat">
-                      <span className="kg-vat-incl">
-                        incl. btw /plaat
-                        {sheetM2Incl ? ` · ${formatPrice(sheetM2Incl)} /m² incl. btw op de hele plaat` : ""}
-                      </span>
-                      <span className="kg-vat-excl">
-                        excl. btw /plaat
-                        {sheetM2Excl ? ` · ${formatPrice(sheetM2Excl)} /m² excl. btw op de hele plaat` : ""}
-                      </span>
+                  <span className="kg-vat">
+                    <span className="kg-vat-incl">
+                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "incl")}
+                      {priceM2Incl ? ` · ${formatPrice(priceM2Incl)} /m² incl. btw` : ""}
                     </span>
-                  ) : (
-                    <span className="kg-vat">
-                      <span className="kg-vat-incl">
-                        incl. btw /paneel
-                        {priceM2Incl ? ` · ${formatPrice(priceM2Incl)} /m² incl. btw` : ""}
-                      </span>
-                      <span className="kg-vat-excl">
-                        excl. btw /paneel
-                        {priceM2Excl ? ` · ${formatPrice(priceM2Excl)} /m² excl. btw` : ""}
-                      </span>
+                    <span className="kg-vat-excl">
+                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "excl")}
+                      {priceM2Excl ? ` · ${formatPrice(priceM2Excl)} /m² excl. btw` : ""}
                     </span>
-                  )
+                  </span>
                 ) : (
                   "Niet online te bestellen"
                 )}
@@ -400,7 +394,7 @@ export function ProductDetail({
             <SheetCalculator
               sheetM2={product.sheetM2}
               colourLabel={selected.colorName}
-              unitExcl={canBuy ? unitExcl : 0}
+              unitIncl={canBuy ? selected.price : 0}
               onTake={(count) => setQty(count)}
               onOrder={(count) => onAdd(count)}
             />
@@ -409,7 +403,7 @@ export function ProductDetail({
               panelsPerM2={coverage}
               lengthLabel={formatLengthMm(selected.length)}
               colourLabel={selected.colorName}
-              unitExcl={canBuy ? unitExcl : 0}
+              unitIncl={canBuy ? selected.price : 0}
               assumedLength={Boolean(selected.lengthAssumed)}
               onTake={(panels) => setQty(panels)}
               onOrder={(panels) => onAdd(panels)}
