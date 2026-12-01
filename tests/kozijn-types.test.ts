@@ -239,7 +239,8 @@ test("a product without a gallery file keeps a real Shopify photo", () => {
       variants: [{ image: undefined }],
     },
   ]);
-  assert.match(filled[0]?.images[0]?.url ?? "", /paneelprofieltotaal\.jpg/);
+  assert.equal(filled[0]?.images.length, 0);
+  assert.equal(JSON.stringify(filled).includes("0432/1148/9446"), false);
   assert.equal(filled[1]?.images[0]?.url, "https://cdn.shopify.com/s/files/1/1091/6698/5554/files/FM2233.jpg");
   assert.equal(filled[2]?.images[0]?.url, "https://cdn.shopify.com/s/files/1/1091/6698/5554/files/FM2233.jpg");
   assert.equal(filled[2]?.images[0]?.alt, "Eindkap+connector links voor 2815 (5st)");

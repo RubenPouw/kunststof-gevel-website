@@ -1,6 +1,7 @@
 import { cache } from "react";
 
 import { enrichProduct } from "@/lib/catalog/derive";
+import { applySellingPrices } from "@/lib/catalog/length-price";
 import { withManuals } from "@/lib/catalog/manuals";
 import { findListedProduct } from "@/lib/catalog/dedupe";
 import { correctVariantImages } from "@/lib/catalog/variant-images";
@@ -139,7 +140,9 @@ function withColourLabels(data: CatalogData): CatalogData {
   const products = withKozijnPhotos(
     data.products
       .filter((product) => !isHiddenOnKunststofGevel(product))
-      .map((product) => withManuals(enrichProduct({ ...product, category: resolvePublicCategory(product) }))),
+      .map((product) =>
+        applySellingPrices(withManuals(enrichProduct({ ...product, category: resolvePublicCategory(product) }))),
+      ),
   );
   if (data.source === "static") return { ...data, products };
   return { ...data, products, brands: brandsFromProducts(products) };

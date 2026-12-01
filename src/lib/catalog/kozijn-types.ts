@@ -1,5 +1,3 @@
-import { canonicalHandle } from "@/lib/catalog/text-rules";
-
 type Photo = { url: string; alt: string };
 
 type PhotoProduct = {
@@ -125,31 +123,6 @@ export function productPhoto(product: {
   return product.variants?.find((variant) => variant.image?.url)?.image;
 }
 
-/**
- * Same Milin articles, photographed in Shopify, where this shop's row has no file.
- * Paneelprofiel, zelfklevend schuim and the PVC plaat ship without a gallery image.
- */
-const PHOTO_FALLBACK: Record<string, string> = {
-  "paneelprofiel-100x24-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/paneelprofieltotaal.jpg?v=1748204000",
-  "paneelprofiel-100x24-mm-wit":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/paneelprofieltotaal_4fc53f96-bc95-4268-aca3-b0210f0a47a6.jpg?v=1748204005",
-  "zelfklevend-schuim-3000-x-1000-x-17-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/sks0.jpg?v=1748203941",
-  "zelfklevend-schuim-3000-x-1000-x-20-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/sks0.jpg?v=1748203941",
-  "zelfklevend-schuim-3000-x-1000-x-21-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/sks0.jpg?v=1748203941",
-  "zelfklevend-schuim-3000-x-1000-x-22-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/sks0.jpg?v=1748203941",
-  "pvc-plaat-3000-x-1500-x-1-5-mm":
-    "https://cdn.shopify.com/s/files/1/0432/1148/9446/products/pvc0.jpg?v=1748203942",
-};
-
-function fallbackUrl(slug: string) {
-  return PHOTO_FALLBACK[slug] ?? PHOTO_FALLBACK[canonicalHandle(slug)];
-}
-
 function tokens(value: string) {
   return value.toLowerCase().split(/[^a-z0-9]+/).filter((part) => part.length > 2);
 }
@@ -174,7 +147,7 @@ function familyKey(product: PhotoProduct) {
   return undefined;
 }
 
-/** Fill listing and product photos from a real Shopify file when the row has none. */
+/** Fill a missing gallery from another article in the same type, only when that file is already in this catalog. */
 export function withKozijnPhotos<T extends PhotoProduct>(products: T[]): T[] {
   const pool = new Map<string, { name: string; image: Photo }[]>();
   for (const product of products) {
@@ -190,8 +163,6 @@ export function withKozijnPhotos<T extends PhotoProduct>(products: T[]): T[] {
     if (productPhoto(product)) return product;
     const key = familyKey(product);
     if (!key) return product;
-    const known = fallbackUrl(product.slug);
-    if (known) return stamp(product, { url: known, alt: product.name });
     let best: { name: string; image: Photo; score: number } | undefined;
     for (const candidate of pool.get(key) ?? []) {
       const score = overlap(product.name, candidate.name);

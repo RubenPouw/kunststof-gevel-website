@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { BrandRow } from "@/components/catalog/brand-row";
 import { ListingCard } from "@/components/catalog/listing-card";
 import { KozijnTypeTiles } from "@/components/catalog/kozijn-type-tiles";
 import { ActiveFilterChips, ListingFiltersPanel } from "@/components/catalog/listing-filters";
@@ -200,18 +199,11 @@ export function ProductListing({
   const productWord = total === 1 ? "product" : "producten";
 
   return (
-    <div>
+    <div id="producten" className="scroll-mt-[calc(var(--kg-chrome)+16px)]">
       <KozijnTypeTiles
         facets={facets}
         filters={filters}
         basePath={basePath}
-        presentation={presentation}
-        onFilter={onFilter}
-      />
-      <BrandRow
-        brands={brands}
-        basePath={basePath}
-        filters={filters}
         presentation={presentation}
         onFilter={onFilter}
       />

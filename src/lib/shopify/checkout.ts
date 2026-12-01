@@ -4,6 +4,7 @@ import { hasPurchasePrice } from "@/lib/catalog/text-rules";
 import type { ProductVariant } from "@/lib/catalog/types";
 import { site } from "@/lib/site";
 
+import { activeMontageLine, montageAttribute } from "@/lib/montage-choice";
 import { adsCheckoutAttributes } from "@/lib/tracking/checkout-attrs";
 import type { AdsState } from "@/lib/tracking/identity";
 
@@ -42,8 +43,18 @@ export type CheckoutCustomer = {
   reference?: string;
   deliveryDate?: string;
   pickup?: boolean;
+  /** Only BE when Shopify localization already lists Belgium. */
+  country?: "NL" | "BE";
   payment?: "checkout" | "rekening" | "klarna" | "riverty";
 };
+
+export function storefrontCountryCode(country: "NL" | "BE" | undefined): "NL" | "BE" {
+  return country === "BE" ? "BE" : "NL";
+}
+
+export function shopifyCountryName(country: "NL" | "BE" | undefined) {
+  return country === "BE" ? "Belgium" : "Netherlands";
+}
 
 export type CheckoutResult =
   | { ok: true; checkoutUrl: string }
@@ -115,6 +126,7 @@ async function createStorefrontCart(input: {
   lines: { merchandiseId: string; quantity: number }[];
   customer: CheckoutCustomer;
   note: string;
+  montageLine: string;
   ads?: AdsState | null;
 }) {
   const phone = toE164(input.customer.phone);
@@ -127,7 +139,7 @@ async function createStorefrontCart(input: {
       note: input.note,
       buyerIdentity: {
         email: input.customer.email.trim(),
-        countryCode: "NL",
+        countryCode: storefrontCountryCode(input.customer.country),
         ...(phone ? { phone } : {}),
       },
       attributes: [
@@ -140,6 +152,7 @@ async function createStorefrontCart(input: {
           ? [{ key: "Bedrijf", value: input.customer.company.trim() }]
           : []),
         { key: "Bron", value: "kunststof-gevel.nl" },
+        ...montageAttribute(input.montageLine),
         ...adsCheckoutAttributes(input.ads),
       ],
     },
@@ -162,6 +175,7 @@ async function createAdminDraft(input: {
   lines: { merchandiseId: string; quantity: number; name: string }[];
   customer: CheckoutCustomer;
   note: string;
+  montageLine: string;
   ads?: AdsState | null;
 }) {
   const config = getShopifyConfig();
@@ -185,7 +199,10 @@ async function createAdminDraft(input: {
         email: input.customer.email.trim(),
         phone,
         note: input.note,
-        note_attributes: adsCheckoutAttributes(input.ads).map((item) => ({ name: item.key, value: item.value })),
+        note_attributes: [
+          ...montageAttribute(input.montageLine).map((item) => ({ name: item.key, value: item.value })),
+          ...adsCheckoutAttributes(input.ads).map((item) => ({ name: item.key, value: item.value })),
+        ],
         tags: "kunststof-gevel.nl",
         shipping_address: {
           first_name: firstName,
@@ -193,7 +210,7 @@ async function createAdminDraft(input: {
           address1: input.customer.address.trim(),
           city: input.customer.city.trim(),
           zip: input.customer.postcode.trim(),
-          country: "Netherlands",
+          country: shopifyCountryName(input.customer.country),
           phone,
           company: input.customer.company?.trim() || undefined,
         },
@@ -218,9 +235,11 @@ async function createKozijnCartCheckout(
     lines: CheckoutLineInput[];
     customer: CheckoutCustomer;
     montage: boolean;
+    montageKeuze?: string | null;
     ads?: AdsState | null;
   },
   kozijnLines: CheckoutLineInput[],
+  montageLine: string,
 ): Promise<CheckoutResult> {
   const priced = kozijnLines.map((line) => {
     const order = priceKozijnOrder(line.kozijnLayout ?? "", line.kozijnQuery ?? "");
@@ -279,7 +298,7 @@ async function createKozijnCartCheckout(
     "Bestelling via kunststof-gevel.nl",
     "Kozijn op maat. Het bedrag hoort bij de samenstelling en is opnieuw berekend bij het afrekenen.",
     ...kozijnen.map((line) => line.summary),
-    input.montage ? "Klant wil montage meerekenen. Montage zit niet in deze betaling en loopt via de offerte." : "",
+    montageLine,
     `Betaling: ${paymentLabel}`,
     input.customer.pickup ? "Afhalen in de showroom in Hedel, op afspraak" : "Bezorgen",
     input.customer.reference ? `Referentie: ${input.customer.reference}` : "",
@@ -298,14 +317,17 @@ async function createKozijnCartCheckout(
     email: input.customer.email,
     phone,
     note,
-    noteAttributes: adsCheckoutAttributes(input.ads).map((item) => ({ name: item.key, value: item.value })),
+    noteAttributes: [
+      ...montageAttribute(montageLine).map((item) => ({ name: item.key, value: item.value })),
+      ...adsCheckoutAttributes(input.ads).map((item) => ({ name: item.key, value: item.value })),
+    ],
     shippingAddress: {
       first_name: firstName,
       last_name: lastName,
       address1: input.customer.address.trim(),
       city: input.customer.city.trim(),
       zip: input.customer.postcode.trim(),
-      country: "Netherlands",
+      country: shopifyCountryName(input.customer.country),
       phone,
       company: input.customer.company?.trim() || undefined,
     },
@@ -328,19 +350,21 @@ export async function createShopifyCheckout(input: {
   lines: CheckoutLineInput[];
   customer: CheckoutCustomer;
   montage: boolean;
+  montageKeuze?: string | null;
   ads?: AdsState | null;
 }): Promise<CheckoutResult> {
   if (!input.lines.length) {
     return failure("De winkelwagen is leeg.");
   }
   const kozijnLines = input.lines.filter((line) => line.kind === "kozijn");
+  const montageLine = activeMontageLine(input.montageKeuze, input.montage);
   if (kozijnLines.length) {
     if (!kozijnCheckoutEnabled()) {
       return failure(
         `Kozijnen op maat lopen via de offerte, niet via deze betaling. Bel ${site.phone} of haal het kozijn uit de winkelwagen.`,
       );
     }
-    return createKozijnCartCheckout(input, kozijnLines);
+    return createKozijnCartCheckout(input, kozijnLines, montageLine);
   }
 
   if (!getShopifyConfig()) {
@@ -373,7 +397,7 @@ export async function createShopifyCheckout(input: {
   }[input.customer.payment ?? "checkout"];
   const note = [
     "Bestelling via kunststof-gevel.nl",
-    input.montage ? "Klant wil montage meerekenen. Montage zit niet in deze betaling en loopt via de offerte." : "",
+    montageLine,
     `Betaling: ${paymentLabel}`,
     input.customer.pickup ? "Afhalen in de showroom in Hedel, op afspraak" : "Bezorgen",
     input.customer.reference ? `Referentie: ${input.customer.reference}` : "",
@@ -387,7 +411,13 @@ export async function createShopifyCheckout(input: {
     .join("\n");
 
   try {
-    const cart = await createStorefrontCart({ lines, customer: input.customer, note, ads: input.ads });
+    const cart = await createStorefrontCart({
+      lines,
+      customer: input.customer,
+      note,
+      montageLine,
+      ads: input.ads,
+    });
     if (cart.ok) return cart;
     console.error("[checkout] Storefront", cart.error);
   } catch (error) {
@@ -396,7 +426,13 @@ export async function createShopifyCheckout(input: {
 
   if (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN?.trim()) {
     try {
-      const draft = await createAdminDraft({ lines, customer: input.customer, note, ads: input.ads });
+      const draft = await createAdminDraft({
+        lines,
+        customer: input.customer,
+        note,
+        montageLine,
+        ads: input.ads,
+      });
       if (draft.ok) return draft;
       console.error("[checkout] Admin draft", draft.error);
     } catch (error) {

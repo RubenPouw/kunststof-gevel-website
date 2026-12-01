@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
+import { OrderHistory } from "@/components/account/order-history";
 import { buttonVariants } from "@/components/ui/button";
 import { useAccount } from "@/lib/account";
 import { cn } from "@/lib/utils";
@@ -63,8 +64,10 @@ export function AccountPanel() {
       </div>
       <p className="mt-3 max-w-xl text-[15px] text-kg-text-2">
         Dit account leeft in uw browser. Offertes en stalen die u hier aanvraagt, komen op deze lijst.
-        Shopify-bestellingen en betaling volgen later.
+        Bestellingen haalt u op bij Shopify. Opnieuw bestellen zet die regels in uw winkelwagen.
       </p>
+
+      <OrderHistory email={user.email} />
 
       <form onSubmit={onSave} className="mt-8 grid gap-4 border border-kg-lijn bg-white p-6 sm:grid-cols-2">
         <label className="grid gap-1.5 text-[13px] font-medium">

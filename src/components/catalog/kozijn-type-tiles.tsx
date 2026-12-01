@@ -21,7 +21,7 @@ export function KozijnTypeTiles({
   onFilter: (event: React.MouseEvent<HTMLAnchorElement>, patch: ListingFilterPatch) => void;
 }) {
   if (basePath.split("?")[0] !== "/kozijnafwerking") return null;
-  const tiles = facets.kozijnTypes.filter((item) => item.image?.url);
+  const tiles = facets.kozijnTypes;
   if (tiles.length < 2) return null;
   const selected = selectedKozijnTypes(filters);
   const system = selectedEindkapSystems(filters);

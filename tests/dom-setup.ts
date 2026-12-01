@@ -27,6 +27,9 @@ const names = [
   "HTMLButtonElement",
   "HTMLAnchorElement",
   "HTMLDivElement",
+  "HTMLSelectElement",
+  "HTMLInputElement",
+  "HTMLOptionElement",
 ];
 
 setGlobal("window", dom);

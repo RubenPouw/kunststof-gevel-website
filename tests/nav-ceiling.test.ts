@@ -9,10 +9,19 @@ import { listingRewriteTarget } from "../src/lib/catalog/paths.ts";
 import { labelForProductGroup, type Product } from "../src/lib/catalog/types.ts";
 import { sortProducts } from "../src/lib/catalog/listing.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
-import { kozijnNav, productNav, shopNav } from "../src/lib/site.ts";
+import { GROUPS } from "../src/lib/kozijnen/layouts.ts";
+import { activeNavHref, kozijnNav, productNav, shopNav } from "../src/lib/site.ts";
 
 const PRODUCT_HREFS = ["/gevelbekleding", "/plafondpanelen", "/boeidelen", "/hpl-plaat", "/montage"];
-const KOZIJN_HREFS = ["/kunststof-kozijnen", "/kozijnafwerking", "/kunststof-vensterbank", "/gevel-en-kozijnen-renoveren"];
+const KOZIJN_HREFS = [
+  "/kunststof-kozijnen",
+  "/kunststof-kozijnen/ramen",
+  "/kunststof-kozijnen/schuifpuien",
+  "/kunststof-kozijnen/deuren",
+  "/kozijnafwerking",
+  "/kunststof-vensterbank",
+  "/gevel-en-kozijnen-renoveren",
+];
 
 test("categories sit under Producten and kozijnen has its own menu", () => {
   const underProducts = productNav.map((item) => item.href);
@@ -26,7 +35,11 @@ test("categories sit under Producten and kozijnen has its own menu", () => {
   );
   assert.deepEqual(
     kozijnNav.map((item) => item.label),
-    ["Kozijnen (overzicht)", "Kozijnafwerking", "Vensterbanken", "Gevel en kozijnen"],
+    ["Kozijnen (overzicht)", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Vensterbanken", "Gevel en kozijnen"],
+  );
+  assert.deepEqual(
+    kozijnNav.slice(1, 4).map((item) => ({ href: item.href, label: item.label })),
+    GROUPS.map((group) => ({ href: group.href, label: group.title })),
   );
   const top = shopNav.map((item) => item.href);
   for (const href of [...PRODUCT_HREFS, ...KOZIJN_HREFS]) {
@@ -49,6 +62,16 @@ test("the kozijnen hub links to kozijnafwerking in the subnav and as a tile", ()
   assert.match(source, /aria-label="Kozijnen"/);
   assert.match(source, />Kozijnafwerking</);
   assert.match(source, />Vensterbanken</);
+});
+
+test("a kozijn type link stays current on its own pages", () => {
+  assert.equal(activeNavHref("/kunststof-kozijnen", kozijnNav), "/kunststof-kozijnen");
+  assert.equal(activeNavHref("/kunststof-kozijnen/ramen", kozijnNav), "/kunststof-kozijnen/ramen");
+  assert.equal(activeNavHref("/kunststof-kozijnen/ramen/draaikiepraam", kozijnNav), "/kunststof-kozijnen/ramen");
+  assert.equal(activeNavHref("/kunststof-kozijnen/schuifpuien", kozijnNav), "/kunststof-kozijnen/schuifpuien");
+  assert.equal(activeNavHref("/kunststof-kozijnen/deuren", kozijnNav), "/kunststof-kozijnen/deuren");
+  assert.equal(activeNavHref("/kozijnafwerking", kozijnNav), "/kozijnafwerking");
+  assert.equal(activeNavHref("/", kozijnNav), null);
 });
 
 test("the header puts Kozijnen beside Producten, with its own mobile group", () => {

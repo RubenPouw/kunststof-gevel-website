@@ -132,7 +132,7 @@ test("the page puts the form after the first project and keeps the filter urls",
   const quote = page.indexOf("<ProjectQuoteForm");
   assert.ok(first >= 0 && quote > first);
   assert.match(page, /href="#offerte"/);
-  assert.match(page, /href=\{`\/projecten\?merk=\$\{brand\.slug\}`\}/);
+  assert.match(page, /filterHref\(\{ merk: brand\.slug, stijl: activeStyle, toepassing: activeUse \}\)/);
   assert.equal(page.includes("MontageQuoteCard"), false);
   assert.match(form, /name="email"/);
   assert.match(form, /name="postcode"/);

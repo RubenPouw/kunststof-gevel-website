@@ -9,7 +9,7 @@ import { VatSwitch } from "@/components/brand/vat-switch";
 import { useAccount } from "@/lib/account";
 import { useCart } from "@/lib/cart";
 import { SAMPLE_LIMIT, useSamples } from "@/lib/samples";
-import { isShopNavActive, kozijnNav, productNav, shopNav, site } from "@/lib/site";
+import { activeNavHref, isShopNavActive, kozijnNav, productNav, shopNav, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function VatBar() {
@@ -71,18 +71,21 @@ function NavMenu({
   items,
   pathname,
   href,
+  precise = false,
 }: {
   label: string;
   items: readonly { href: string; label: string }[];
   pathname: string;
   href?: string;
+  precise?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const pinned = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const menuId = useId();
-  const active = items.some((item) => isShopNavActive(pathname, item.href));
+  const preciseHref = precise ? activeNavHref(pathname, items) : null;
+  const active = precise ? preciseHref !== null : items.some((item) => isShopNavActive(pathname, item.href));
 
   function close() {
     pinned.current = false;
@@ -166,7 +169,7 @@ function NavMenu({
       {open ? (
         <ul id={menuId} aria-label={label} className="absolute left-0 top-full z-30 min-w-56 border border-kg-navy bg-white py-1">
           {items.map((item) => {
-            const itemActive = isShopNavActive(pathname, item.href);
+            const itemActive = precise ? item.href === preciseHref : isShopNavActive(pathname, item.href);
             return (
               <li key={item.href}>
                 <Link
@@ -208,6 +211,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [kozijnenOpen, setKozijnenOpen] = useState(false);
+  const kozijnActiveHref = activeNavHref(pathname, kozijnNav);
   const [query, setQuery] = useState("");
 
   function onSearch(event: FormEvent<HTMLFormElement>) {
@@ -238,7 +242,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-0.5 whitespace-nowrap text-[15px] font-medium text-kg-kalk lg:flex xl:gap-1" aria-label="Hoofdmenu">
           <NavMenu label="Producten" items={productNav} pathname={pathname} />
-          <NavMenu label="Kozijnen" href="/kunststof-kozijnen" items={kozijnNav} pathname={pathname} />
+          <NavMenu label="Kozijnen" href="/kunststof-kozijnen" items={kozijnNav} pathname={pathname} precise />
           {shopNav.map((item) => {
             const active = isShopNavActive(pathname, item.href);
             return (
@@ -401,7 +405,7 @@ export function SiteHeader() {
             {kozijnenOpen ? (
               <div id="kozijnen-mobiel" className="flex flex-col pb-2 pl-3">
                 {kozijnNav.map((item) => {
-                  const itemActive = isShopNavActive(pathname, item.href);
+                  const itemActive = item.href === kozijnActiveHref;
                   return (
                     <Link
                       key={item.href}

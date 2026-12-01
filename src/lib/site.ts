@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { categoryPath } from "@/data/seo/category-pages";
 import { FREE_SHIPPING_FROM } from "@/lib/format";
 
@@ -35,8 +37,27 @@ export const site = {
   origin: "https://www.kunststof-gevel.nl",
 } as const;
 
+/** Document title for the homepage. Absolute, so the root title template does not append the site name again. */
+export const homeTitle = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
+
+export function homePageMetadata(): Metadata {
+  return {
+    alternates: { canonical: "/" },
+    title: { absolute: homeTitle },
+    openGraph: {
+      type: "website",
+      locale: "nl_NL",
+      siteName: site.name,
+      title: { absolute: homeTitle },
+      description: site.description,
+      url: "/",
+    },
+  };
+}
+
 export const hero = {
   kicker: "Kunststof gevelbekleding · Keralit · VinyPlus · Eurotexx",
+  heading: "Kunststof gevelbekleding, dakranden en vensterbanken",
   title: "Nooit meer schilderen.",
   subtitle: "Vervang hout door kunststof.",
   body: "Kunststof gevelbekleding, dakranden en kozijnafwerking. Showroom op afspraak in Hedel. Zelf monteren of montage via een offerte.",
@@ -60,9 +81,12 @@ export const productNav = [
   { href: "/montage", label: "Bevestiging" },
 ] as const;
 
-/** Kozijnen is its own top item, next to Producten. */
+/** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
 export const kozijnNav = [
   { href: "/kunststof-kozijnen", label: "Kozijnen (overzicht)" },
+  { href: "/kunststof-kozijnen/ramen", label: "Ramen" },
+  { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
+  { href: "/kunststof-kozijnen/deuren", label: "Deuren" },
   { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
   { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
@@ -83,6 +107,7 @@ export const footerColumns = [
       { href: "/plafondpanelen", label: "Plafondpanelen" },
       { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
       { href: "/montage", label: "Bevestiging" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/merken", label: "Merken" },
     ],
   },
@@ -90,6 +115,7 @@ export const footerColumns = [
     title: "Service",
     links: [
       { href: "/contact", label: "Contact" },
+      { href: "/toepassingen", label: "Toepassingen" },
       { href: "/offerte", label: "Offerte" },
       { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
       { href: "/staalaanvraag", label: "Kleurstalen" },
@@ -127,6 +153,16 @@ export function isShopNavActive(pathname: string, href: string) {
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
   if (href === "/hpl-plaat" && (pathname === "/hpl-platen" || pathname.startsWith("/hpl-platen/"))) return true;
   return false;
+}
+
+/** Longest matching href, so a child link wins over its parent. */
+export function activeNavHref(pathname: string, items: readonly { href: string }[]) {
+  let best: string | null = null;
+  for (const item of items) {
+    if (!isShopNavActive(pathname, item.href)) continue;
+    if (best === null || item.href.length > best.length) best = item.href;
+  }
+  return best;
 }
 
 export const nav = shopNav;

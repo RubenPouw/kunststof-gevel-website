@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ProjectQuoteDock } from "@/components/projects/project-quote-dock";
 import { ProjectQuoteForm } from "@/components/projects/project-quote-form";
 import { buttonVariants } from "@/components/ui/button";
+import { projectShop, projectStyles, projectUses, type ProjectStyle, type ProjectUse } from "@/data/project-shop";
 import { projectBrands, projects, type Project, type ProjectBrand } from "@/data/projects";
 import { cleanProjectQuoteReference } from "@/lib/project-quote";
 import { site } from "@/lib/site";
@@ -13,26 +14,40 @@ import { cn } from "@/lib/utils";
 const BRANDS = new Set<ProjectBrand>(projectBrands.map((brand) => brand.slug));
 
 type Props = {
-  searchParams: Promise<{ merk?: string; verzonden?: string; ref?: string }>;
+  searchParams: Promise<{ merk?: string; stijl?: string; toepassing?: string; verzonden?: string; ref?: string }>;
 };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { merk, verzonden } = await searchParams;
-  const filtered = Boolean(merk && BRANDS.has(merk as ProjectBrand));
+  const { merk, stijl, toepassing, verzonden } = await searchParams;
+  const filtered = Boolean(
+    (merk && BRANDS.has(merk as ProjectBrand)) ||
+      (stijl && projectStyles.some((item) => item.id === stijl)) ||
+      (toepassing && projectUses.some((item) => item.id === toepassing)),
+  );
   const sent = verzonden === "1";
   return {
-    title: "Projecten van Cavemen",
+    title: "Kunststofgevel projecten",
     description:
-      "Projecten van Cavemen in Keralit, VinyPlus en Kerrafront. Het resultaat van een kunststof gevel voor en na, in houtlook en antraciet.",
+      "Kunststofgevel projecten in Keralit, VinyPlus en Kerrafront. Het resultaat van een kunststof gevel voor en na, in houtlook en antraciet.",
     alternates: { canonical: "/projecten" },
     ...(filtered || sent ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
 export default async function ProjectenPage({ searchParams }: Props) {
-  const { merk, verzonden, ref } = await searchParams;
+  const { merk, stijl, toepassing, verzonden, ref } = await searchParams;
   const active = merk && BRANDS.has(merk as ProjectBrand) ? (merk as ProjectBrand) : null;
-  const list = active ? projects.filter((project) => project.brandSlug === active) : projects;
+  const styleIds = new Set(projectStyles.map((item) => item.id));
+  const useIds = new Set(projectUses.map((item) => item.id));
+  const activeStyle = stijl && styleIds.has(stijl as ProjectStyle) ? (stijl as ProjectStyle) : null;
+  const activeUse = toepassing && useIds.has(toepassing as ProjectUse) ? (toepassing as ProjectUse) : null;
+  const list = projects.filter((project) => {
+    if (active && project.brandSlug !== active) return false;
+    const shop = projectShop[project.slug];
+    if (activeStyle && shop?.stijl !== activeStyle) return false;
+    if (activeUse && shop?.toepassing !== activeUse) return false;
+    return true;
+  });
   const sent = verzonden === "1";
   const reference = sent ? cleanProjectQuoteReference(ref) : "";
   const [first, ...rest] = list;
@@ -42,7 +57,7 @@ export default async function ProjectenPage({ searchParams }: Props) {
       <header className="max-w-2xl">
         <p className="font-mono text-[13px] text-kg-text-2">Projecten</p>
         <h1 className="mt-4 text-[34px] leading-[1.05] font-medium tracking-[-0.04em] sm:text-[44px]">
-          Projecten van Cavemen
+          Kunststofgevel projecten
         </h1>
         <p className="mt-4 max-w-lg text-[16px] leading-normal text-kg-text-2 sm:text-[17px] sm:leading-[1.6]">
           Gevels, plafonds en overstekken in Keralit, VinyPlus en Kerrafront. Paneel en kleur op het huis. Zoekt u een
@@ -54,15 +69,54 @@ export default async function ProjectenPage({ searchParams }: Props) {
           </a>
         </p>
         <nav aria-label="Filter op merk" className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-          <FilterLink href="/projecten" current={!active}>
-            Alle
+          <FilterLink href={filterHref({ stijl: activeStyle, toepassing: activeUse })} current={!active}>
+            Alle merken
           </FilterLink>
           {projectBrands.map((brand) => (
-            <FilterLink key={brand.slug} href={`/projecten?merk=${brand.slug}`} current={active === brand.slug}>
+            <FilterLink
+              key={brand.slug}
+              href={filterHref({ merk: brand.slug, stijl: activeStyle, toepassing: activeUse })}
+              current={active === brand.slug}
+            >
               {brand.label}
             </FilterLink>
           ))}
         </nav>
+        <nav aria-label="Filter op stijl" className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          <FilterLink href={filterHref({ merk: active, toepassing: activeUse })} current={!activeStyle}>
+            Alle stijlen
+          </FilterLink>
+          {projectStyles
+            .filter((item) => projects.some((project) => projectShop[project.slug]?.stijl === item.id))
+            .map((item) => (
+              <FilterLink
+                key={item.id}
+                href={filterHref({ merk: active, stijl: item.id, toepassing: activeUse })}
+                current={activeStyle === item.id}
+              >
+                {item.label}
+              </FilterLink>
+            ))}
+        </nav>
+        <nav aria-label="Filter op toepassing" className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+          <FilterLink href={filterHref({ merk: active, stijl: activeStyle })} current={!activeUse}>
+            Alle toepassingen
+          </FilterLink>
+          {projectUses
+            .filter((item) => projects.some((project) => projectShop[project.slug]?.toepassing === item.id))
+            .map((item) => (
+              <FilterLink
+                key={item.id}
+                href={filterHref({ merk: active, stijl: activeStyle, toepassing: item.id })}
+                current={activeUse === item.id}
+              >
+                {item.label}
+              </FilterLink>
+            ))}
+        </nav>
+        <p className="mt-6 text-[15px]">
+          <Link href="/toepassingen">Toepassingen: dakkapel, dakrand, chalet en uitbouw</Link>
+        </p>
       </header>
 
       <div className="mt-10 flex flex-col gap-12 sm:mt-14 sm:gap-16">
@@ -137,6 +191,15 @@ function ProjectRow({ project, index, priority = false }: { project: Project; in
       </div>
     </li>
   );
+}
+
+function filterHref(input: { merk?: string | null; stijl?: string | null; toepassing?: string | null }) {
+  const params = new URLSearchParams();
+  if (input.merk) params.set("merk", input.merk);
+  if (input.stijl) params.set("stijl", input.stijl);
+  if (input.toepassing) params.set("toepassing", input.toepassing);
+  const query = params.toString();
+  return query ? `/projecten?${query}` : "/projecten";
 }
 
 function FilterLink({
