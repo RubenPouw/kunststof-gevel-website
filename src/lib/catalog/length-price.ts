@@ -27,19 +27,19 @@ function isRoll(name: string) {
   return /\brol\b/i.test(name);
 }
 
-/** Lift legacy metre rates. A row already marked length-incl is the variant price. */
+/**
+ * Lift a stored metre rate excl. VAT to the length price incl. VAT.
+ * An assumed 6 m counts: the label already says that length. A price above
+ * the cap, or a row already marked length-incl, is left alone so a second
+ * pass does not multiply a length price again.
+ */
 export function applySellingPrices(product: Product): Product {
   if (product.source !== "shopify" || product.priceBasis === "length-incl") return product;
   if (product.saleUnit === "sheet" || isRoll(product.name)) {
     return { ...product, priceBasis: "length-incl" };
   }
 
-  let skippedAssumed = false;
   const variants = product.variants.map((variant) => {
-    if (variant.lengthAssumed) {
-      skippedAssumed = true;
-      return variant;
-    }
     const meters = lengthMeters(variant.length);
     if (!meters || !(variant.price > 0) || variant.price > LEGACY_METRE_RATE_MAX) return variant;
     return { ...variant, price: lengthInclFromMetreExcl(variant.price, meters) };
@@ -49,6 +49,6 @@ export function applySellingPrices(product: Product): Product {
     ...product,
     variants,
     price: prices.length ? Math.min(...prices) : product.price,
-    priceBasis: skippedAssumed ? undefined : "length-incl",
+    priceBasis: "length-incl",
   };
 }
