@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ListingCard } from "@/components/catalog/listing-card";
+import { KozijnTypeTiles } from "@/components/catalog/kozijn-type-tiles";
 import { ActiveFilterChips, ListingFiltersPanel } from "@/components/catalog/listing-filters";
 import { ListingPhotoGrid } from "@/components/catalog/listing-photo-grid";
 import { ListingRow } from "@/components/catalog/listing-row";
@@ -178,6 +179,7 @@ export function ProductListing({
     showStockChip ||
     facets.places.length > 0 ||
     facets.groups.length > 1 ||
+    facets.kozijnTypes.length > 1 ||
     facets.profileTypes.filter((item) => item.slug !== "overig").length > 1 ||
     facets.colorFamilies.length > 1 ||
     facets.sheetColors.length > 1 ||
@@ -198,6 +200,13 @@ export function ProductListing({
 
   return (
     <div id="producten" className="scroll-mt-[calc(var(--kg-chrome)+16px)]">
+      <KozijnTypeTiles
+        facets={facets}
+        filters={filters}
+        basePath={basePath}
+        presentation={presentation}
+        onFilter={onFilter}
+      />
       <div className="mt-8 grid min-w-0 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5">
         <aside className="hidden h-fit lg:sticky lg:top-[calc(var(--kg-chrome)+12px)] lg:block">
           {showFilters ? (
