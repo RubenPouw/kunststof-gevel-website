@@ -24,9 +24,10 @@ import {
   GEVEL_TIPS,
   GEVEL_TITLE,
 } from "@/lib/facade/copy";
+import { showsGevelCompleetLink } from "@/lib/facade/link";
 import { coloursEqual, matchAccessories } from "@/lib/facade/match";
 import { facadePhoto } from "@/lib/facade/photo-lookup";
-import { isCalculablePanel, orderPlane, planeShapeLabel, type PlaneShape } from "@/lib/facade/planes";
+import { orderPlane, planeShapeLabel, type PlaneShape } from "@/lib/facade/planes";
 import { buildFacadeQuote, quoteTotalIncl, type FacadeQuote, type FacadeQuoteLine } from "@/lib/facade/quote";
 import { choiceFromCart, choiceFromQuery, variantForChoice, type FacadeChoice, type FacadeQuery } from "@/lib/facade/select";
 import { lineIdForProduct, ruleForProduct } from "@/lib/facade/rules";
@@ -177,7 +178,7 @@ export function GevelCompleetFlow({
 }) {
   const { add, lines, setQty: setCartQty } = useCart();
   const panels = useMemo(() => {
-    return products.filter(isCalculablePanel).sort((a, b) => {
+    return products.filter(showsGevelCompleetLink).sort((a, b) => {
       const rank = brandRank(a.brandSlug) - brandRank(b.brandSlug);
       if (rank) return rank;
       const brand = a.brand.localeCompare(b.brand, "nl");

@@ -8,14 +8,16 @@ import { GEVEL_FAQ, GEVEL_PATH, GEVEL_TITLE } from "../src/lib/facade/copy.ts";
 import { completeFacade } from "../src/lib/facade/complete.ts";
 import { boxesForScrews } from "../src/lib/facade/complete.ts";
 import { matchAccessories, piecesPerPack } from "../src/lib/facade/match.ts";
-import { lookupColourPhoto } from "../src/lib/facade/photo-lookup.ts";
+import { facadePhoto } from "../src/lib/facade/photo-lookup.ts";
 import { facadeColourPhotos } from "../src/lib/facade/photos.ts";
-import { gableSlopeM, orderPlane } from "../src/lib/facade/planes.ts";
+import { isOwnStorePhoto } from "../src/lib/shopify/image.ts";
+import { gableSlopeM, isCalculablePanel, orderPlane } from "../src/lib/facade/planes.ts";
 import { buildFacadeQuote } from "../src/lib/facade/quote.ts";
 import { gevelCompleetHref, showsGevelCompleetLink } from "../src/lib/facade/link.ts";
 import { choiceFromCart, choiceFromQuery } from "../src/lib/facade/select.ts";
 import { FACADE_LINE_RULES, ruleForProduct } from "../src/lib/facade/rules.ts";
 import { site } from "../src/lib/site.ts";
+import type { Product } from "../src/lib/catalog/types.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -152,11 +154,52 @@ test("the cart panel and the sku in the url prefill the same article", () => {
   assert.equal(fromCart?.length, "6 m");
 });
 
-test("colour photos come from the existing staal set", () => {
-  const photos = facadeColourPhotos(staticProducts);
-  const url = lookupColourPhoto(photos, "keralit-sponning-143", "Antraciet");
-  assert.ok(url);
-  assert.match(url ?? "", /^\/staal\//);
+test("each panel uses its own Shopify photo, and a missing photo stays empty", () => {
+  const shop = "https://cdn.shopify.com/s/files/1/1091/6698/5554/files";
+  const shared = `${shop}/gedeelde-tekening.jpg`;
+  const keralitMain = `${shop}/keralit-143-hoofdfoto.jpg`;
+  const keralitAntr = `${shop}/keralit-143-antraciet.jpg`;
+  const viny = `${shop}/vinyplus-rondkant.jpg`;
+  const otherShop = "https://cdn.shopify.com/s/files/1/0000/0001/files/vreemd.jpg";
+  const keralit = {
+    slug: "keralit-sponningdeel-143mm",
+    name: "Keralit sponningdeel 143mm",
+    brand: "Keralit",
+    images: [{ url: keralitMain, alt: "Keralit sponningdeel 143mm" }],
+    variants: [
+      { colorName: "Antraciet classic nerf", image: { url: keralitAntr, alt: "Antraciet" }, popular: true },
+      { colorName: "Wit", image: undefined, popular: false },
+    ],
+  };
+  const vinyplus = {
+    slug: "vinyplus-rondkantpaneel-150-mm",
+    name: "VinyPlus rondkantpaneel 150 mm",
+    brand: "VinyPlus",
+    images: [{ url: viny, alt: "VinyPlus rondkant" }],
+    variants: [],
+  };
+  const bare = {
+    slug: "stootvoegverbinding-rabatdeel-150-mm",
+    name: "Stootvoegverbinding rabatdeel 150 mm",
+    brand: "VinyPlus",
+    images: [{ url: "/staal/panelen/profex-gevel.svg", alt: "tekening" }],
+    variants: [{ colorName: "Antraciet", image: { url: otherShop, alt: "ander" } }],
+  };
+  const stamped = {
+    [keralit.slug + "::panel-photo"]: shared,
+    [vinyplus.slug + "::panel-photo"]: shared,
+    [keralit.slug + "::antraciet"]: shared,
+  };
+  assert.equal(facadePhoto(stamped, keralit)?.url, keralitMain);
+  assert.equal(facadePhoto(stamped, vinyplus)?.url, viny);
+  assert.equal(facadePhoto(stamped, keralit, "Antraciet", keralit.variants[0])?.url, keralitAntr);
+  assert.equal(facadePhoto(stamped, keralit, "Wit")?.url, keralitMain);
+  assert.equal(facadePhoto({}, bare, "Antraciet", bare.variants[0]), undefined);
+  assert.equal(isOwnStorePhoto(otherShop), false);
+  assert.equal(isOwnStorePhoto("/staal/panelen/profex-gevel.svg"), false);
+  const fromStatic = facadeColourPhotos(staticProducts);
+  assert.equal(fromStatic["keralit-sponning-143::panel-photo"], undefined);
+  assert.equal(Object.values(fromStatic).some((url) => url.startsWith("/staal/")), false);
 });
 
 test("the product link is only for gevelbekleding and carries the chosen colour", () => {
@@ -204,4 +247,102 @@ test("the landing stays indexable and the copy keeps the house rules", async () 
   assert.equal(blob.includes("085"), false);
   const entries = await sitemap();
   assert.equal(entries.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), true);
+});
+
+test("step 1 only lists gevelbekleding and ignores a panel that is not one", () => {
+  const offered = staticProducts.filter(showsGevelCompleetLink);
+  const dropped = [
+    "keralit-dakrand-paneel-200",
+    "keralit-dakrand-paneel-250",
+    "keralit-dakrand-paneel-300",
+    "vinyplus-dakrandpaneel-200",
+    "vinyplus-dakrandpaneel-295",
+    "profex-boeideel-310",
+  ];
+  assert.equal(offered.length > 0, true);
+  assert.equal(offered.every((product) => product.category === "gevelbekleding"), true);
+  assert.equal(offered.some((product) => product.slug === "keralit-sponning-143"), true);
+  for (const slug of dropped) {
+    const product = staticProducts.find((item) => item.slug === slug);
+    assert.ok(product);
+    assert.equal(isCalculablePanel(product), true);
+    assert.equal(showsGevelCompleetLink(product), false);
+    assert.equal(offered.some((item) => item.slug === slug), false);
+    assert.equal(choiceFromQuery(staticProducts, { paneel: slug }), null);
+    assert.equal(choiceFromQuery(staticProducts, { sku: product.variants[0]?.sku }), null);
+    assert.equal(
+      choiceFromCart(staticProducts, [
+        { productSlug: slug, variantSku: product.variants[0]?.sku ?? "", colorName: product.variants[0]?.colorName },
+      ]),
+      null,
+    );
+  }
+
+  const dakrand = staticProducts.find((item) => item.slug === "keralit-dakrand-paneel-250");
+  assert.ok(dakrand);
+  const asOther = (patch: Partial<Product> & Pick<Product, "slug" | "name" | "category">): Product => ({
+    ...dakrand,
+    ...patch,
+  });
+  const extras = [
+    asOther({
+      slug: "unipanel-bouwpaneel-185x16mm",
+      name: "Unipanel bouwpaneel 185x16mm",
+      category: "dakranden",
+      brandSlug: "unipanel",
+      brand: "Unipanel",
+    }),
+    asOther({
+      slug: "florence-buitenplafond-paneel-250",
+      name: "Florence buitenplafond paneel 250x16,5 mm",
+      category: "plafondpanelen",
+      brandSlug: "florence",
+      brand: "Florence",
+    }),
+    asOther({
+      slug: "hpl-plaat-wit",
+      name: "HPL plaat wit",
+      category: "hpl-platen",
+      saleUnit: "sheet",
+      brandSlug: "hpl",
+      brand: "HPL",
+    }),
+    asOther({
+      slug: "afdichtingsprofiel-pvc-45",
+      name: "Afdichtingsprofiel PVC 45 mm",
+      category: "kozijnafwerking",
+    }),
+    asOther({
+      slug: "keralit-startprofiel-los",
+      name: "Keralit startprofiel horizontaal 22 mm",
+      category: "montage",
+    }),
+  ];
+  const catalog = [...staticProducts, ...extras];
+  for (const extra of extras) {
+    assert.equal(showsGevelCompleetLink(extra), false);
+    assert.equal(choiceFromQuery(catalog, { paneel: extra.slug, sku: extra.variants[0]?.sku }), null);
+    assert.equal(
+      choiceFromCart(catalog, [
+        { productSlug: extra.slug, variantSku: extra.variants[0]?.sku ?? "", colorName: extra.variants[0]?.colorName },
+      ]),
+      null,
+    );
+  }
+  assert.equal(isCalculablePanel(extras[0]), true);
+  assert.equal(isCalculablePanel(extras[1]), true);
+
+  const afterDakrand = choiceFromCart(staticProducts, [
+    { productSlug: "keralit-dakrand-paneel-200", variantSku: "KER-DR200-ANTR", colorName: "Antraciet" },
+    { productSlug: "keralit-sponning-143", variantSku: "KER-SP143-ANTR", colorName: "Antraciet" },
+  ]);
+  assert.equal(afterDakrand?.slug, "keralit-sponning-143");
+  assert.equal(choiceFromQuery(staticProducts, { paneel: "keralit-dakrand-paneel-250", sku: "KER-SP143-ANTR-3M" })?.slug, "keralit-sponning-143");
+
+  const flow = read("../src/components/facade/gevel-compleet-flow.tsx");
+  const select = read("../src/lib/facade/select.ts");
+  assert.match(flow, /products\.filter\(showsGevelCompleetLink\)/);
+  assert.equal(flow.includes("isCalculablePanel"), false);
+  assert.equal(select.includes("isCalculablePanel"), false);
+  assert.equal(select.includes("showsGevelCompleetLink"), true);
 });

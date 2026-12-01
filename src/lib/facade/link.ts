@@ -13,7 +13,10 @@ export function gevelCompleetHref(slug: string, colorName?: string, sku?: string
   return query ? `${GEVEL_PATH}?${query}` : GEVEL_PATH;
 }
 
-/** The short product-page link. Only real gevelbekleding panels, not dakrand, plafond or plaat. */
+/**
+ * Gevelbekleding the product page and /gevel-compleet step 1 may offer.
+ * Dakrand, plafond, Unipanel, HPL, kozijnafwerking and loose profiles stay out.
+ */
 export function showsGevelCompleetLink(
   product: Pick<Product, "category" | "name" | "workingWidthMm" | "saleUnit" | "panelsPerM2" | "variants">,
 ) {
