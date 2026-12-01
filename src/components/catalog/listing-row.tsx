@@ -13,6 +13,7 @@ import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { colourOptionText } from "@/lib/catalog/colours";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import {
+  lowestLengthPrice,
   realListingLengths,
   rowAddsToCart,
   rowCanBuy,
@@ -46,6 +47,7 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
   const lengthChosen = rowLengthChosen(lengthMode, length, lengthChoices);
   const variant = rowVariant(swatch, lengthChoices, length);
   const incl = variant?.price ?? 0;
+  const fromPrice = lowestLengthPrice(lengthChoices);
   const canBuy = rowCanBuy({
     hasPrice: card.hasPrice,
     lengthMode,
@@ -252,8 +254,15 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
                 </span>
               </span>
             </span>
-          ) : buttonLabel === "Kies lengte" ? (
-            <span className="text-[14px] text-kg-text-2">Kies lengte</span>
+          ) : buttonLabel === "Kies lengte" && fromPrice ? (
+            <span className="kg-price">
+              <span className="kg-price-incl block text-[18px] leading-none font-medium text-kg-navy">
+                vanaf {formatPrice(fromPrice)}
+              </span>
+              <span className="kg-price-excl block text-[18px] leading-none font-medium text-kg-navy">
+                vanaf {formatPrice(exclVat(fromPrice))}
+              </span>
+            </span>
           ) : (
             <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
           )}

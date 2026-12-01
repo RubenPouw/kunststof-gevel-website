@@ -42,6 +42,13 @@ export function rowVariant(
   return swatch.lengths[0];
 }
 
+/** Laagste lengteprijs incl. btw. Nulprijzen tellen niet mee. */
+export function lowestLengthPrice(choices: { price: number }[]) {
+  const prices = choices.map((item) => item.price).filter((price) => price > 0);
+  if (!prices.length) return undefined;
+  return Math.min(...prices);
+}
+
 export function rowCanBuy(input: {
   hasPrice: boolean;
   lengthMode: RowLengthMode;
