@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { ProductDetail } from "@/app/producten/[slug]/product-detail";
+import { ProductDetailFromUrl } from "@/app/producten/[slug]/product-detail-from-url";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/schema";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ kleur?: string }> };
+type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -39,9 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params, searchParams }: Props) {
+export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const { kleur } = await searchParams;
   const product = await getProduct(slug);
   if (!product) notFound();
   if (product.slug !== slug) permanentRedirect(`/producten/${product.slug}`);
@@ -51,6 +52,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const category = await getCategory(product.category);
 
   const categoryName = category?.name ?? product.category;
+  const detail = { product, related, companions, categoryName };
   return (
     <>
       <JsonLd data={productJsonLd(product, categoryName)} />
@@ -62,13 +64,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
         ])}
       />
       <ReviewBar />
-      <ProductDetail
-        product={product}
-        related={related}
-        companions={companions}
-        categoryName={categoryName}
-        initialColor={kleur}
-      />
+      <Suspense fallback={<ProductDetail {...detail} />}>
+        <ProductDetailFromUrl {...detail} />
+      </Suspense>
     </>
   );
 }
