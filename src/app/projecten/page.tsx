@@ -26,9 +26,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   );
   const sent = verzonden === "1";
   return {
-    title: "Projecten van Cavemen",
+    title: "Kunststofgevel projecten",
     description:
-      "Projecten van Cavemen in Keralit, VinyPlus en Kerrafront. Het resultaat van een kunststof gevel voor en na, in houtlook en antraciet.",
+      "Kunststofgevel projecten in Keralit, VinyPlus en Kerrafront. Het resultaat van een kunststof gevel voor en na, in houtlook en antraciet.",
     alternates: { canonical: "/projecten" },
     ...(filtered || sent ? { robots: { index: false, follow: true } } : {}),
   };
@@ -57,7 +57,7 @@ export default async function ProjectenPage({ searchParams }: Props) {
       <header className="max-w-2xl">
         <p className="font-mono text-[13px] text-kg-text-2">Projecten</p>
         <h1 className="mt-4 text-[34px] leading-[1.05] font-medium tracking-[-0.04em] sm:text-[44px]">
-          Projecten van Cavemen
+          Kunststofgevel projecten
         </h1>
         <p className="mt-4 max-w-lg text-[16px] leading-normal text-kg-text-2 sm:text-[17px] sm:leading-[1.6]">
           Gevels, plafonds en overstekken in Keralit, VinyPlus en Kerrafront. Paneel en kleur op het huis. Zoekt u een
