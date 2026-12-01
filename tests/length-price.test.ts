@@ -184,3 +184,62 @@ test("a piece price and the static catalog are not scaled by length", () => {
   );
   assert.equal(seeded.variants[0]?.price, 87.3);
 });
+
+test("an assumed 6 m length is converted once, Milexx 150 mm is 8,35 to 60,62", () => {
+  const milexx = product({
+    slug: "milexx-rabatdeel-150-mm",
+    name: "Milexx Rabatdeel 150 mm",
+    brand: "Milexx",
+    brandSlug: "milexx",
+    price: 8.35,
+    lengthAssumed: true,
+    variants: [{ ...variant("6 m", 8.35), lengthAssumed: true, sku: "MILEXX-150" }],
+  });
+  const once = applySellingPrices(milexx);
+  assert.equal(once.variants[0]?.price, 60.62);
+  assert.equal(once.price, 60.62);
+  assert.equal(once.priceBasis, "length-incl");
+  assert.equal(lengthCaption(once.variants[0]?.length, "incl"), "per lengte van 600 cm incl. btw");
+
+  const twice = applySellingPrices(once);
+  assert.equal(twice.variants[0]?.price, 60.62);
+  assert.equal(twice.price, 60.62);
+});
+
+test("a length price that is already incl. btw is not multiplied again", () => {
+  const already = product({
+    slug: "milexx-rabatdeel-150-mm",
+    name: "Milexx Rabatdeel 150 mm",
+    price: 60.62,
+    priceBasis: "length-incl",
+    lengthAssumed: true,
+    variants: [{ ...variant("6 m", 60.62), lengthAssumed: true }],
+  });
+  const again = applySellingPrices(already);
+  assert.equal(again.variants[0]?.price, 60.62);
+
+  const highAssumed = applySellingPrices(
+    product({
+      slug: "paneel-al-per-lengte",
+      name: "Paneel al per lengte",
+      price: 96.5,
+      lengthAssumed: true,
+      variants: [{ ...variant("6 m", 96.5), lengthAssumed: true }],
+    }),
+  );
+  assert.equal(highAssumed.variants[0]?.price, 96.5);
+});
+
+test("a piece without a length stays at its own price", () => {
+  const piece = applySellingPrices(
+    product({
+      slug: "volschuim-afwerkprofiel-40x5-5-mm",
+      name: "Volschuim afwerkprofiel 40x5,5 mm",
+      price: 2.58,
+      variants: [variant("stuk", 2.58)],
+    }),
+  );
+  assert.equal(piece.variants[0]?.price, 2.58);
+  assert.equal(piece.price, 2.58);
+  assert.equal(lengthCaption(piece.variants[0]?.length, "incl"), "per stuk incl. btw");
+});
