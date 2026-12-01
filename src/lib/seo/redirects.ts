@@ -63,6 +63,13 @@ const PUBLIC_BRANDS = [
   "profex",
 ] as const;
 
+/** Product URLs with a query stay out of the index, but links on them can be followed. */
+export function productQueryRobotsHeader(pathname: string, search: string) {
+  if (search.length <= 1) return undefined;
+  if (!/^\/producten\/[^/]+$/.test(normalizePath(pathname))) return undefined;
+  return "noindex, follow" as const;
+}
+
 export function normalizePath(pathname: string) {
   let path = pathname || "/";
   try {

@@ -4,11 +4,14 @@ import { Suspense } from "react";
 
 import { ProductDetail } from "@/app/producten/[slug]/product-detail";
 import { ProductDetailFromUrl } from "@/app/producten/[slug]/product-detail-from-url";
+import { ProductSprintArticle } from "@/components/catalog/product-sprint-article";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
+import { categoryPath } from "@/data/seo/category-pages";
+import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
-import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/schema";
+import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,15 +30,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return { title: "Product" };
-  const description = product.description.replace(/\s+/g, " ").trim().slice(0, 160);
+  const story = sprintForProduct(product);
+  const description = story?.description ?? product.description.replace(/\s+/g, " ").trim().slice(0, 160);
+  const title = story?.title ?? product.name;
+  const canonical = `/producten/${product.slug}`;
   return {
-    title: product.name,
+    title: story ? { absolute: title } : title,
     description,
-    alternates: { canonical: `/producten/${product.slug}` },
+    alternates: { canonical },
     openGraph: {
-      title: product.name,
+      title: story?.h1 ?? product.name,
       description,
-      url: `/producten/${product.slug}`,
+      url: canonical,
       type: "website",
     },
   };
@@ -50,23 +56,45 @@ export default async function ProductPage({ params }: Props) {
   const related = isCladdingPanel(product) ? [] : await getRelatedProducts(product);
   const companions = isCladdingPanel(product) ? companionProducts(product, products) : [];
   const category = await getCategory(product.category);
+  const story = sprintForProduct(product);
 
   const categoryName = category?.name ?? product.category;
-  const detail = { product, related, companions, categoryName };
+  const categoryHref = categoryPath(product.category);
+  const crumbs = story
+    ? [...story.crumbs, { name: story.h1, path: `/producten/${product.slug}` }]
+    : [
+        { name: "Home", path: "/" },
+        { name: categoryName, path: categoryHref },
+        { name: product.name, path: `/producten/${product.slug}` },
+      ];
+  const detail = {
+    product,
+    related,
+    companions,
+    categoryName,
+    categoryHref: story ? (story.crumbs.at(-1)?.path ?? categoryHref) : categoryHref,
+    crumbs: story ? story.crumbs : undefined,
+    heading: story?.h1,
+    deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
+  };
   return (
     <>
-      <JsonLd data={productJsonLd(product, categoryName)} />
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: categoryName, path: `/${product.category}` },
-          { name: product.name, path: `/producten/${product.slug}` },
-        ])}
+        data={productJsonLd(product, categoryName, story
+          ? {
+              name: story.h1,
+              description: story.description,
+              properties: sprintSpecRows(product, story).map((row) => ({ name: row.label, value: row.value })),
+            }
+          : undefined)}
       />
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
+      <JsonLd data={story ? faqJsonLd(story.faqs) : null} />
       <ReviewBar />
       <Suspense fallback={<ProductDetail {...detail} />}>
         <ProductDetailFromUrl {...detail} />
       </Suspense>
+      <ProductSprintArticle product={product} />
     </>
   );
 }
