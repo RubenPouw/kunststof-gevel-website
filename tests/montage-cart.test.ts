@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { cartAssuranceLines, liveCheckoutPaymentMethods, safePaymentLine } from "../src/lib/checkout-payments.ts";
 import { getStaticProduct } from "../src/lib/catalog/static.ts";
 import {
   activeMontageLine,
@@ -41,10 +40,16 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   const block = read("../src/components/cart/montage-choice.tsx");
   const aside = cart.slice(cart.indexOf("<aside"));
   const overviewAt = aside.indexOf(">Overzicht<");
-  const checksAt = aside.indexOf("cartAssuranceLines");
-  const reviewAt = aside.indexOf("<MontageReview");
+  const orderAt = aside.indexOf("Naar bestellen");
+  const saveAt = aside.indexOf("Bewaar als offerte");
   const choiceAt = aside.indexOf("<MontageChoice");
-  assert.ok(overviewAt >= 0 && checksAt > overviewAt && reviewAt > checksAt && choiceAt > reviewAt);
+  assert.ok(overviewAt >= 0 && orderAt > overviewAt && saveAt > orderAt && choiceAt > saveAt);
+  assert.equal(cart.includes("cartAssuranceLines"), false);
+  assert.equal(cart.includes("MontageReview"), false);
+  assert.equal(cart.includes("Binnen 1 werkdag mailen we u de levertijd"), false);
+  assert.equal(cart.includes("Veilig betalen met"), false);
+  assert.equal(cart.includes("Niaaz Bholai"), false);
+  assert.match(cart, /<FacadeComplete/);
   assert.match(cart, /variant: "signal"/);
   assert.match(block, /Laten monteren\?/);
   assert.match(block, /Check postcode/);
@@ -65,26 +70,6 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   assert.match(cart, /Naar bestellen/);
   assert.equal(cart.includes("Offerte montage aanvragen"), false);
   assert.equal(cart.includes("Levertijd bevestigen we na bestelling"), false);
-  assert.match(cart, /cartAssuranceLines\(montageEnabled\)/);
-  assert.deepEqual(liveCheckoutPaymentMethods, [
-    "iDEAL | Wero",
-    "Belfius Pay Button",
-    "PayPal",
-    "KBC/CBC-Betaalknop",
-    "Bancontact",
-    "Kaart",
-    "Zakelijk op rekening kopen - Billie",
-    "Apple Pay",
-  ]);
-  const payment = safePaymentLine();
-  assert.match(payment, /^Veilig betalen met /);
-  assert.match(payment, /iDEAL \| Wero/);
-  assert.match(payment, /Apple Pay$/);
-  assert.deepEqual(cartAssuranceLines(), [
-    "Binnen 1 werkdag mailen we u de levertijd",
-    payment,
-    "Montageprijs apart en vrijblijvend",
-  ]);
 });
 
 test("checkout carries the montage line in the note and the cart attribute", () => {
@@ -229,25 +214,12 @@ test("MONTAGE_ENABLED defaults on and removes the cart montage when false or 0",
     { key: "Montage", value: "Montage: zelf" },
   ]);
 
-  const payment = safePaymentLine();
-  assert.deepEqual(cartAssuranceLines(true), [
-    "Binnen 1 werkdag mailen we u de levertijd",
-    payment,
-    "Montageprijs apart en vrijblijvend",
-  ]);
-  assert.deepEqual(cartAssuranceLines(false), [
-    "Binnen 1 werkdag mailen we u de levertijd",
-    payment,
-  ]);
-  assert.equal(cartAssuranceLines(false).some((line) => line.includes("Montageprijs")), false);
-
   const cart = read("../src/app/winkelwagen/cart-view.tsx");
   const page = read("../src/app/winkelwagen/page.tsx");
   const form = read("../src/app/afrekenen/checkout-form.tsx");
   const actions = read("../src/app/afrekenen/actions.ts");
   assert.match(cart, /montageEnabled \? \(\s*<MontageChoice/);
-  assert.match(cart, /montageEnabled \? <MontageReview/);
-  assert.match(cart, /cartAssuranceLines\(montageEnabled\)/);
+  assert.equal(cart.includes("MontageReview"), false);
   assert.match(page, /montageEnabled=\{montageEnabled\(\)\}/);
   assert.match(form, /montageOpen \? \(montageKeuze/);
   assert.match(actions, /montageAan \? parseMontageKeuze/);
