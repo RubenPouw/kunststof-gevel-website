@@ -16,6 +16,7 @@ import {
   showroomJsonLd,
   showroomLinks,
   showroomMapHref,
+  showroomSlotText,
   showroomToday,
 } from "@/lib/showroom";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo/schema";
@@ -128,6 +129,7 @@ export default async function ShowroomPage({ searchParams }: Props) {
             <p className="font-mono text-[13px] text-kg-text-2">Bereikbaar</p>
             <p className="mt-2 text-[22px] leading-tight font-bold tracking-[-0.03em]">{site.hours}</p>
             <p className="mt-1 text-[15px] text-kg-text-2">{site.addressNote}.</p>
+            <p className="mt-2 text-[15px] leading-[1.5] text-kg-text-2">{showroomSlotText()}</p>
           </div>
         </div>
       </section>

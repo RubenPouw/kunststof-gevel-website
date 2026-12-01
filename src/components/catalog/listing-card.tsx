@@ -9,6 +9,7 @@ import { VatPrice } from "@/components/brand/vat-price";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import { describeMeasure } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
@@ -93,7 +94,15 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
           <span className="text-right">
             {priced ? (
               <>
-                <VatPrice incl={incl} suffix={card.saleUnit === "sheet" ? " /plaat" : ""} />
+                <VatPrice incl={incl} labeled={false} />
+                <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
+                  <span className="kg-vat-incl">
+                    {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length, "incl")}
+                  </span>
+                  <span className="kg-vat-excl">
+                    {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length, "excl")}
+                  </span>
+                </span>
                 <SquareMetrePrice incl={perM2} />
               </>
             ) : (
@@ -118,7 +127,7 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
                 hex: selected.hex,
                 ral: selected.ral,
               }}
-              label="Staal"
+              label="Gratis staal"
             />
           ) : null}
         </div>

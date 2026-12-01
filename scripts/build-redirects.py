@@ -68,7 +68,8 @@ PAGES = {
     "/algemene-voorwaarden": ("/algemene-voorwaarden", "same-url", 200),
     "/herroepingsrecht": ("/herroepingsrecht", "same-url", 200),
     "/klachtenprocedure": ("/klachtenprocedure", "same-url", 200),
-    "/showroom-kunststof-gevel": ("/contact", "showroom-staat-op-contact", 301),
+    "/showroom": ("/showroom", "same-url", 200),
+    "/showroom-kunststof-gevel": ("/showroom", "showroompagina", 301),
     "/webshop": ("/gevelbekleding", "shop-is-category", 301),
     "/shop": ("/gevelbekleding", "shop-is-category", 301),
     "/offerte-aanvragen": ("/offerte", "same-job", 301),
@@ -174,6 +175,8 @@ def family_target(slug: str) -> tuple[str, str]:
         "voeg",
     )
     if any(token in text for token in accessory):
+        if brand == "profex":
+            return "/merken/profex", "brand-family"
         if brand:
             return f"/montage?merk={brand}", "accessory-family"
         return "/montage", "accessory-family"
@@ -198,6 +201,8 @@ def product_target(slug: str, by_norm: dict[str, list[str]]) -> tuple[str, str]:
 
 def image_target(path: str, parent: str, page_target: dict[str, str]) -> str:
     name = path.lower()
+    if "profex" in name or "duafort" in name:
+        return "/merken/profex"
     if "eurotexx" in name:
         return "/merken/eurotexx"
     if "milexx" in name:

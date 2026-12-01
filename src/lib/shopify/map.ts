@@ -1,4 +1,5 @@
 import { resolveColour } from "@/lib/catalog/colours";
+import { shopifyVariantPriceIncl } from "@/lib/catalog/length-price";
 import { enrichProduct, inferProfileType } from "@/lib/catalog/derive";
 import { initialLength, isRealListedLength, parseWorkingWidthMm } from "@/lib/catalog/measures";
 import { correctVariantImages } from "@/lib/catalog/variant-images";
@@ -72,7 +73,7 @@ const KNOWN_BRANDS: Brand[] = [
   { slug: "eurotexx", name: "Eurotexx", summary: "Potdeksel, rabat en bijpassende hulpstukken voor renovatie." },
   { slug: "kerrafront", name: "Kerrafront", summary: "Brede sponningdelen, onder andere 332 mm multi en dubbel." },
   { slug: "zierer", name: "Zierer", summary: "Steenstrips en hoekstukken voor plint, aanbouw en latei." },
-  { slug: "profex", name: "Profex", summary: "Duafort rabat als Canexel-vervanger, licht en onderhoudsarm." },
+  { slug: "profex", name: "Profex", summary: "Kunststof gevelbekleding met houtstructuur: velling, dubbel rabat, potdeksel en boeideel." },
   { slug: "milexx", name: "Milexx", summary: "Volschuim dakranden en hoeken, passend bij kunststof overstek." },
   { slug: "fronto", name: "Fronto", summary: "Kunststof gevel- en afwerkprofielen." },
   { slug: "werzalit", name: "Werzalit", summary: "Vensterbanken en plaatmateriaal." },
@@ -148,7 +149,7 @@ export function categoryFromTitle(title: string): CategorySlug | undefined {
   if (/(dakrand|boeideel)/.test(t)) return "dakranden";
   if (/\bflorence\b/.test(t) || /(plafond\s*paneel|buitenplafond|binnenplafond)/.test(t)) return "plafondpanelen";
   if (
-    /(rabat|sponning|gevelpaneel|wandpaneel|potdeksel|steenstrip|leisteen|gevelbekleding|rondkant|quattro|vario|gevel)/.test(
+    /(rabat|sponning|velling|gevelpaneel|wandpaneel|potdeksel|steenstrip|leisteen|gevelbekleding|rondkant|quattro|vario|gevel)/.test(
       t,
     )
   ) {
@@ -312,7 +313,7 @@ function mapVariant(product: ShopifyProduct, variant: ShopifyVariant, index: num
     colorName: color,
     hex: colorHex(color, product.title),
     length,
-    price: Number.parseFloat(variant.price.amount) || 0,
+    price: shopifyVariantPriceIncl(variant.price.amount),
     inStock: variant.availableForSale,
     stockText: variant.availableForSale ? undefined : "Niet op voorraad",
     options: variant.selectedOptions,
@@ -384,6 +385,7 @@ export function mapShopifyProduct(
     productType: product.productType || undefined,
     tags: product.tags,
     source: "shopify",
+    priceBasis: "length-incl",
     profileType,
     sampleable: false,
     updatedAt: product.updatedAt,

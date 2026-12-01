@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CategoryBrandStrip } from "@/components/catalog/category-brand-strip";
 import { ProductListing } from "@/components/catalog/product-listing";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { SheetCalculator } from "@/components/catalog/sheet-calculator";
@@ -21,6 +22,7 @@ export function CategoryPage({
   filters,
   presentation = DEFAULT_PRESENTATION,
   showStockChip = false,
+  photoGrid = false,
   sheetCalculator = false,
   emptyMessage,
   sampleHref,
@@ -40,6 +42,8 @@ export function CategoryPage({
   filters: ListingFilters;
   presentation?: ListingPresentation;
   showStockChip?: boolean;
+  /** HPL shows colour photos in a grid. Other categories keep the list. */
+  photoGrid?: boolean;
   sheetCalculator?: boolean;
   emptyMessage?: React.ReactNode;
   sampleHref?: string;
@@ -57,6 +61,7 @@ export function CategoryPage({
           <Link href={sampleHref}>Gratis kleurstalen aanvragen</Link>
         </p>
       ) : null}
+      <CategoryBrandStrip brands={brandOptions} />
 
       {sheetCalculator ? (
         <div className="mt-8 max-w-3xl">
@@ -83,6 +88,7 @@ export function CategoryPage({
         view={presentation.view}
         sort={presentation.sort}
         showStockChip={showStockChip}
+        photoGrid={photoGrid}
         emptyMessage={emptyMessage}
       />
     </div>

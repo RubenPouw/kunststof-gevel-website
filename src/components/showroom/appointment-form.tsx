@@ -12,6 +12,7 @@ import {
   parseShowroomDay,
   SHOWROOM_INTERESTS,
   SHOWROOM_PARTS,
+  showroomSlotText,
   validateShowroom,
 } from "@/lib/showroom-form";
 import { useSamples } from "@/lib/samples";
@@ -134,7 +135,8 @@ export function AppointmentForm({
     >
       <h2 className="text-[28px] leading-[1.1] font-bold tracking-[-0.03em]">Vraag een showroomafspraak aan</h2>
       <p className="mt-3 max-w-xl text-[16px] leading-[1.5] text-kg-text-2">
-        Dit is een aanvraag. Wij bevestigen de dag per telefoon of e-mail. Tot die bevestiging is er geen vaste afspraak.
+        Dit is een aanvraag. Wij bevestigen de dag per telefoon of e-mail. Tot die bevestiging is er geen vaste afspraak.{" "}
+        {showroomSlotText()}
       </p>
       <p className="sr-only" aria-hidden>
         <label>

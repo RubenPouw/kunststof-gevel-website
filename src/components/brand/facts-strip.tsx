@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { uspForPath } from "@/lib/usp";
+import { uspForMobile, uspForPath } from "@/lib/usp";
 
 export function FactsStrip({
   articleCount,
@@ -15,6 +15,7 @@ export function FactsStrip({
   const items = uspForPath(pathname).map((item, index) =>
     index === 0 && articleCount ? { ...item, k: String(articleCount) } : item,
   );
+  const mobile = new Set(uspForMobile(items));
 
   return (
     <div
@@ -23,6 +24,7 @@ export function FactsStrip({
     >
       <div className="container-kg flex flex-wrap gap-x-6 gap-y-2 py-3.5 font-mono text-[13px] text-kg-navy sm:text-[14px]">
         {items.map((item) => {
+          const className = mobile.has(item) ? "max-w-full" : "max-w-full max-md:hidden";
           const body = (
             <>
               <b className="font-bold">{item.k}</b> {item.v}
@@ -33,14 +35,14 @@ export function FactsStrip({
               <Link
                 key={`${item.k}-${item.v}`}
                 href={item.href}
-                className="max-w-full text-inherit no-underline hover:underline"
+                className={`${className} text-inherit no-underline hover:underline`}
               >
                 {body}
               </Link>
             );
           }
           return (
-            <span key={`${item.k}-${item.v}`} className="max-w-full">
+            <span key={`${item.k}-${item.v}`} className={className}>
               {body}
             </span>
           );

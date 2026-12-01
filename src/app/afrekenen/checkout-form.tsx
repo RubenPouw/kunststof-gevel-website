@@ -8,22 +8,36 @@ import { beginCheckout } from "@/app/afrekenen/actions";
 import { shippingEstimateBothCopy, VatBoth } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
-import { FREE_SHIPPING_FROM, resolveCartLine, SHIPPING_FLAT, useCart } from "@/lib/cart";
-import { formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { resolveCartLine, useCart } from "@/lib/cart";
+import { montageOverviewLabel } from "@/lib/montage-choice";
+import { formatPrice, roundMoney } from "@/lib/format";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function CheckoutForm({ klarna, riverty }: { klarna: boolean; riverty: boolean }) {
-  const { lines, subtotal, remainingForFreeShipping, mountGevel, mountPrice } = useCart();
-  const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : lines.length ? SHIPPING_FLAT : 0;
-  const mount = mountGevel ? mountPrice : 0;
-  const net = subtotal + mount + shipping;
-  const vat = roundMoney(net * 0.21);
-  const totalIncl = roundMoney(net + vat);
+export function CheckoutForm({
+  klarna,
+  riverty,
+  belgium = false,
+  pickupDefault = false,
+  montageEnabled = true,
+}: {
+  klarna: boolean;
+  riverty: boolean;
+  belgium?: boolean;
+  pickupDefault?: boolean;
+  montageEnabled?: boolean;
+}) {
+  const { lines, subtotal, shippingQuote, montageKeuze, montageArea } = useCart();
+  const montageOpen = montageEnabled && montageArea === "inside";
   const [step, setStep] = useState<1 | 2>(1);
   const [customerType, setCustomerType] = useState<"particulier" | "zakelijk">("particulier");
-  const [pickup, setPickup] = useState(false);
+  const [pickup, setPickup] = useState(pickupDefault);
+  const [country, setCountry] = useState<"NL" | "BE">("NL");
   const [state, action, pending] = useActionState(beginCheckout, { error: null, checkoutUrl: null });
+  const shipping = pickup ? 0 : shippingQuote.shippingExcl;
+  const net = subtotal + shipping;
+  const vat = roundMoney(net * 0.21);
+  const totalIncl = roundMoney(net + vat);
 
   useEffect(() => {
     if (state.checkoutUrl) window.location.assign(state.checkoutUrl);
@@ -63,9 +77,10 @@ export function CheckoutForm({ klarna, riverty }: { klarna: boolean; riverty: bo
             })),
           )}
         />
-        <input type="hidden" name="montage" value={mountGevel ? "1" : "0"} />
+        <input type="hidden" name="montageKeuze" value={montageOpen ? (montageKeuze ?? "") : ""} />
         <input type="hidden" name="customerType" value={customerType} />
         <input type="hidden" name="pickup" value={pickup ? "1" : "0"} />
+        <input type="hidden" name="country" value={pickup ? "NL" : country} />
 
         <div className={step === 1 ? "grid gap-8" : "hidden"}>
             <div className="flex gap-2">
@@ -102,12 +117,35 @@ export function CheckoutForm({ klarna, riverty }: { klarna: boolean; riverty: bo
         {step === 2 ? (
           <>
             <div className="grid gap-4 bg-white p-5">
-              <label className="flex min-h-11 items-center gap-3 text-[15px]">
-                <input type="checkbox" checked={pickup} onChange={(event) => setPickup(event.target.checked)} />
-                Afhalen in Hedel, op afspraak
+              <label className="flex min-h-11 items-start gap-3 text-[15px]">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={pickup}
+                  onChange={(event) => setPickup(event.target.checked)}
+                />
+                <span>
+                  Gratis afhalen in Hedel, op afspraak
+                  <span className="mt-1 block text-[13px] font-normal text-kg-text-2">
+                    {site.address}. Alleen op afspraak, niet als balie.
+                  </span>
+                </span>
               </label>
               {pickup ? null : (
                 <div className="grid gap-4 sm:grid-cols-2">
+                  {belgium ? (
+                    <label className="flex flex-col gap-1.5 text-[13px] font-semibold sm:col-span-2">
+                      Land
+                      <select
+                        value={country}
+                        onChange={(event) => setCountry(event.target.value === "BE" ? "BE" : "NL")}
+                        className="min-h-11 border border-kg-lijn bg-white px-3 text-[15px] font-normal outline-none"
+                      >
+                        <option value="NL">Nederland</option>
+                        <option value="BE">België</option>
+                      </select>
+                    </label>
+                  ) : null}
                   <Field label="Adres" name="address" autoComplete="street-address" />
                   <Field label="Postcode" name="postcode" autoComplete="postal-code" />
                   <Field label="Plaats" name="city" autoComplete="address-level2" />
@@ -139,29 +177,35 @@ export function CheckoutForm({ klarna, riverty }: { klarna: boolean; riverty: bo
                 {lines.map((line) => {
                   const resolved = resolveCartLine(line);
                   if (!resolved) return null;
-                  const lineExcl = resolved.unitExcl * line.qty;
+                  const lineExcl = roundMoney(resolved.unitExcl * line.qty);
+                  const lineIncl = roundMoney(resolved.unitIncl * line.qty);
                   const detail = resolved.kind === "kozijn" ? resolved.skuLabel : line.variantSku;
                   return (
                     <li key={line.variantSku} className="flex items-start justify-between gap-4">
                       <span>
                         {resolved.name} · <ColourName value={resolved.colorName} /> · {detail} × {line.qty}
                       </span>
-                      <VatBoth incl={inclVat(lineExcl)} excl={lineExcl} className="text-[14px] font-bold" />
+                      <VatBoth incl={lineIncl} excl={lineExcl} className="text-[14px] font-bold" />
                     </li>
                   );
                 })}
               </ul>
+              {montageOpen ? (
+                <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
+              ) : null}
               <p className="mt-4 font-mono text-[13px]">
-                {shipping ? (
+                {pickup ? (
+                  "Afhalen in Hedel: geen verzending."
+                ) : shipping ? (
                   <>
-                    Verzending deze bestelling {formatPrice(shipping)} excl. btw ({formatPrice(inclVat(shipping))} incl.
-                    21% btw)
+                    Verzending deze bestelling {formatPrice(shippingQuote.shippingExcl)} excl. btw (
+                    {formatPrice(shippingQuote.shippingIncl)} incl. 21% btw)
                   </>
                 ) : (
                   "Verzending deze bestelling: gratis"
                 )}
-                {remainingForFreeShipping > 0
-                  ? `. Nog ${formatPrice(remainingForFreeShipping)} excl. btw (${formatPrice(inclVat(remainingForFreeShipping))} incl. 21% btw) tot gratis verzending`
+                {!pickup && shippingQuote.remainingIncl > 0
+                  ? `. Nog ${formatPrice(shippingQuote.remainingExcl)} excl. btw (${formatPrice(shippingQuote.remainingIncl)} incl. 21% btw) tot gratis verzending`
                   : ""}
               </p>
               <dl className="mt-4 space-y-2 border-t border-kg-lijn pt-4 font-mono text-[14px]">

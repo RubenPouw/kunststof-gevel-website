@@ -13,12 +13,16 @@ import { labelColour } from "@/lib/catalog/colours";
 import { getVariant } from "@/lib/catalog/helpers";
 import { getStaticProduct } from "@/lib/catalog/static";
 import { isFacadePanel } from "@/lib/catalog/derive";
-import { exclVat, FREE_SHIPPING_FROM, GEVEL_MOUNT_PER_M2, SHIPPING_FLAT } from "@/lib/format";
+import { exclVat, inclVat, quoteShipping, type ShippingQuote } from "@/lib/format";
+import { montagePostcodeResult, type MontagePostcodeResult } from "@/data/montage-postcodes";
+import { parseMontageKeuze, type MontageKeuze } from "@/lib/montage-choice";
 
-export { FREE_SHIPPING_FROM };
+export { FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
 
 const STORAGE_KEY = "kg-cart-v2";
-const MOUNT_KEY = "kg-cart-mount-v1";
+/** Nieuwe sleutel. De oude `kg-cart-mount-v1` (0/1) wordt niet gelezen, zodat niets voorgeselecteerd is. */
+const MONTAGE_KEY = "kg-cart-montage-v2";
+const POSTCODE_KEY = "kg-montage-postcode-v1";
 const EVENT_NAME = "kg-cart";
 
 export type CartLine = {
@@ -45,6 +49,8 @@ type ResolvedLine = {
   name: string;
   brand: string;
   colorName: string;
+  /** Unit price of one whole length, including VAT. */
+  unitIncl: number;
   /** Unit price excl. btw */
   unitExcl: number;
   hex: string;
@@ -61,10 +67,12 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   remainingForFreeShipping: number;
-  mountGevel: boolean;
-  setMountGevel: (value: boolean) => void;
-  gevelM2: number;
-  mountPrice: number;
+  shippingQuote: ShippingQuote;
+  montageKeuze: MontageKeuze | null;
+  setMontageKeuze: (value: MontageKeuze) => void;
+  montagePostcode: string;
+  setMontagePostcode: (value: string) => void;
+  montageArea: MontagePostcodeResult;
   add: (line: CartLine) => void;
   setQty: (variantSku: string, qty: number) => void;
   remove: (variantSku: string) => void;
@@ -78,9 +86,9 @@ function readRaw() {
   return window.localStorage.getItem(STORAGE_KEY) ?? "[]";
 }
 
-function readMount() {
-  if (typeof window === "undefined") return "0";
-  return window.localStorage.getItem(MOUNT_KEY) ?? "0";
+function readMontage() {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(MONTAGE_KEY) ?? "";
 }
 
 function parseLines(raw: string): CartLine[] {
@@ -99,8 +107,18 @@ function persist(lines: CartLine[]) {
   window.dispatchEvent(new Event(EVENT_NAME));
 }
 
-function persistMount(value: boolean) {
-  window.localStorage.setItem(MOUNT_KEY, value ? "1" : "0");
+function persistMontage(value: MontageKeuze) {
+  window.localStorage.setItem(MONTAGE_KEY, value);
+  window.dispatchEvent(new Event(EVENT_NAME));
+}
+
+function readPostcode() {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(POSTCODE_KEY) ?? "";
+}
+
+function persistPostcode(value: string) {
+  window.localStorage.setItem(POSTCODE_KEY, value);
   window.dispatchEvent(new Event(EVENT_NAME));
 }
 
@@ -119,6 +137,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
       name: line.name,
       brand: line.brand ?? "Kunststof kozijn",
       colorName: labelColour(line.colorName ?? ""),
+      unitIncl: inclVat(line.price),
       unitExcl: line.price,
       hex: line.hex ?? "#3b3f42",
       length: line.length ?? "",
@@ -144,6 +163,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
     name,
     brand: line.brand ?? product?.brand ?? "",
     colorName: labelColour(line.colorName ?? variant?.colorName ?? ""),
+    unitIncl: priceIncl,
     unitExcl: exclVat(priceIncl),
     hex: line.hex ?? variant?.hex ?? "#c9c4b8",
     image: line.image ?? product?.images[0]?.url,
@@ -166,9 +186,11 @@ export function resolveCartLine(line: CartLine) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => "[]");
-  const mountRaw = useSyncExternalStore(subscribe, readMount, () => "0");
+  const montageRaw = useSyncExternalStore(subscribe, readMontage, () => "");
+  const postcodeRaw = useSyncExternalStore(subscribe, readPostcode, () => "");
   const lines = useMemo(() => parseLines(raw), [raw]);
-  const mountGevel = mountRaw === "1";
+  const montageKeuze = parseMontageKeuze(montageRaw);
+  const montageArea = montagePostcodeResult(postcodeRaw);
 
   const add = useCallback((line: CartLine) => {
     const current = parseLines(readRaw());
@@ -197,31 +219,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => persist([]), []);
 
-  const setMountGevel = useCallback((value: boolean) => persistMount(value), []);
+  const setMontageKeuze = useCallback((value: MontageKeuze) => persistMontage(value), []);
+  const setMontagePostcode = useCallback((value: string) => persistPostcode(value), []);
 
   const value = useMemo(() => {
     const count = lines.reduce((sum, line) => sum + line.qty, 0);
     const subtotal = lines.reduce((sum, line) => sum + lineTotalExcl(line), 0);
-    const gevelM2 = lines.reduce((sum, line) => {
-      const resolved = resolveLine(line);
-      return sum + (resolved?.kind === "product" ? resolved.areaM2 : 0);
-    }, 0);
-    const mountPrice = Math.round(gevelM2 * GEVEL_MOUNT_PER_M2);
+    const shippingQuote = quoteShipping(subtotal, lines.length > 0);
     return {
       lines,
       count,
       subtotal,
-      remainingForFreeShipping: Math.max(0, FREE_SHIPPING_FROM - subtotal),
-      mountGevel,
-      setMountGevel,
-      gevelM2,
-      mountPrice,
+      remainingForFreeShipping: shippingQuote.remainingExcl,
+      shippingQuote,
+      montageKeuze,
+      setMontageKeuze,
+      montagePostcode: postcodeRaw,
+      setMontagePostcode,
+      montageArea,
       add,
       setQty,
       remove,
       clear,
     };
-  }, [add, clear, lines, mountGevel, remove, setMountGevel, setQty]);
+  }, [add, clear, lines, montageArea, montageKeuze, postcodeRaw, remove, setMontageKeuze, setMontagePostcode, setQty]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
@@ -232,4 +253,3 @@ export function useCart() {
   return ctx;
 }
 
-export { SHIPPING_FLAT };

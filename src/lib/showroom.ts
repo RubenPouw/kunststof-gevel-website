@@ -33,6 +33,7 @@ export {
   showroomLinks,
   showroomMapHref,
   showroomShopText,
+  showroomSlotText,
   showroomToday,
   validateShowroom,
 } from "@/lib/showroom-form";

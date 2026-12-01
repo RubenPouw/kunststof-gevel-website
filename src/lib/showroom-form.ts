@@ -24,6 +24,14 @@ export const SHOWROOM_PHOTO = {
 
 export const SHOWROOM_DESCRIPTION = `Alleen op afspraak aan de ${site.address}. Zie en voel gevelpanelen, kleuren, dakranden en HPL. Bel ${site.phone} of app ${site.mobileDisplay}.`;
 
+/** Afspraak in de agenda van info@. Geen losse openingstijden verzonnen. */
+export const SHOWROOM_SLOT_MINUTES = 45;
+export const SHOWROOM_BUFFER_MINUTES = 15;
+
+export function showroomSlotText() {
+  return `Een afspraak duurt ${SHOWROOM_SLOT_MINUTES} minuten. Daarna houden we ${SHOWROOM_BUFFER_MINUTES} minuten vrij in de agenda van ${site.email}.`;
+}
+
 export const showroomLinks = [
   { href: "/gevelbekleding", label: "Gevelbekleding" },
   { href: "/boeidelen", label: "Dakranden" },
@@ -47,7 +55,7 @@ export const showroomFaqs = [
   },
   {
     q: "Wanneer kan ik langskomen?",
-    a: `Alleen op afspraak. We zijn bereikbaar op maandag tot en met vrijdag van 08:00 tot 17:00. Op zondag plannen we geen afspraak. De dag en het dagdeel, ochtend of middag, bevestigen we nadat uw aanvraag binnen is.`,
+    a: `Alleen op afspraak. We zijn bereikbaar op maandag tot en met vrijdag van 08:00 tot 17:00. Op zondag plannen we geen afspraak. ${showroomSlotText()} De dag en het dagdeel, ochtend of middag, bevestigen we nadat uw aanvraag binnen is.`,
   },
   {
     q: "Helpen jullie ook met de berekening en de plaatsing?",
@@ -215,6 +223,9 @@ export function showroomShopText(input: ShowroomInput, reference: string) {
     `Stalen meenemen: ${input.includeSamples ? "ja" : "nee"}`,
     "Stalen:",
     samples,
+    `Duur: ${SHOWROOM_SLOT_MINUTES} minuten`,
+    `Buffer: ${SHOWROOM_BUFFER_MINUTES} minuten`,
+    `Agenda: ${site.email}`,
     `Showroom: ${site.address}. Alleen op afspraak.`,
   ].join("\n");
 }
@@ -223,6 +234,7 @@ export function showroomCustomerText(input: ShowroomInput, reference: string) {
   const lines = [
     "Bedankt. Uw aanvraag voor een showroomafspraak is binnen.",
     "Dit is nog geen bevestigde afspraak. Wij nemen contact op om de dag te bevestigen.",
+    showroomSlotText(),
     "",
     `Referentie: ${reference}`,
     `Voorkeursdag: ${input.day}`,

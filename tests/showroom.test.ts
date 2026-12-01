@@ -69,7 +69,7 @@ function validInput(overrides: Partial<ShowroomInput> = {}): ShowroomInput {
     interests: ["Gevelbekleding", "HPL", "Sloop"],
     message: "Graag de houtlook zien.",
     includeSamples: true,
-    samples: ["Keralit sponning wit", "Profex rabat"],
+    samples: ["Keralit sponning wit", "Canexel plaat"],
     companyWebsite: "",
     ...overrides,
   });
@@ -82,6 +82,10 @@ test("showroom validation rejects sunday, a past day and an empty request", () =
   assert.equal(ok.part, "Ochtend");
   assert.deepEqual(ok.interests, ["Gevelbekleding", "HPL"]);
   assert.deepEqual(ok.samples, ["Keralit sponning wit"]);
+  assert.deepEqual(
+    emptyShowroom({ includeSamples: true, samples: ["Profex rabat", "Duafort plank"] }).samples,
+    ["Profex rabat"],
+  );
 
   assert.match(validateShowroom(validInput({ day: upcomingSunday() })) ?? "", /zondag/i);
   assert.match(validateShowroom(validInput({ day: pastWeekday() })) ?? "", /latere dag/);
@@ -113,6 +117,11 @@ test("showroom mail, faq and schema stay on known facts", () => {
     "\n",
   );
   assert.match(shop, /Bron: Showroomafspraak/);
+  assert.match(shop, /Duur: 45 minuten/);
+  assert.match(shop, /Buffer: 15 minuten/);
+  assert.match(shop, /Agenda: info@kunststof-gevel\.nl/);
+  assert.match(customer, /45 minuten/);
+  assert.match(customer, /15 minuten/);
   assert.match(shop, /Voorkeursdag:/);
   assert.match(shop, /Gevelbekleding, HPL/);
   assert.match(shop, /Keralit sponning wit/);

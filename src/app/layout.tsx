@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 import { ChatButton } from "@/components/brand/chat-button";
 import { FactsStrip } from "@/components/brand/facts-strip";
 import { StickyChrome } from "@/components/brand/sticky-chrome";
+import { SamplePopup } from "@/components/samples/sample-popup";
 import { ConsentAndGtm } from "@/components/seo/consent";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/site-footer";
@@ -23,18 +24,23 @@ import "./globals.css";
 
 export const revalidate = 3600;
 
-const plexSans = IBM_Plex_Sans({
+const plexSans = localFont({
   variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
   display: "swap",
+  src: [
+    { path: "../fonts/ibm-plex/IBMPlexSans-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex/IBMPlexSans-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/ibm-plex/IBMPlexSans-Bold.woff2", weight: "700", style: "normal" },
+  ],
 });
 
-const plexMono = IBM_Plex_Mono({
+const plexMono = localFont({
   variable: "--font-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
+  src: [
+    { path: "../fonts/ibm-plex/IBMPlexMono-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex/IBMPlexMono-Medium.woff2", weight: "500", style: "normal" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -94,6 +100,7 @@ export default async function RootLayout({
               <SiteFooter webwinkelkeur={webwinkelkeur} />
               <ChatButton />
               <ConsentAndGtm />
+              <SamplePopup />
             </SampleTrayProvider>
           </CartProvider>
         </AccountProvider>

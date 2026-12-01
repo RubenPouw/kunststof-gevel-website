@@ -24,6 +24,11 @@ test("footer keeps a visible tel link and renames projecten", () => {
   assert.match(footer, /text-\[20px\]/);
   assert.equal(site.phone, "030 227 1397");
   assert.equal(site.phoneHref, "tel:+31302271397");
+  assert.equal(site.address, "Binnenkamp 7a, 5321 KA Hedel");
+  assert.equal(site.kvk, "66527376");
+  assert.equal(site.btw, "NL856594842B01");
+  assert.equal(site.iban, "NL20INGB0007321511");
+  assert.match(footer, /IBAN \{site\.iban\}/);
   const bedrijf = footerColumns.find((column) => column.title === "Bedrijf");
   const projecten = bedrijf?.links.find((link) => link.href === "/projecten");
   assert.equal(projecten?.label, "Montage projecten");
@@ -46,15 +51,47 @@ test("samples panel is one navy and the montage line says monteren", () => {
   assert.match(band, /✓/);
 });
 
-test("HPL category uses the shared listing and keeps the colour hub", () => {
+test("HPL category starts with the colour hub and leaves other listings alone", () => {
   const page = read("../src/app/hpl-plaat/page.tsx");
+  const alias = read("../src/app/hpl-platen/page.tsx");
   const listing = read("../src/components/catalog/category-listing.tsx");
+  const hubPage = read("../src/components/catalog/hpl-hub-page.tsx");
+  const article = read("../src/components/seo/article.tsx");
   assert.match(page, /CategoryListing/);
   assert.match(page, /slug="hpl-platen"/);
+  assert.match(alias, /searchParams/);
   assert.match(listing, /HplHubPage/);
-  assert.match(listing, /id="kleur-en-structuur"|embedded/);
+  assert.match(listing, /embedded/);
+  assert.match(listing, /faqAccordion/);
+  assert.equal(listing.includes("photoGrid"), false);
+  assert.equal(listing.includes("sheetCalculator"), false);
+  const hubAt = listing.indexOf("<HplHubPage");
+  const articleAt = listing.indexOf("<SeoArticle");
+  assert.ok(hubAt > 0 && articleAt > hubAt);
+  assert.match(hubPage, /<SheetCalculator/);
+  assert.equal(/!embedded\s*&&\s*onPlates/.test(hubPage), false);
+  assert.match(article, /faqJsonLd/);
+  assert.match(article, /<details/);
+  assert.match(article, /<dl className="space-y-4">/);
   const products = read("../src/components/catalog/product-listing.tsx");
   assert.match(products, /minmax\(0,3fr\)_minmax\(0,9fr\)/);
+  assert.match(products, /photoGrid \? \(\s*<ListingPhotoGrid/);
+  assert.match(products, /<ListingRow/);
+  const defaults = read("../src/lib/catalog/listing.ts");
+  assert.match(defaults, /view: "lijst"/);
+  const gevel = read("../src/app/gevelbekleding/page.tsx");
+  assert.equal(gevel.includes("photoGrid"), false);
+});
+
+test("listing rows keep a readable name and aligned controls", () => {
+  const row = read("../src/components/catalog/listing-row.tsx");
+  assert.equal(row.includes("lg:contents"), false);
+  assert.match(row, /min-w-0 flex-1/);
+  assert.match(row, /break-words/);
+  assert.match(row, /@min-\[640px\]:grid-cols-\[minmax\(7\.5rem,1fr\)_7\.5rem_8\.5rem_10\.5rem\]/);
+  const products = read("../src/components/catalog/product-listing.tsx");
+  assert.match(products, /photoGrid \? \(\s*<ListingPhotoGrid/);
+  assert.match(products, /<ListingRow/);
 });
 
 test("category cards are a carousel of packshots in the fixed order", () => {
