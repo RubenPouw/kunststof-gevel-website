@@ -140,6 +140,49 @@ test("unipanel panels and florence leave gevel, even when the stored type still 
   );
 });
 
+test("Heering ceiling and hygiene boards leave gevelbekleding", () => {
+  const boards = [
+    ["platpaneel-100x9mm", "Platpaneel 100x9mm", "Wandpanelen"],
+    ["sponningschroot-250x10mm", "Sponningschroot 250x10mm", "Sponningdelen"],
+    ["rabatdeel-hardschuim-150mm", "Rabatdeel hardschuim 150mm", "Rabatdelen"],
+    ["foodcare-paneel-massief-200x8mm", "Foodcare paneel massief 200x8mm", "Wandpanelen"],
+  ] as const;
+  for (const [handle, title, productType] of boards) {
+    assert.equal(inferCategory(shop({ handle, title, productType }), ["gevelbekleding"]), "plafondpanelen");
+    assert.equal(
+      resolvePublicCategory({
+        category: "gevelbekleding",
+        productType,
+        name: title,
+        slug: handle,
+        brandSlug: "heering",
+      }),
+      "plafondpanelen",
+    );
+  }
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "novicell-sponningdeel-167-mm-fijne-nerf",
+        title: "Novicell sponningdeel 167 mm fijne nerf",
+        productType: "Sponningdelen",
+      }),
+      ["gevelbekleding"],
+    ),
+    "gevelbekleding",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "multitexx-gevelpaneel-250-mm-structuur",
+        title: "Multitexx gevelpaneel 250 mm structuur",
+        productType: "Sponningdelen",
+      }),
+    ),
+    "gevelbekleding",
+  );
+});
+
 test("a vensterbank leaves kozijnafwerking, by type, title or handle", () => {
   assert.equal(categoryFromProductType("Vensterbank"), "vensterbanken");
   assert.equal(categoryFromProductType("Vensterbanken"), "vensterbanken");
