@@ -106,6 +106,10 @@ test("visible upsell copy keeps the house phone and skips retired brands", () =>
   const files = [
     "../src/components/catalog/advice-block.tsx",
     "../src/components/catalog/complete-facade.tsx",
+    "../src/components/facade/gevel-compleet-flow.tsx",
+    "../src/components/facade/plane-sketch.tsx",
+    "../src/lib/facade/copy.ts",
+    "../src/app/gevel-compleet/page.tsx",
     "../src/components/catalog/forget-drawer.tsx",
     "../src/components/catalog/matching-accessories.tsx",
     "../src/data/toepassingen.ts",
