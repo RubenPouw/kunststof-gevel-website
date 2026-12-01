@@ -1,24 +1,22 @@
 import type { Product } from "@/lib/catalog/types";
+import { isOwnStorePhoto } from "@/lib/shopify/image";
 
 import { colourPhotoKey, panelPhotoKey } from "@/lib/facade/photo-lookup";
-import { normalizeColourKey } from "@/lib/facade/match";
-import { applyFillout } from "@/lib/staal/fillout";
-import { buildStaalTree, type StaalNode } from "@/lib/staal/tree";
 
-/** Colour and panel photos already on the staal tree. No new product data. */
+/** One photo per product and per colour, taken from that product's own Shopify files. */
 export function facadeColourPhotos(products: Product[]): Record<string, string> {
-  const tree = applyFillout(buildStaalTree(products));
   const photos: Record<string, string> = {};
-  const visit = (node: StaalNode) => {
-    for (const slug of node.productSlugs) {
-      if (node.image) photos[panelPhotoKey(slug)] ??= node.image;
-      for (const color of node.colors) {
-        if (!color.image || normalizeColourKey(color.name) === "panel-photo") continue;
-        photos[colourPhotoKey(slug, color.name)] ??= color.image;
-      }
+  for (const product of products) {
+    for (const variant of product.variants) {
+      const url = variant.image?.url;
+      if (!isOwnStorePhoto(url)) continue;
+      photos[colourPhotoKey(product.slug, variant.colorName)] ??= url;
     }
-    for (const child of node.children ?? []) visit(child);
-  };
-  for (const group of tree.groups) visit(group);
+    const main =
+      product.images.find((image) => isOwnStorePhoto(image.url))?.url ??
+      product.variants.find((variant) => variant.popular && isOwnStorePhoto(variant.image?.url))?.image?.url ??
+      product.variants.find((variant) => isOwnStorePhoto(variant.image?.url))?.image?.url;
+    if (main) photos[panelPhotoKey(product.slug)] = main;
+  }
   return photos;
 }

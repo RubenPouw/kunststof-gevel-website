@@ -8,8 +8,9 @@ import { GEVEL_FAQ, GEVEL_PATH, GEVEL_TITLE } from "../src/lib/facade/copy.ts";
 import { completeFacade } from "../src/lib/facade/complete.ts";
 import { boxesForScrews } from "../src/lib/facade/complete.ts";
 import { matchAccessories, piecesPerPack } from "../src/lib/facade/match.ts";
-import { lookupColourPhoto } from "../src/lib/facade/photo-lookup.ts";
+import { facadePhoto } from "../src/lib/facade/photo-lookup.ts";
 import { facadeColourPhotos } from "../src/lib/facade/photos.ts";
+import { isOwnStorePhoto } from "../src/lib/shopify/image.ts";
 import { gableSlopeM, isCalculablePanel, orderPlane } from "../src/lib/facade/planes.ts";
 import { buildFacadeQuote } from "../src/lib/facade/quote.ts";
 import { gevelCompleetHref, showsGevelCompleetLink } from "../src/lib/facade/link.ts";
@@ -153,11 +154,52 @@ test("the cart panel and the sku in the url prefill the same article", () => {
   assert.equal(fromCart?.length, "6 m");
 });
 
-test("colour photos come from the existing staal set", () => {
-  const photos = facadeColourPhotos(staticProducts);
-  const url = lookupColourPhoto(photos, "keralit-sponning-143", "Antraciet");
-  assert.ok(url);
-  assert.match(url ?? "", /^\/staal\//);
+test("each panel uses its own Shopify photo, and a missing photo stays empty", () => {
+  const shop = "https://cdn.shopify.com/s/files/1/1091/6698/5554/files";
+  const shared = `${shop}/gedeelde-tekening.jpg`;
+  const keralitMain = `${shop}/keralit-143-hoofdfoto.jpg`;
+  const keralitAntr = `${shop}/keralit-143-antraciet.jpg`;
+  const viny = `${shop}/vinyplus-rondkant.jpg`;
+  const otherShop = "https://cdn.shopify.com/s/files/1/0000/0001/files/vreemd.jpg";
+  const keralit = {
+    slug: "keralit-sponningdeel-143mm",
+    name: "Keralit sponningdeel 143mm",
+    brand: "Keralit",
+    images: [{ url: keralitMain, alt: "Keralit sponningdeel 143mm" }],
+    variants: [
+      { colorName: "Antraciet classic nerf", image: { url: keralitAntr, alt: "Antraciet" }, popular: true },
+      { colorName: "Wit", image: undefined, popular: false },
+    ],
+  };
+  const vinyplus = {
+    slug: "vinyplus-rondkantpaneel-150-mm",
+    name: "VinyPlus rondkantpaneel 150 mm",
+    brand: "VinyPlus",
+    images: [{ url: viny, alt: "VinyPlus rondkant" }],
+    variants: [],
+  };
+  const bare = {
+    slug: "stootvoegverbinding-rabatdeel-150-mm",
+    name: "Stootvoegverbinding rabatdeel 150 mm",
+    brand: "VinyPlus",
+    images: [{ url: "/staal/panelen/profex-gevel.svg", alt: "tekening" }],
+    variants: [{ colorName: "Antraciet", image: { url: otherShop, alt: "ander" } }],
+  };
+  const stamped = {
+    [keralit.slug + "::panel-photo"]: shared,
+    [vinyplus.slug + "::panel-photo"]: shared,
+    [keralit.slug + "::antraciet"]: shared,
+  };
+  assert.equal(facadePhoto(stamped, keralit)?.url, keralitMain);
+  assert.equal(facadePhoto(stamped, vinyplus)?.url, viny);
+  assert.equal(facadePhoto(stamped, keralit, "Antraciet", keralit.variants[0])?.url, keralitAntr);
+  assert.equal(facadePhoto(stamped, keralit, "Wit")?.url, keralitMain);
+  assert.equal(facadePhoto({}, bare, "Antraciet", bare.variants[0]), undefined);
+  assert.equal(isOwnStorePhoto(otherShop), false);
+  assert.equal(isOwnStorePhoto("/staal/panelen/profex-gevel.svg"), false);
+  const fromStatic = facadeColourPhotos(staticProducts);
+  assert.equal(fromStatic["keralit-sponning-143::panel-photo"], undefined);
+  assert.equal(Object.values(fromStatic).some((url) => url.startsWith("/staal/")), false);
 });
 
 test("the product link is only for gevelbekleding and carries the chosen colour", () => {
