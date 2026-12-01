@@ -120,6 +120,13 @@ test("the landing page stays isolated and keeps the marketing copy", () => {
   assert.match(page, /vergunningsvrij/);
   assert.match(page, /6 meter/);
   assert.match(page, /binnen 24 uur/);
+  assert.match(page, /U hoort binnen 24 uur van ons, met transport naar uw postcode/);
+  assert.match(form, /U krijgt binnen 24 uur een vrijblijvende offerte, inclusief transport naar uw Belgische postcode/);
+  assert.equal(/\b(je|jij|jouw)\b/i.test(`${page}\n${form}`), false);
+  assert.equal(page.includes("scherper"), false);
+  assert.match(page, /keralit-190mm-gevel-renovatie\.webp/);
+  assert.match(page, /priority/);
+  assert.match(page, /zierer-grof-1-antraciet\.jpg/);
   assert.match(form, /name="name"/);
   assert.match(form, /name="email"/);
   assert.match(form, /name="phone"/);

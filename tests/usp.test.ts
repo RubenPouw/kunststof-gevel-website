@@ -45,6 +45,12 @@ test("kozijn routes get the kozijn bar, the shop bar keeps shipping and colour g
   assert.equal(/Montage via offerte/.test(shop), false);
   assert.equal(line(uspForPath("/")), line(uspBySection.site));
   assert.equal(line(uspForPath("/offerte")), line(uspBySection.site));
+  assert.equal(
+    line(uspForPath("/kunststof-gevelbekleding-belgie")),
+    "Levering in België op aanvraag | Afhalen uit voorraad mogelijk | 10 jaar garantie op kleur | Showroom op afspraak in Hedel",
+  );
+  assert.equal(line(uspForPath("/kunststof-gevelbekleding-belgie")).includes("499"), false);
+  assert.equal(line(uspForPath("/kunststof-gevelbekleding-belgie/")).includes("Gratis verzending"), false);
   assert.match(line(uspBySection.kozijnen), /Aluplast kozijnen op maat/);
   assert.match(line(uspBySection.kozijnen), /Werktekening met maten/);
   assert.match(line(uspBySection.kozijnen), /Meerdere kozijnen in één offertemand/);

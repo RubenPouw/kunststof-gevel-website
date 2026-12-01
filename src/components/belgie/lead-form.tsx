@@ -240,8 +240,8 @@ export function BelgiumLeadForm() {
                 {pending ? "Verzenden…" : "Vraag een vrijblijvende offerte aan"}
               </button>
               <p className="max-w-xl text-[13px] text-[var(--color-text-muted)]">
-                Je krijgt binnen 24 uur een vrijblijvende offerte, inclusief transport naar je Belgische postcode. Geen
-                spam. We gebruiken je gegevens alleen voor deze aanvraag.{" "}
+                U krijgt binnen 24 uur een vrijblijvende offerte, inclusief transport naar uw Belgische postcode. Geen
+                spam. We gebruiken uw gegevens alleen voor deze aanvraag.{" "}
                 <a href="/privacy" className="underline">
                   Privacy
                 </a>
