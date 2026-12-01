@@ -16,6 +16,12 @@ export const uspBySection = {
     { k: "Meerdere kozijnen", v: "in één offertemand" },
     { k: "Duidelijke", v: "meetinstructie" },
   ],
+  belgie: [
+    { k: "Levering in België", v: "op aanvraag" },
+    { k: "Afhalen", v: "uit voorraad mogelijk" },
+    { k: "10 jaar", v: "garantie op kleur" },
+    { k: "Showroom", v: "op afspraak in Hedel" },
+  ],
 } as const satisfies Record<string, readonly UspItem[]>;
 
 export const siteUsp = uspBySection.site;
@@ -28,5 +34,7 @@ export function isKozijnSection(pathname: string) {
 }
 
 export function uspForPath(pathname: string): readonly UspItem[] {
+  const path = (pathname.split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  if (path === "/kunststof-gevelbekleding-belgie") return uspBySection.belgie;
   return isKozijnSection(pathname) ? uspBySection.kozijnen : uspBySection.site;
 }

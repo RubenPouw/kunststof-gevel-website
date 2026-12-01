@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/legal/prose";
+import { BE_LEAD_PATH } from "@/lib/be-lead";
 import { shippingPolicyCopy } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -25,6 +26,9 @@ export default function ShippingPage() {
         </p>
         <p className="mt-3">
           Lange panelen gaan mee met een lengtetransport. Een levertijd op de site is geen belofte van een vaste week. We bevestigen de levertijd na de bestelling.
+        </p>
+        <p className="mt-3">
+          <Link href={BE_LEAD_PATH}>Levering in België</Link> regelt u apart, op aanvraag.
         </p>
       </section>
       <section>
