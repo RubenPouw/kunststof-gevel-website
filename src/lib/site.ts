@@ -81,9 +81,12 @@ export const productNav = [
   { href: "/montage", label: "Bevestiging" },
 ] as const;
 
-/** Kozijnen is its own top item, next to Producten. */
+/** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
 export const kozijnNav = [
   { href: "/kunststof-kozijnen", label: "Kozijnen (overzicht)" },
+  { href: "/kunststof-kozijnen/ramen", label: "Ramen" },
+  { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
+  { href: "/kunststof-kozijnen/deuren", label: "Deuren" },
   { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
   { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
@@ -150,6 +153,16 @@ export function isShopNavActive(pathname: string, href: string) {
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
   if (href === "/hpl-plaat" && (pathname === "/hpl-platen" || pathname.startsWith("/hpl-platen/"))) return true;
   return false;
+}
+
+/** Longest matching href, so a child link wins over its parent. */
+export function activeNavHref(pathname: string, items: readonly { href: string }[]) {
+  let best: string | null = null;
+  for (const item of items) {
+    if (!isShopNavActive(pathname, item.href)) continue;
+    if (best === null || item.href.length > best.length) best = item.href;
+  }
+  return best;
 }
 
 export const nav = shopNav;
