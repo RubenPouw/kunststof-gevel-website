@@ -1,50 +1,36 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const files = [
-  "src/app/projecten/variant-a/page.tsx",
-  "src/app/projecten/variant-b/page.tsx",
-  "src/app/projecten/variant-c/page.tsx",
-  "src/components/projects/variants/catalog.ts",
-  "src/components/projects/variants/preview-bar.tsx",
-  "src/components/projects/variants/montage-panel.tsx",
-  "src/components/projects/variants/before-after.tsx",
-  "src/components/projects/variants/project-archive.tsx",
-];
-
 const banned =
-  /—|–|\bEko\b|085[\s-]?4010650|06[\s-]?46011057|Eén bedrag|hoekprofielen, startlatten|Geen meerwerk|z\.s\.m\./i;
+  /—|–|\bEko\b|085[\s-]?4010650|06[\s-]?46011057|Eén bedrag|hoekprofielen, startlatten|Geen meerwerk|Nog niet vastgelegd/i;
 
-test("project variants stay noindex and reuse the montage form", () => {
-  const live = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
-  assert.equal(live.includes("variant-a"), false);
-  assert.equal(live.includes("MontageQuoteCard"), false);
-
+test("projecten is the indexable montage landing, without preview routes", () => {
+  const page = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
+  const carousel = readFileSync(new URL("../src/components/projects/project-carousel.tsx", import.meta.url), "utf8");
+  const panel = readFileSync(new URL("../src/components/projects/montage-panel.tsx", import.meta.url), "utf8");
   const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
-  assert.equal(sitemap.includes("variant-a"), false);
 
-  for (const file of files) {
-    const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
-    assert.equal(banned.test(text), false, file);
-  }
+  assert.match(page, /MontagePanel/);
+  assert.match(page, /ProjectCarousel/);
+  assert.match(page, /canonical: "\/projecten"/);
+  assert.equal(page.includes("noindex"), false);
+  assert.equal(page.includes("PreviewBar"), false);
+  assert.equal(page.includes("ProjectQuoteForm"), false);
+  assert.equal(page.includes("Jaren ervaring"), false);
+  assert.equal(banned.test(page), false);
+  assert.equal(banned.test(carousel), false);
 
-  for (const route of ["variant-a", "variant-b", "variant-c"]) {
-    const page = readFileSync(new URL(`../src/app/projecten/${route}/page.tsx`, import.meta.url), "utf8");
-    assert.match(page, /variantMetadata/);
-    assert.match(page, /MontagePanel/);
-    assert.match(page, /PreviewBar/);
-  }
-
-  const meta = readFileSync(new URL("../src/components/projects/variants/catalog.ts", import.meta.url), "utf8");
-  assert.match(meta, /index:\s*false/);
-  assert.match(meta, /follow:\s*false/);
-
-  const panel = readFileSync(new URL("../src/components/projects/variants/montage-panel.tsx", import.meta.url), "utf8");
   assert.match(panel, /MontageQuoteCard/);
   assert.match(panel, /id="offerte"/);
+  assert.match(carousel, /aria-roledescription="carousel"/);
+  assert.match(carousel, /Vorige projectfoto/);
+  assert.match(carousel, /Volgende projectfoto/);
+  assert.match(carousel, /Pauze/);
 
-  const missing = readFileSync(new URL("../src/components/projects/variants/catalog.ts", import.meta.url), "utf8");
-  assert.match(missing, /Nog niet vastgelegd/);
-  assert.match(missing, /eurotexx/);
+  assert.equal(existsSync(new URL("../src/app/projecten/variant-a/page.tsx", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/projecten/variant-b/page.tsx", import.meta.url)), false);
+  assert.equal(existsSync(new URL("../src/app/projecten/variant-c/page.tsx", import.meta.url)), false);
+  assert.match(sitemap, /"\/projecten"/);
+  assert.equal(sitemap.includes("variant-a"), false);
 });

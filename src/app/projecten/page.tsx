@@ -2,225 +2,173 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { ProjectQuoteDock } from "@/components/projects/project-quote-dock";
-import { ProjectQuoteForm } from "@/components/projects/project-quote-form";
-import { buttonVariants } from "@/components/ui/button";
-import { projectShop, projectStyles, projectUses, type ProjectStyle, type ProjectUse } from "@/data/project-shop";
-import { projectBrands, projects, type Project, type ProjectBrand } from "@/data/projects";
-import { cleanProjectQuoteReference } from "@/lib/project-quote";
+import { MontagePanel } from "@/components/projects/montage-panel";
+import { ProjectCarousel, type ProjectSlide } from "@/components/projects/project-carousel";
+import { GoogleReviewInline } from "@/components/reviews/google-line";
+import { projects, type Project } from "@/data/projects";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
-const BRANDS = new Set<ProjectBrand>(projectBrands.map((brand) => brand.slug));
-
-type Props = {
-  searchParams: Promise<{ merk?: string; stijl?: string; toepassing?: string; verzonden?: string; ref?: string }>;
+export const metadata: Metadata = {
+  title: "Kunststofgevel projecten",
+  description:
+    "Projecten in Keralit, VinyPlus en Kerrafront. Vraag een montage-offerte aan. Showroom in Hedel, alleen op afspraak.",
+  alternates: { canonical: "/projecten" },
 };
 
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { merk, stijl, toepassing, verzonden } = await searchParams;
-  const filtered = Boolean(
-    (merk && BRANDS.has(merk as ProjectBrand)) ||
-      (stijl && projectStyles.some((item) => item.id === stijl)) ||
-      (toepassing && projectUses.some((item) => item.id === toepassing)),
+const steps = [
+  {
+    n: "01",
+    title: "Opname",
+    text: "U stuurt foto's van de huidige gevel, de maten en de gewenste kleur. Inmeten ter plaatse is geen belofte.",
+  },
+  {
+    n: "02",
+    title: "Offerte",
+    text: "U ontvangt een offerte voor materiaal, en voor montage als u dat aanvinkt. Prijzen incl. btw. Wij doen ons best binnen 24 uur te reageren.",
+  },
+  {
+    n: "03",
+    title: "Montage",
+    text: "Cavemen plaatst de bekleding. Zelf monteren blijft mogelijk. U zet het vinkje uit als u alleen materiaal wilt.",
+  },
+] as const;
+
+function slidesFrom(list: Project[]): ProjectSlide[] {
+  return list.flatMap((project) =>
+    project.photos.map((photo) => ({
+      src: photo.src,
+      alt: photo.alt,
+      position: photo.position ?? "center",
+      title: project.rowTitle,
+      brand: `${project.brand} · ${project.color}`,
+      href: `/projecten/${project.slug}`,
+    })),
   );
-  const sent = verzonden === "1";
-  return {
-    title: "Kunststofgevel projecten",
-    description:
-      "Kunststofgevel projecten in Keralit, VinyPlus en Kerrafront. Het resultaat van een kunststof gevel voor en na, in houtlook en antraciet.",
-    alternates: { canonical: "/projecten" },
-    ...(filtered || sent ? { robots: { index: false, follow: true } } : {}),
-  };
 }
 
-export default async function ProjectenPage({ searchParams }: Props) {
-  const { merk, stijl, toepassing, verzonden, ref } = await searchParams;
-  const active = merk && BRANDS.has(merk as ProjectBrand) ? (merk as ProjectBrand) : null;
-  const styleIds = new Set(projectStyles.map((item) => item.id));
-  const useIds = new Set(projectUses.map((item) => item.id));
-  const activeStyle = stijl && styleIds.has(stijl as ProjectStyle) ? (stijl as ProjectStyle) : null;
-  const activeUse = toepassing && useIds.has(toepassing as ProjectUse) ? (toepassing as ProjectUse) : null;
-  const list = projects.filter((project) => {
-    if (active && project.brandSlug !== active) return false;
-    const shop = projectShop[project.slug];
-    if (activeStyle && shop?.stijl !== activeStyle) return false;
-    if (activeUse && shop?.toepassing !== activeUse) return false;
-    return true;
-  });
-  const sent = verzonden === "1";
-  const reference = sent ? cleanProjectQuoteReference(ref) : "";
-  const [first, ...rest] = list;
+export default function ProjectenPage() {
+  const slides = slidesFrom(projects);
 
   return (
-    <div className="container-kg pt-8 pb-24 sm:pt-16 sm:pb-32 lg:pt-20 lg:pb-40">
-      <header className="max-w-2xl">
-        <p className="font-mono text-[13px] text-kg-text-2">Projecten</p>
-        <h1 className="mt-4 text-[34px] leading-[1.05] font-medium tracking-[-0.04em] sm:text-[44px]">
-          Kunststofgevel projecten
-        </h1>
-        <p className="mt-4 max-w-lg text-[16px] leading-normal text-kg-text-2 sm:text-[17px] sm:leading-[1.6]">
-          Gevels, plafonds en overstekken in Keralit, VinyPlus en Kerrafront. Paneel en kleur op het huis. Zoekt u een
-          kunststof gevel voor en na, dan is dit het na.
-        </p>
-        <p className="mt-6">
-          <a href="#offerte" className={cn(buttonVariants({ variant: "primary", size: "lg" }))}>
-            {sent ? "Aanvraag ontvangen" : "Vraag een offerte aan"}
-          </a>
-        </p>
-        <nav aria-label="Filter op merk" className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-          <FilterLink href={filterHref({ stijl: activeStyle, toepassing: activeUse })} current={!active}>
-            Alle merken
-          </FilterLink>
-          {projectBrands.map((brand) => (
-            <FilterLink
-              key={brand.slug}
-              href={filterHref({ merk: brand.slug, stijl: activeStyle, toepassing: activeUse })}
-              current={active === brand.slug}
-            >
-              {brand.label}
-            </FilterLink>
-          ))}
-        </nav>
-        <nav aria-label="Filter op stijl" className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-          <FilterLink href={filterHref({ merk: active, toepassing: activeUse })} current={!activeStyle}>
-            Alle stijlen
-          </FilterLink>
-          {projectStyles
-            .filter((item) => projects.some((project) => projectShop[project.slug]?.stijl === item.id))
-            .map((item) => (
-              <FilterLink
-                key={item.id}
-                href={filterHref({ merk: active, stijl: item.id, toepassing: activeUse })}
-                current={activeStyle === item.id}
-              >
-                {item.label}
-              </FilterLink>
-            ))}
-        </nav>
-        <nav aria-label="Filter op toepassing" className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-          <FilterLink href={filterHref({ merk: active, stijl: activeStyle })} current={!activeUse}>
-            Alle toepassingen
-          </FilterLink>
-          {projectUses
-            .filter((item) => projects.some((project) => projectShop[project.slug]?.toepassing === item.id))
-            .map((item) => (
-              <FilterLink
-                key={item.id}
-                href={filterHref({ merk: active, stijl: activeStyle, toepassing: item.id })}
-                current={activeUse === item.id}
-              >
-                {item.label}
-              </FilterLink>
-            ))}
-        </nav>
-        <p className="mt-6 text-[15px]">
-          <Link href="/toepassingen">Toepassingen: dakkapel, dakrand, chalet en uitbouw</Link>
-        </p>
-      </header>
+    <div className="pb-24">
+      <section className="container-kg pt-8 sm:pt-12">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:gap-14">
+          <div className="lg:col-start-1 lg:row-start-1">
+            <p className="kicker">Montage door Cavemen</p>
+            <h1 className="mt-3 max-w-xl text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[56px]">
+              Vraag de montage aan bij het werk dat u ziet.
+            </h1>
+            <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-kg-text-2">
+              Stuur de situatie door. Wij rekenen materiaal en montage door. De projecten hieronder komen uit het eigen
+              archief.
+            </p>
+          </div>
+          <MontagePanel
+            idPrefix="projecten"
+            heading="Montage-offerte"
+            className="lg:sticky lg:top-[calc(var(--kg-chrome)+16px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-var(--kg-chrome)-2rem)] lg:overflow-y-auto"
+          />
+          <div className="lg:col-start-1 lg:row-start-2">
+            <ul className="grid gap-px border border-kg-lijn bg-kg-lijn sm:grid-cols-2">
+              <li className="bg-white p-4">
+                <p className="font-mono text-[13px] text-kg-text-2">Google</p>
+                <div className="mt-2">
+                  <GoogleReviewInline />
+                </div>
+              </li>
+              <li className="bg-white p-4">
+                <p className="font-mono text-[13px] text-kg-text-2">Showroom</p>
+                <p className="mt-2 text-[16px] leading-snug font-medium">
+                  <Link href="/showroom">Hedel, alleen op afspraak</Link>
+                </p>
+              </li>
+            </ul>
+            <p className="mt-5 text-[15px] text-kg-text-2">
+              Liever bellen? <a href={site.phoneHref}>{site.phone}</a>
+              {" of WhatsApp "}
+              <a href={site.whatsapp}>{site.mobileDisplay}</a>.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      <div className="mt-10 flex flex-col gap-12 sm:mt-14 sm:gap-16">
-        {first ? (
-          <ul>
-            <ProjectRow project={first} index={0} priority />
-          </ul>
-        ) : null}
-        <ProjectQuoteForm sent={sent} reference={reference} merk={active ?? ""} />
-        {rest.length ? (
-          <ul className="flex flex-col gap-12 sm:gap-16">
-            {rest.map((project, index) => (
-              <ProjectRow key={project.slug} project={project} index={index + 1} />
-            ))}
-          </ul>
-        ) : null}
+      <div className="pt-14 sm:pt-20">
+        <ProjectCarousel slides={slides} />
       </div>
 
-      <p className="mt-24 font-mono text-[13px] text-kg-text-2 sm:mt-32">
-        <a href={`${site.instagram}/`} className="text-kg-text-2 no-underline hover:text-kg-navy hover:underline">
-          Volg ons op Instagram
-        </a>
-      </p>
-      <ProjectQuoteDock sent={sent} />
+      <section className="mt-14 bg-kg-kalk sm:mt-20" aria-labelledby="stappen-titel">
+        <div className="container-kg py-12 sm:py-16">
+          <h2 id="stappen-titel">Zo werkt het</h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
+            {steps.map((step) => (
+              <li key={step.n}>
+                <p className="font-mono text-[13px] text-kg-text-2">{step.n}</p>
+                <h3 className="mt-2 text-[20px] font-medium tracking-[-0.02em]">{step.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-kg-text-2">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="container-kg pt-16 sm:pt-20" aria-labelledby="projecten-titel">
+        <div className="mb-10 border-b border-kg-navy pb-2.5">
+          <h2 id="projecten-titel">Projecten</h2>
+        </div>
+        <div className="grid gap-16 sm:gap-24">
+          {projects.map((project, index) => (
+            <ProjectStory key={project.slug} project={project} flip={index % 2 === 1} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
 
-function ProjectRow({ project, index, priority = false }: { project: Project; index: number; priority?: boolean }) {
+function ProjectStory({ project, flip }: { project: Project; flip: boolean }) {
   const photo = project.photos[0];
-  const flipped = index % 2 === 1;
+  const dateLabel = new Date(project.date).toLocaleDateString("nl-NL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   return (
-    <li
-      className={cn(
-        "grid items-center gap-5 lg:gap-12",
-        flipped ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]" : "lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]",
-      )}
-    >
+    <article className="grid items-center gap-6 lg:grid-cols-2 lg:gap-14">
       <Link
         href={`/projecten/${project.slug}`}
-        className={cn("block max-w-[420px] no-underline hover:no-underline", flipped && "lg:order-2 lg:justify-self-end")}
+        className={flip ? "block no-underline hover:no-underline lg:order-2" : "block no-underline hover:no-underline"}
       >
-        <span className="relative block aspect-[4/3] overflow-hidden rounded-[10px] bg-kg-kalk">
+        <span className="relative block aspect-[4/3] overflow-hidden bg-kg-kalk bevel-16">
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            priority={priority}
-            sizes="(min-width: 1024px) 420px, 100vw"
+            sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
             style={{ objectPosition: photo.position ?? "center" }}
           />
         </span>
       </Link>
-      <div className="max-w-xl">
-        <h2 className="text-[22px] leading-snug font-medium tracking-[-0.03em] sm:text-[26px]">
+      <div>
+        <p className="font-mono text-[13px] text-kg-text-2">
+          {dateLabel} · {project.brand} · {project.color}
+        </p>
+        <h3 className="mt-3 text-[26px] leading-snug font-medium tracking-[-0.03em] sm:text-[28px]">
           <Link href={`/projecten/${project.slug}`} className="text-inherit no-underline hover:underline">
             {project.rowTitle}
           </Link>
-        </h2>
-        <p className="mt-3 text-[16px] leading-[1.6] text-kg-text-2">{project.rowText}</p>
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px] text-kg-text-2">
-          {project.facts.map((fact) => (
-            <li key={fact}>{fact}</li>
+        </h3>
+        <div className="mt-4 grid gap-4 text-[16px] leading-relaxed text-kg-text-2">
+          {project.paragraphs.slice(0, 2).map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
           ))}
-        </ul>
-        <p className="mt-4">
-          <Link href={project.article.href} className="text-[15px] text-kg-navy">
-            {project.article.label}
-          </Link>
+        </div>
+        <p className="mt-5 text-[15px]">
+          <Link href={`/projecten/${project.slug}`}>Lees het project</Link>
+          {" · "}
+          <Link href={project.article.href}>{project.article.label}</Link>
         </p>
       </div>
-    </li>
-  );
-}
-
-function filterHref(input: { merk?: string | null; stijl?: string | null; toepassing?: string | null }) {
-  const params = new URLSearchParams();
-  if (input.merk) params.set("merk", input.merk);
-  if (input.stijl) params.set("stijl", input.stijl);
-  if (input.toepassing) params.set("toepassing", input.toepassing);
-  const query = params.toString();
-  return query ? `/projecten?${query}` : "/projecten";
-}
-
-function FilterLink({
-  href,
-  current,
-  children,
-}: {
-  href: string;
-  current: boolean;
-  children: string;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={current ? "true" : undefined}
-      className={cn(
-        "text-[15px] no-underline hover:text-kg-navy hover:no-underline",
-        current ? "text-kg-navy underline decoration-kg-navy underline-offset-8" : "text-kg-text-2",
-      )}
-    >
-      {children}
-    </Link>
+    </article>
   );
 }

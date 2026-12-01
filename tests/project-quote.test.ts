@@ -125,15 +125,11 @@ test("a honeypot or a bad address does not pretend the mail was sent", async () 
   assert.equal(invalid.ok, false);
 });
 
-test("the page puts the form after the first project and keeps the filter urls", () => {
+test("the project quote form keeps its fields, and the page uses the montage form", () => {
   const page = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
   const form = readFileSync(new URL("../src/components/projects/project-quote-form.tsx", import.meta.url), "utf8");
-  const first = page.indexOf("<ProjectRow");
-  const quote = page.indexOf("<ProjectQuoteForm");
-  assert.ok(first >= 0 && quote > first);
-  assert.match(page, /href="#offerte"/);
-  assert.match(page, /filterHref\(\{ merk: brand\.slug, stijl: activeStyle, toepassing: activeUse \}\)/);
-  assert.equal(page.includes("MontageQuoteCard"), false);
+  assert.match(page, /MontagePanel/);
+  assert.equal(page.includes("ProjectQuoteForm"), false);
   assert.match(form, /name="email"/);
   assert.match(form, /name="postcode"/);
   assert.match(form, /name="huisnummer"/);
