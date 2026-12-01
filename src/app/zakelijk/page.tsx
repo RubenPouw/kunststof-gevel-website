@@ -84,10 +84,6 @@ export default function ZakelijkPage() {
             </span>
           </figcaption>
         </figure>
-        <p className="mt-4 border border-kg-navy bg-white px-3 py-2 text-[14px] text-kg-navy">
-          TODO: logo van {aannemerGoogleReview.company}. De Google-review noemt het bedrijf, maar bevat geen logo. In
-          de repo staat ook geen logo van deze aannemer. Niet verzonnen.
-        </p>
         <Link href="/projecten" className="mt-4 inline-block font-medium">
           Bekijk de projecten
         </Link>

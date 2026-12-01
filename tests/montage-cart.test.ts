@@ -103,7 +103,8 @@ test("the business page names the reorder benefit and skips the unconfirmed prom
   assert.match(page, /Naar uw bestellingen/);
   assert.match(page, /href="\/projecten"/);
   assert.match(page, /aannemerGoogleReview/);
-  assert.match(page, /TODO: logo van/);
+  assert.equal(page.includes("TODO"), false);
+  assert.equal(page.includes("logo van"), false);
   assert.equal(page.includes("prijsafspraak"), false);
   assert.equal(page.includes("staffelkorting"), false);
   assert.equal(page.includes("hoekprofielen"), false);
