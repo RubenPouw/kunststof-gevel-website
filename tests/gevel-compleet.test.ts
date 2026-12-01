@@ -10,12 +10,13 @@ import { boxesForScrews } from "../src/lib/facade/complete.ts";
 import { matchAccessories, piecesPerPack } from "../src/lib/facade/match.ts";
 import { lookupColourPhoto } from "../src/lib/facade/photo-lookup.ts";
 import { facadeColourPhotos } from "../src/lib/facade/photos.ts";
-import { gableSlopeM, orderPlane } from "../src/lib/facade/planes.ts";
+import { gableSlopeM, isCalculablePanel, orderPlane } from "../src/lib/facade/planes.ts";
 import { buildFacadeQuote } from "../src/lib/facade/quote.ts";
 import { gevelCompleetHref, showsGevelCompleetLink } from "../src/lib/facade/link.ts";
 import { choiceFromCart, choiceFromQuery } from "../src/lib/facade/select.ts";
 import { FACADE_LINE_RULES, ruleForProduct } from "../src/lib/facade/rules.ts";
 import { site } from "../src/lib/site.ts";
+import type { Product } from "../src/lib/catalog/types.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -204,4 +205,102 @@ test("the landing stays indexable and the copy keeps the house rules", async () 
   assert.equal(blob.includes("085"), false);
   const entries = await sitemap();
   assert.equal(entries.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), true);
+});
+
+test("step 1 only lists gevelbekleding and ignores a panel that is not one", () => {
+  const offered = staticProducts.filter(showsGevelCompleetLink);
+  const dropped = [
+    "keralit-dakrand-paneel-200",
+    "keralit-dakrand-paneel-250",
+    "keralit-dakrand-paneel-300",
+    "vinyplus-dakrandpaneel-200",
+    "vinyplus-dakrandpaneel-295",
+    "profex-boeideel-310",
+  ];
+  assert.equal(offered.length > 0, true);
+  assert.equal(offered.every((product) => product.category === "gevelbekleding"), true);
+  assert.equal(offered.some((product) => product.slug === "keralit-sponning-143"), true);
+  for (const slug of dropped) {
+    const product = staticProducts.find((item) => item.slug === slug);
+    assert.ok(product);
+    assert.equal(isCalculablePanel(product), true);
+    assert.equal(showsGevelCompleetLink(product), false);
+    assert.equal(offered.some((item) => item.slug === slug), false);
+    assert.equal(choiceFromQuery(staticProducts, { paneel: slug }), null);
+    assert.equal(choiceFromQuery(staticProducts, { sku: product.variants[0]?.sku }), null);
+    assert.equal(
+      choiceFromCart(staticProducts, [
+        { productSlug: slug, variantSku: product.variants[0]?.sku ?? "", colorName: product.variants[0]?.colorName },
+      ]),
+      null,
+    );
+  }
+
+  const dakrand = staticProducts.find((item) => item.slug === "keralit-dakrand-paneel-250");
+  assert.ok(dakrand);
+  const asOther = (patch: Partial<Product> & Pick<Product, "slug" | "name" | "category">): Product => ({
+    ...dakrand,
+    ...patch,
+  });
+  const extras = [
+    asOther({
+      slug: "unipanel-bouwpaneel-185x16mm",
+      name: "Unipanel bouwpaneel 185x16mm",
+      category: "dakranden",
+      brandSlug: "unipanel",
+      brand: "Unipanel",
+    }),
+    asOther({
+      slug: "florence-buitenplafond-paneel-250",
+      name: "Florence buitenplafond paneel 250x16,5 mm",
+      category: "plafondpanelen",
+      brandSlug: "florence",
+      brand: "Florence",
+    }),
+    asOther({
+      slug: "hpl-plaat-wit",
+      name: "HPL plaat wit",
+      category: "hpl-platen",
+      saleUnit: "sheet",
+      brandSlug: "hpl",
+      brand: "HPL",
+    }),
+    asOther({
+      slug: "afdichtingsprofiel-pvc-45",
+      name: "Afdichtingsprofiel PVC 45 mm",
+      category: "kozijnafwerking",
+    }),
+    asOther({
+      slug: "keralit-startprofiel-los",
+      name: "Keralit startprofiel horizontaal 22 mm",
+      category: "montage",
+    }),
+  ];
+  const catalog = [...staticProducts, ...extras];
+  for (const extra of extras) {
+    assert.equal(showsGevelCompleetLink(extra), false);
+    assert.equal(choiceFromQuery(catalog, { paneel: extra.slug, sku: extra.variants[0]?.sku }), null);
+    assert.equal(
+      choiceFromCart(catalog, [
+        { productSlug: extra.slug, variantSku: extra.variants[0]?.sku ?? "", colorName: extra.variants[0]?.colorName },
+      ]),
+      null,
+    );
+  }
+  assert.equal(isCalculablePanel(extras[0]), true);
+  assert.equal(isCalculablePanel(extras[1]), true);
+
+  const afterDakrand = choiceFromCart(staticProducts, [
+    { productSlug: "keralit-dakrand-paneel-200", variantSku: "KER-DR200-ANTR", colorName: "Antraciet" },
+    { productSlug: "keralit-sponning-143", variantSku: "KER-SP143-ANTR", colorName: "Antraciet" },
+  ]);
+  assert.equal(afterDakrand?.slug, "keralit-sponning-143");
+  assert.equal(choiceFromQuery(staticProducts, { paneel: "keralit-dakrand-paneel-250", sku: "KER-SP143-ANTR-3M" })?.slug, "keralit-sponning-143");
+
+  const flow = read("../src/components/facade/gevel-compleet-flow.tsx");
+  const select = read("../src/lib/facade/select.ts");
+  assert.match(flow, /products\.filter\(showsGevelCompleetLink\)/);
+  assert.equal(flow.includes("isCalculablePanel"), false);
+  assert.equal(select.includes("isCalculablePanel"), false);
+  assert.equal(select.includes("showsGevelCompleetLink"), true);
 });
