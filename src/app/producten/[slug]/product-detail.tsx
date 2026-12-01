@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 
 import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
 import { GoogleReviewInline } from "@/components/reviews/google-line";
-import { AreaCalculator } from "@/components/catalog/area-calculator";
+import { AdviceBlock } from "@/components/catalog/advice-block";
+import { CompleteFacade } from "@/components/catalog/complete-facade";
+import { ForgetDrawer } from "@/components/catalog/forget-drawer";
+import { MatchingAccessories } from "@/components/catalog/matching-accessories";
 import { KozijnPassenBlock } from "@/components/kozijn-passen-block";
 import { SheetCalculator } from "@/components/catalog/sheet-calculator";
 import { ProductCard } from "@/components/brand/product-card";
@@ -16,14 +19,17 @@ import { ColourTip } from "@/components/catalog/colour-tip";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
+import { cartLineFromVariant } from "@/lib/facade/cart-line";
+import { coloursEqual, isCladdingPanel } from "@/lib/facade/match";
 import { findVariant, uniqueLengths } from "@/lib/catalog/derive";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
-import { getDefaultVariant } from "@/lib/catalog/helpers";
+import { getDefaultVariant, productHasPrice, profileRole } from "@/lib/catalog/helpers";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
-import { productHasPrice, profileRole } from "@/lib/catalog/helpers";
 import { colourOptionText } from "@/lib/catalog/colours";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
+import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
-import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
+import { confirmedLeadTimeWeeks, deliveryIndication, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
 import { cn } from "@/lib/utils";
@@ -58,29 +64,37 @@ function tabCopy(sheet: boolean, id: (typeof TABS)[number]["id"]) {
 export function ProductDetail({
   product,
   related,
+  companions = [],
   categoryName,
   categoryHref,
   crumbs,
   heading,
   deliveryNote,
+  initialColor,
 }: {
   product: Product;
   related: Product[];
+  companions?: Product[];
   categoryName: string;
   categoryHref?: string;
   crumbs?: { name: string; path: string }[];
   heading?: string;
   deliveryNote?: string;
+  initialColor?: string;
 }) {
   const router = useRouter();
   const fallback = getDefaultVariant(product);
   const lengths = uniqueLengths(product).filter((value) => isRealListedLength(value));
   const showLength = lengths.length > 1;
-  const [colorName, setColorName] = useState(fallback.colorName);
+  const starting =
+    (initialColor && product.variants.find((item) => coloursEqual(item.colorName, initialColor))?.colorName) ||
+    fallback.colorName;
+  const [colorName, setColorName] = useState(starting);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [length, setLength] = useState(fallback.length);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [forgetOpen, setForgetOpen] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("omschrijving");
   const { add } = useCart();
 
@@ -98,13 +112,19 @@ export function ProductDetail({
   }
 
   const sheet = product.saleUnit === "sheet";
+  const cladding = isCladdingPanel(product);
   const coverage = sheet ? undefined : selected.panelsPerM2;
   const canBuy = productHasPrice(product) && selected.price > 0;
   const unitExcl = exclVat(selected.price);
-  const priceM2Excl = canBuy && coverage ? unitExcl * coverage : undefined;
-  const priceM2Incl = canBuy && coverage ? selected.price * coverage : undefined;
-  const sheetM2Excl = canBuy && sheet && product.sheetM2 ? unitExcl / product.sheetM2 : undefined;
-  const sheetM2Incl = canBuy && sheet && product.sheetM2 ? selected.price / product.sheetM2 : undefined;
+  const priceM2Incl = canBuy
+    ? pricePerSquareMetre({
+        priceIncl: selected.price,
+        workingWidthMm: sheet ? undefined : product.workingWidthMm,
+        length: sheet ? undefined : selected.length,
+        sheetM2: sheet ? product.sheetM2 : undefined,
+      })
+    : undefined;
+  const priceM2Excl = priceM2Incl ? exclVat(priceM2Incl) : undefined;
   const status = stockLabel(selected.inStock, selected.stockText);
   const skuShort = selected.sku.replace(/-3M$/, "");
   const measure = describeMeasure(product.name, selected.length, product.workingWidthMm);
@@ -121,22 +141,13 @@ export function ProductDetail({
 
   function onAdd(count = qty, goCart = true) {
     if (!canBuy) return;
-    add({
-      productSlug: product.slug,
-      variantSku: selected.sku,
-      qty: count,
-      name: `${product.name}, ${selected.colorName.toLowerCase()}`,
-      brand: product.brand,
-      colorName: selected.colorName,
-      price: selected.price,
-      shopifyVariantId: selected.shopifyVariantId,
-      hex: selected.hex,
-      image: (selected.image ?? product.images[0])?.url,
-      length: selected.length,
-      areaM2: coverage ? count / coverage : undefined,
-      skuLabel: `Art. ${skuShort} · ${measureText}`,
-    });
+    const line = cartLineFromVariant(product, selected, count);
+    add({ ...line, skuLabel: `Art. ${skuShort} · ${measureText}` });
     setAdded(true);
+    if (cladding) {
+      setForgetOpen(true);
+      return;
+    }
     if (goCart) router.push("/winkelwagen");
   }
 
@@ -273,29 +284,16 @@ export function ProductDetail({
               <GoogleReviewInline className="mt-2" />
               <p className="mt-1 text-[14px] text-kg-text-2">
                 {canBuy ? (
-                  sheet ? (
-                    <span className="kg-vat">
-                      <span className="kg-vat-incl">
-                        incl. btw /plaat
-                        {sheetM2Incl ? ` · ${formatPrice(sheetM2Incl)} /m² incl. btw op de hele plaat` : ""}
-                      </span>
-                      <span className="kg-vat-excl">
-                        excl. btw /plaat
-                        {sheetM2Excl ? ` · ${formatPrice(sheetM2Excl)} /m² excl. btw op de hele plaat` : ""}
-                      </span>
+                  <span className="kg-vat">
+                    <span className="kg-vat-incl">
+                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "incl")}
+                      {priceM2Incl ? ` · ${formatPrice(priceM2Incl)} /m² incl. btw` : ""}
                     </span>
-                  ) : (
-                    <span className="kg-vat">
-                      <span className="kg-vat-incl">
-                        incl. btw /paneel
-                        {priceM2Incl ? ` · ${formatPrice(priceM2Incl)} /m² incl. btw` : ""}
-                      </span>
-                      <span className="kg-vat-excl">
-                        excl. btw /paneel
-                        {priceM2Excl ? ` · ${formatPrice(priceM2Excl)} /m² excl. btw` : ""}
-                      </span>
+                    <span className="kg-vat-excl">
+                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "excl")}
+                      {priceM2Excl ? ` · ${formatPrice(priceM2Excl)} /m² excl. btw` : ""}
                     </span>
-                  )
+                  </span>
                 ) : (
                   "Niet online te bestellen"
                 )}
@@ -304,8 +302,11 @@ export function ProductDetail({
                 <ShippingEstimate />
               </p>
             </div>
-            <p className="font-mono text-[13px] whitespace-nowrap" style={{ color: status.color }}>
-              {leadTimeLabel(selected.inStock ? null : confirmedLeadTimeWeeks(product.category, product.slug), status.text)}
+            <p className="text-right font-mono text-[13px]">
+              <span className="block whitespace-nowrap" style={{ color: status.color }}>
+                {leadTimeLabel(selected.inStock ? null : confirmedLeadTimeWeeks(product.category, product.slug), status.text)}
+              </span>
+              <span className="mt-1 block text-kg-navy">{deliveryIndication({ category: product.category, inStock: selected.inStock })}</span>
             </p>
           </div>
 
@@ -421,21 +422,20 @@ export function ProductDetail({
             <SheetCalculator
               sheetM2={product.sheetM2}
               colourLabel={selected.colorName}
-              unitExcl={canBuy ? unitExcl : 0}
+              unitIncl={canBuy ? selected.price : 0}
               onTake={(count) => setQty(count)}
               onOrder={(count) => onAdd(count)}
             />
-          ) : coverage ? (
-            <AreaCalculator
-              panelsPerM2={coverage}
-              lengthLabel={formatLengthMm(selected.length)}
-              colourLabel={selected.colorName}
-              unitExcl={canBuy ? unitExcl : 0}
-              assumedLength={Boolean(selected.lengthAssumed)}
-              onTake={(panels) => setQty(panels)}
-              onOrder={(panels) => onAdd(panels)}
+          ) : cladding && coverage ? (
+            <CompleteFacade
+              panel={product}
+              variant={selected}
+              companions={companions}
+              onOrdered={() => router.push("/winkelwagen")}
             />
           ) : null}
+
+          <AdviceBlock />
         </div>
       </div>
 
@@ -478,7 +478,9 @@ export function ProductDetail({
           <div className="border border-kg-lijn bg-white p-5 font-mono text-[14px]">
             <p className="font-medium">Levering en retour</p>
             <p className="mt-2 text-kg-text-2">
-              {deliveryNote ? `${deliveryNote} ` : "Levertijd bevestigen we na bestelling. "}
+              {deliveryNote
+                ? `${deliveryNote} `
+                : "Indicatie bij voorraad: max. 3 werkdagen. Kozijnen: 4 weken. De levertijd bevestigen we na bestelling. "}
               Retour binnen 14 dagen als het artikel ongewijzigd is.{" "}
               {sheet ? "Wij zagen de plaat niet. " : "Panelen op maat zijn uitgesloten. "}
               Zie{" "}
@@ -490,7 +492,9 @@ export function ProductDetail({
 
       {product.category === "gevelbekleding" ? <KozijnPassenBlock plain /> : null}
 
-      {product.category === "gevelbekleding" && related.length > 0 ? (
+      {cladding ? (
+        <MatchingAccessories panel={product} companions={companions} colorName={selected.colorName} />
+      ) : product.category === "gevelbekleding" && related.length > 0 ? (
         <RelatedProfiles related={related} />
       ) : related.length > 0 ? (
         <section className="mt-16 mb-8">
@@ -528,6 +532,15 @@ export function ProductDetail({
           />
         ) : null}
       </div>
+      {cladding ? (
+        <ForgetDrawer
+          open={forgetOpen}
+          onOpenChange={setForgetOpen}
+          panel={product}
+          companions={companions}
+          colorName={selected.colorName}
+        />
+      ) : null}
     </div>
   );
 }

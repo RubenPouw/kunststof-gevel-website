@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/legal/prose";
+import { BE_LEAD_PATH } from "@/lib/be-lead";
 import { shippingPolicyCopy } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -26,11 +27,14 @@ export default function ShippingPage() {
         <p className="mt-3">
           Lange panelen gaan mee met een lengtetransport. Producten op voorraad leveren we in max. 3 werkdagen. Kozijnen leveren we in 4 weken.
         </p>
+        <p className="mt-3">
+          <Link href={BE_LEAD_PATH}>Levering in België</Link> regelt u apart, op aanvraag.
+        </p>
       </section>
       <section>
         <h2>Showroom</h2>
         <p className="mt-3">
-          Afhalen kan alleen op afspraak aan de {site.address}. Kom niet onaangekondigd langs. De showroom is geen magazijnbalie.
+          Gratis afhalen in Hedel kan alleen op afspraak aan de {site.address}. Kom niet onaangekondigd langs. De showroom is geen magazijnbalie.
         </p>
       </section>
       <section>

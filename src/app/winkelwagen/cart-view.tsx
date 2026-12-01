@@ -1,21 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { CavemenMark } from "@/components/brand/marks";
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
+import { FacadeComplete } from "@/components/catalog/facade-complete";
 import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { resolveCartLine, useCart } from "@/lib/cart";
-import { formatLengthMm, formatNlNumber, formatPrice, inclVat } from "@/lib/format";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
+import type { Product } from "@/lib/catalog/types";
+import { deliveryIndication } from "@/lib/lead-time";
+import { formatLengthMm, formatNlNumber, formatPrice, inclVat, roundMoney } from "@/lib/format";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { buildMontageQuoteDraft, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function CartView() {
+export function CartView({ catalog = [] }: { catalog?: Product[] }) {
   const {
     lines,
     setQty,
@@ -27,7 +32,8 @@ export function CartView() {
     mountPrice,
     shippingQuote,
   } = useCart();
-  const shipping = shippingQuote.shippingExcl;
+  const [pickup, setPickup] = useState(false);
+  const shipping = pickup ? 0 : shippingQuote.shippingExcl;
   const volume = quoteOrderDiscount(inclVat(subtotal));
   const net = subtotal - volume.discountExcl + shipping;
   const montageViaOfferte = mountGevel && gevelM2 > 0;
@@ -93,9 +99,7 @@ export function CartView() {
                   const lead =
                     resolved.kind === "kozijn"
                       ? `${PROFILE.leadTimeWeeks} weken`
-                      : resolved.inStock
-                        ? "Op voorraad"
-                        : "Levertijd in overleg";
+                      : deliveryIndication({ inStock: resolved.inStock, kozijn: false });
                   const leadColor = resolved.kind === "kozijn" || !resolved.inStock ? "var(--kg-navy)" : "var(--kg-stock)";
                   return (
                     <li
@@ -145,9 +149,16 @@ export function CartView() {
                       />
                       <p className="text-right font-mono text-[14px] tabular-nums">
                         <VatPrice
-                          incl={inclVat(resolved.unitExcl * line.qty)}
-                          excl={resolved.unitExcl * line.qty}
+                          incl={roundMoney(resolved.unitIncl * line.qty)}
+                          excl={roundMoney(resolved.unitExcl * line.qty)}
+                          labeled={false}
                         />
+                        {resolved.kind === "product" ? (
+                          <span className="kg-vat mt-1 block text-[12px] text-kg-text-2">
+                            <span className="kg-vat-incl">{lengthCaption(resolved.length, "incl")}</span>
+                            <span className="kg-vat-excl">{lengthCaption(resolved.length, "excl")}</span>
+                          </span>
+                        ) : null}
                       </p>
                       <p
                         className="text-right font-mono text-[13px] whitespace-nowrap"
@@ -216,6 +227,23 @@ export function CartView() {
               </button>
             </div>
           </div>
+          <div className="mt-6 border border-kg-lijn bg-kg-kalk p-4">
+            <label className="flex min-h-11 items-start gap-3 text-[15px]">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={pickup}
+                onChange={(event) => setPickup(event.target.checked)}
+              />
+              <span>
+                Gratis afhalen in Hedel, op afspraak
+                <span className="mt-1 block text-[13px] text-kg-text-2">
+                  {site.address}. U kiest dit ook bij het afrekenen. Kom niet onaangekondigd langs.
+                </span>
+              </span>
+            </label>
+          </div>
+          <FacadeComplete lines={lines} catalog={catalog} />
         </div>
 
         <aside className="h-fit border border-kg-lijn bg-white p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]">
@@ -245,7 +273,9 @@ export function CartView() {
             <div className="flex justify-between gap-3">
               <dt>Verzending</dt>
               <dd>
-                {shipping ? (
+                {pickup ? (
+                  "afhalen"
+                ) : shipping ? (
                   <VatPrice incl={shippingQuote.shippingIncl} excl={shippingQuote.shippingExcl} />
                 ) : (
                   "gratis"
@@ -276,7 +306,7 @@ export function CartView() {
           <p className="kg-vat-excl mt-2 font-mono text-[13px] text-kg-text-2">
             Totaal incl. 21% btw {formatPrice(totalIncl)}
           </p>
-          {shippingQuote.remainingIncl > 0 && lines.length > 0 ? (
+          {!pickup && shippingQuote.remainingIncl > 0 && lines.length > 0 ? (
             <p className="mt-2 font-mono text-[13px] text-kg-text-2">
               Nog <VatPrice incl={shippingQuote.remainingIncl} excl={shippingQuote.remainingExcl} /> tot gratis
               verzending
@@ -308,7 +338,7 @@ export function CartView() {
             </Link>
           ) : (
             <Link
-              href="/afrekenen"
+              href={pickup ? "/afrekenen?afhalen=1" : "/afrekenen"}
               className={cn(
                 buttonVariants({ variant: "primary", block: true }),
                 "mt-5 no-underline hover:no-underline",

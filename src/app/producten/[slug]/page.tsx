@@ -6,14 +6,12 @@ import { ProductSprintArticle } from "@/components/catalog/product-sprint-articl
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { categoryPath } from "@/data/seo/category-pages";
-import { productQueryRobots, sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
+import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
+import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ kleur?: string }> };
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -26,7 +24,7 @@ export async function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return { title: "Product" };
@@ -38,7 +36,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: story ? { absolute: title } : title,
     description,
     alternates: { canonical },
-    robots: productQueryRobots(await searchParams),
     openGraph: {
       title: story?.h1 ?? product.name,
       description,
@@ -48,12 +45,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { kleur } = await searchParams;
   const product = await getProduct(slug);
   if (!product) notFound();
   if (product.slug !== slug) permanentRedirect(`/producten/${product.slug}`);
-  const related = await getRelatedProducts(product);
+  const products = await listProducts();
+  const related = isCladdingPanel(product) ? [] : await getRelatedProducts(product);
+  const companions = isCladdingPanel(product) ? companionProducts(product, products) : [];
   const category = await getCategory(product.category);
   const story = sprintForProduct(product);
 
@@ -83,11 +83,13 @@ export default async function ProductPage({ params }: Props) {
       <ProductDetail
         product={product}
         related={related}
+        companions={companions}
         categoryName={categoryName}
         categoryHref={story ? story.crumbs.at(-1)?.path ?? categoryHref : categoryHref}
         crumbs={story ? story.crumbs : undefined}
         heading={story?.h1}
         deliveryNote={story ? SPRINT_DELIVERY_SENTENCE : undefined}
+        initialColor={kleur}
       />
       <ProductSprintArticle product={product} />
     </>

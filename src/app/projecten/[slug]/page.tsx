@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ProjectFigure } from "@/components/projects/project-figure";
+import { ProjectMaterials } from "@/components/projects/project-materials";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { getProject, projects } from "@/data/projects";
@@ -117,6 +118,8 @@ export default async function ProjectPage({ params }: Props) {
             </Link>
           </div>
         </header>
+
+        <ProjectMaterials project={project} products={catalog.products} />
 
         <div className="mt-14 max-w-2xl space-y-6 text-[17px] leading-[1.75] lg:mt-16">
           {project.paragraphs.map((paragraph) => (

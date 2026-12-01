@@ -11,6 +11,7 @@ import {
   sprintSpecRows,
 } from "../src/data/seo/product-sprint.ts";
 import { staticProducts } from "../src/lib/catalog/static.ts";
+import { productQueryRobotsHeader } from "../src/lib/seo/redirects.ts";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd, productSchemaErrors } from "../src/lib/seo/schema.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 
@@ -131,6 +132,12 @@ test("color and filter query strings stay out of the product index", () => {
   assert.equal(productQueryRobots({}), undefined);
   assert.deepEqual(productQueryRobots({ attribute: "antraciet" }), { index: false, follow: true });
   assert.deepEqual(productQueryRobots({ kleur: "grijs" }), { index: false, follow: true });
+  assert.equal(
+    productQueryRobotsHeader("/producten/keralit-sponning-143", "?kleur=Golden%20oak"),
+    "noindex, follow",
+  );
+  assert.equal(productQueryRobotsHeader("/producten/keralit-sponning-143", ""), undefined);
+  assert.equal(productQueryRobotsHeader("/", "?kleur=Golden%20oak"), undefined);
   assert.match(categoryPageSeo.vensterbanken.description, /max\. 3 werkdagen/);
   assert.match(categoryPageSeo["hpl-platen"].description, /max\. 3 werkdagen/);
   assert.match(categoryPageSeo["hpl-platen"].description, /HPL plaat/);

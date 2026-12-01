@@ -14,6 +14,7 @@ export const profileTypes = [
   "sponning",
   "potdeksel",
   "rabat",
+  "velling",
   "rondkant",
   "quattro",
   "steenstrip",
@@ -76,6 +77,7 @@ export const profileTypeLabels: Record<ProfileType, string> = {
   sponning: "Sponning",
   potdeksel: "Potdeksel",
   rabat: "Rabat",
+  velling: "Velling",
   rondkant: "Rondkant",
   quattro: "Quattro",
   steenstrip: "Steenstrip",
@@ -176,6 +178,11 @@ export type Product = {
   images: ProductImage[];
   productType?: string;
   source?: "static" | "shopify";
+  /**
+   * length-incl: variant.price is one whole length including VAT, the Shopify variant price.
+   * Missing on older synced rows that still store a metre rate excluding VAT.
+   */
+  priceBasis?: "length-incl";
   /** Shopify tags, when the catalog row came from the Storefront API. */
   tags?: string[];
   workingWidthMm?: number;

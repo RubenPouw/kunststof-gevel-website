@@ -13,7 +13,7 @@ import { labelColour } from "@/lib/catalog/colours";
 import { getVariant } from "@/lib/catalog/helpers";
 import { getStaticProduct } from "@/lib/catalog/static";
 import { isFacadePanel } from "@/lib/catalog/derive";
-import { exclVat, GEVEL_MOUNT_PER_M2, quoteShipping, type ShippingQuote } from "@/lib/format";
+import { exclVat, inclVat, GEVEL_MOUNT_PER_M2, quoteShipping, type ShippingQuote } from "@/lib/format";
 
 export { FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
 
@@ -45,6 +45,8 @@ type ResolvedLine = {
   name: string;
   brand: string;
   colorName: string;
+  /** Unit price of one whole length, including VAT. */
+  unitIncl: number;
   /** Unit price excl. btw */
   unitExcl: number;
   hex: string;
@@ -120,6 +122,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
       name: line.name,
       brand: line.brand ?? "Kunststof kozijn",
       colorName: labelColour(line.colorName ?? ""),
+      unitIncl: inclVat(line.price),
       unitExcl: line.price,
       hex: line.hex ?? "#3b3f42",
       length: line.length ?? "",
@@ -145,6 +148,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
     name,
     brand: line.brand ?? product?.brand ?? "",
     colorName: labelColour(line.colorName ?? variant?.colorName ?? ""),
+    unitIncl: priceIncl,
     unitExcl: exclVat(priceIncl),
     hex: line.hex ?? variant?.hex ?? "#c9c4b8",
     image: line.image ?? product?.images[0]?.url,

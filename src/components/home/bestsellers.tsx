@@ -5,6 +5,7 @@ import { VatPrice } from "@/components/brand/vat-price";
 import { SectionHead } from "@/components/brand/section-head";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
@@ -50,7 +51,17 @@ export function Bestsellers({ products }: { products: Product[] }) {
                 </h3>
                 <div className="mt-auto flex justify-between border-t border-kg-lijn pt-2.5 font-mono text-[14px] tabular-nums">
                   <span style={{ color: status.color }}>{status.text}</span>
-                  <VatPrice incl={variant?.price ?? product.price} />
+                  <span className="text-right">
+                    <VatPrice incl={variant?.price ?? product.price} labeled={false} />
+                    <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
+                      <span className="kg-vat-incl">
+                        {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "incl")}
+                      </span>
+                      <span className="kg-vat-excl">
+                        {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "excl")}
+                      </span>
+                    </span>
+                  </span>
                 </div>
                 <div className="mt-1 flex gap-2">
                   <Link

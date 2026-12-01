@@ -9,6 +9,7 @@ import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import type { ListingCardModel, ListingLengthOption, ListingSwatch } from "@/lib/catalog/listing";
+import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
@@ -53,6 +54,7 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
   const image = variant?.image ?? swatch?.image;
   const lengthChoices = (swatch?.lengths ?? []).filter((item) => isRealListedLength(item.length));
   const measure = describeMeasure(card.name, lengthChoices.length ? (variant?.length ?? "") : "stuk", card.workingWidthMm);
+  const captionLength = card.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length;
 
   function pickColour(nextIndex: number) {
     const match = card.swatches[nextIndex];
@@ -181,11 +183,15 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
           <span className="kg-price">
             <span className="kg-price-incl block">
               <span className="block text-[18px] leading-none font-medium text-kg-navy">{formatPrice(incl)}</span>
-              <span className="mt-1 block text-[12px] text-kg-text-2">{formatPrice(exclVat(incl))} excl. btw per stuk</span>
+              <span className="mt-1 block text-[12px] text-kg-text-2">
+                {formatPrice(exclVat(incl))} excl. btw · {lengthCaption(captionLength, "incl")}
+              </span>
             </span>
             <span className="kg-price-excl block">
               <span className="block text-[18px] leading-none font-medium text-kg-navy">{formatPrice(exclVat(incl))}</span>
-              <span className="mt-1 block text-[12px] text-kg-text-2">{formatPrice(incl)} incl. btw per stuk</span>
+              <span className="mt-1 block text-[12px] text-kg-text-2">
+                {formatPrice(incl)} incl. btw · {lengthCaption(captionLength, "excl")}
+              </span>
             </span>
           </span>
         ) : (
