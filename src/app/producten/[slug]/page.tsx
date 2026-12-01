@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { ProductDetail } from "@/app/producten/[slug]/product-detail";
+import { ProductDetailFromUrl } from "@/app/producten/[slug]/product-detail-from-url";
 import { ProductSprintArticle } from "@/components/catalog/product-sprint-article";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -11,7 +13,7 @@ import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ kleur?: string }> };
+type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -45,9 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params, searchParams }: Props) {
+export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const { kleur } = await searchParams;
   const product = await getProduct(slug);
   if (!product) notFound();
   if (product.slug !== slug) permanentRedirect(`/producten/${product.slug}`);
@@ -66,6 +67,16 @@ export default async function ProductPage({ params, searchParams }: Props) {
         { name: categoryName, path: categoryHref },
         { name: product.name, path: `/producten/${product.slug}` },
       ];
+  const detail = {
+    product,
+    related,
+    companions,
+    categoryName,
+    categoryHref: story ? (story.crumbs.at(-1)?.path ?? categoryHref) : categoryHref,
+    crumbs: story ? story.crumbs : undefined,
+    heading: story?.h1,
+    deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
+  };
   return (
     <>
       <JsonLd
@@ -80,17 +91,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={story ? faqJsonLd(story.faqs) : null} />
       <ReviewBar />
-      <ProductDetail
-        product={product}
-        related={related}
-        companions={companions}
-        categoryName={categoryName}
-        categoryHref={story ? story.crumbs.at(-1)?.path ?? categoryHref : categoryHref}
-        crumbs={story ? story.crumbs : undefined}
-        heading={story?.h1}
-        deliveryNote={story ? SPRINT_DELIVERY_SENTENCE : undefined}
-        initialColor={kleur}
-      />
+      <Suspense fallback={<ProductDetail {...detail} />}>
+        <ProductDetailFromUrl {...detail} />
+      </Suspense>
       <ProductSprintArticle product={product} />
     </>
   );
