@@ -19,11 +19,13 @@ export function CheckoutForm({
   riverty,
   belgium = false,
   pickupDefault = false,
+  montageEnabled = true,
 }: {
   klarna: boolean;
   riverty: boolean;
   belgium?: boolean;
   pickupDefault?: boolean;
+  montageEnabled?: boolean;
 }) {
   const { lines, subtotal, shippingQuote, montageKeuze } = useCart();
   const [step, setStep] = useState<1 | 2>(1);
@@ -74,7 +76,7 @@ export function CheckoutForm({
             })),
           )}
         />
-        <input type="hidden" name="montageKeuze" value={montageKeuze ?? ""} />
+        <input type="hidden" name="montageKeuze" value={montageEnabled ? (montageKeuze ?? "") : ""} />
         <input type="hidden" name="customerType" value={customerType} />
         <input type="hidden" name="pickup" value={pickup ? "1" : "0"} />
         <input type="hidden" name="country" value={pickup ? "NL" : country} />
@@ -187,7 +189,9 @@ export function CheckoutForm({
                   );
                 })}
               </ul>
-              <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
+              {montageEnabled ? (
+                <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
+              ) : null}
               <p className="mt-4 font-mono text-[13px]">
                 {pickup ? (
                   "Afhalen in Hedel: geen verzending."

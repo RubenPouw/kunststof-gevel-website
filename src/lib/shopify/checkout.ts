@@ -4,7 +4,7 @@ import { hasPurchasePrice } from "@/lib/catalog/text-rules";
 import type { ProductVariant } from "@/lib/catalog/types";
 import { site } from "@/lib/site";
 
-import { montageAttribute, montageNoteLine } from "@/lib/montage-choice";
+import { activeMontageLine, montageAttribute } from "@/lib/montage-choice";
 import { adsCheckoutAttributes } from "@/lib/tracking/checkout-attrs";
 import type { AdsState } from "@/lib/tracking/identity";
 
@@ -357,7 +357,7 @@ export async function createShopifyCheckout(input: {
     return failure("De winkelwagen is leeg.");
   }
   const kozijnLines = input.lines.filter((line) => line.kind === "kozijn");
-  const montageLine = montageNoteLine(input.montageKeuze, input.montage);
+  const montageLine = activeMontageLine(input.montageKeuze, input.montage);
   if (kozijnLines.length) {
     if (!kozijnCheckoutEnabled()) {
       return failure(

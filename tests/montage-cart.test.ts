@@ -5,11 +5,13 @@ import test from "node:test";
 import { cartAssuranceLines, liveCheckoutPaymentMethods, safePaymentLine } from "../src/lib/checkout-payments.ts";
 import { getStaticProduct } from "../src/lib/catalog/static.ts";
 import {
+  activeMontageLine,
   montageAttribute,
   montageNoteLine,
   montageOverviewLabel,
   parseMontageKeuze,
 } from "../src/lib/montage-choice.ts";
+import { montageEnabled } from "../src/lib/montage-flag.ts";
 import { aannemerGoogleReview, montageGoogleReview } from "../src/data/sourced-google-reviews.ts";
 import { cartLinesFromCustomerOrder, parseCustomerOrders, type CustomerOrder } from "../src/lib/shopify/customer.ts";
 
@@ -56,7 +58,7 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   assert.match(cart, /Naar bestellen/);
   assert.equal(cart.includes("Offerte montage aanvragen"), false);
   assert.equal(cart.includes("Levertijd bevestigen we na bestelling"), false);
-  for (const line of cartAssuranceLines()) assert.match(cart, /cartAssuranceLines/);
+  assert.match(cart, /cartAssuranceLines\(montageEnabled\)/);
   assert.deepEqual(liveCheckoutPaymentMethods, [
     "iDEAL | Wero",
     "Belfius Pay Button",
@@ -81,7 +83,7 @@ test("cart shows the choice above the totals, with the live payment methods", ()
 test("checkout carries the montage line in the note and the cart attribute", () => {
   const checkout = read("../src/lib/shopify/checkout.ts");
   const form = read("../src/app/afrekenen/checkout-form.tsx");
-  assert.match(checkout, /montageNoteLine\(input\.montageKeuze, input\.montage\)/);
+  assert.match(checkout, /activeMontageLine\(input\.montageKeuze, input\.montage\)/);
   assert.equal(checkout.match(/montageAttribute\(input\.montageLine\)/g)?.length, 2);
   assert.equal(checkout.match(/montageAttribute\(montageLine\)/g)?.length, 1);
   assert.match(form, /name="montageKeuze"/);
@@ -192,6 +194,49 @@ test("reorder copies a previous order's lines into cart lines", () => {
   });
   assert.equal(parsed[0]?.lineItems[0]?.price, 83.74);
   assert.equal(parsed[0]?.lineItems[0]?.sku, variant.sku);
+});
+
+test("MONTAGE_ENABLED defaults on and removes the cart montage when false or 0", () => {
+  assert.equal(montageEnabled({} as NodeJS.ProcessEnv), true);
+  assert.equal(montageEnabled({ MONTAGE_ENABLED: "" } as NodeJS.ProcessEnv), true);
+  assert.equal(montageEnabled({ MONTAGE_ENABLED: "true" } as NodeJS.ProcessEnv), true);
+  assert.equal(montageEnabled({ MONTAGE_ENABLED: "FALSE" } as NodeJS.ProcessEnv), false);
+  assert.equal(montageEnabled({ MONTAGE_ENABLED: "0" } as NodeJS.ProcessEnv), false);
+
+  const on = { MONTAGE_ENABLED: "true" } as NodeJS.ProcessEnv;
+  const off = { MONTAGE_ENABLED: "false" } as NodeJS.ProcessEnv;
+  assert.equal(activeMontageLine("offerte", true, on), "Montage: offerte aangevraagd");
+  assert.equal(activeMontageLine("zelf", false, on), "Montage: zelf");
+  assert.equal(activeMontageLine("offerte", true, off), "");
+  assert.equal(activeMontageLine("zelf", true, off), "");
+  assert.deepEqual(montageAttribute(activeMontageLine("offerte", true, off)), []);
+  assert.deepEqual(montageAttribute(activeMontageLine("zelf", false, on)), [
+    { key: "Montage", value: "Montage: zelf" },
+  ]);
+
+  const payment = safePaymentLine();
+  assert.deepEqual(cartAssuranceLines(true), [
+    "Binnen 1 werkdag mailen we u de levertijd",
+    payment,
+    "Montageprijs apart en vrijblijvend",
+  ]);
+  assert.deepEqual(cartAssuranceLines(false), [
+    "Binnen 1 werkdag mailen we u de levertijd",
+    payment,
+  ]);
+  assert.equal(cartAssuranceLines(false).some((line) => line.includes("Montageprijs")), false);
+
+  const cart = read("../src/app/winkelwagen/cart-view.tsx");
+  const page = read("../src/app/winkelwagen/page.tsx");
+  const form = read("../src/app/afrekenen/checkout-form.tsx");
+  const actions = read("../src/app/afrekenen/actions.ts");
+  assert.match(cart, /montageEnabled \? <MontageChoice/);
+  assert.match(cart, /montageEnabled \? \(/);
+  assert.match(cart, /cartAssuranceLines\(montageEnabled\)/);
+  assert.match(page, /montageEnabled=\{montageEnabled\(\)\}/);
+  assert.match(form, /montageEnabled \? \(montageKeuze/);
+  assert.match(actions, /montageAan \? parseMontageKeuze/);
+  assert.match(read("../.env.example"), /MONTAGE_ENABLED=/);
 });
 
 test("account exposes the one-click reorder button", () => {

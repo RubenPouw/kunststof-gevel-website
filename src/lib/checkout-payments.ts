@@ -20,10 +20,10 @@ export function safePaymentLine(methods: readonly string[] = liveCheckoutPayment
   return `Veilig betalen met ${methods.slice(0, -1).join(", ")} en ${methods[methods.length - 1]}`;
 }
 
-export function cartAssuranceLines() {
+export function cartAssuranceLines(montageAan = true) {
   return [
     "Binnen 1 werkdag mailen we u de levertijd",
     safePaymentLine(),
-    "Montageprijs apart en vrijblijvend",
+    ...(montageAan ? ["Montageprijs apart en vrijblijvend"] : []),
   ];
 }

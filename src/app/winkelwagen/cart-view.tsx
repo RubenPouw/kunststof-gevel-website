@@ -21,7 +21,13 @@ import { montageOverviewLabel } from "@/lib/montage-choice";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function CartView({ catalog = [] }: { catalog?: Product[] }) {
+export function CartView({
+  catalog = [],
+  montageEnabled = true,
+}: {
+  catalog?: Product[];
+  montageEnabled?: boolean;
+}) {
   const { lines, setQty, remove, subtotal, montageKeuze, setMontageKeuze, shippingQuote } = useCart();
   const [pickup, setPickup] = useState(false);
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
@@ -155,8 +161,8 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
         </div>
 
         <aside className="h-fit border border-kg-lijn bg-white p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]">
-          <MontageChoice keuze={montageKeuze} onChoose={setMontageKeuze} />
-          <h2 className="mt-6 font-mono text-[13px] text-kg-text-2">Overzicht</h2>
+          {montageEnabled ? <MontageChoice keuze={montageKeuze} onChoose={setMontageKeuze} /> : null}
+          <h2 className={cn("font-mono text-[13px] text-kg-text-2", montageEnabled && "mt-6")}>Overzicht</h2>
           <p className="mt-3 text-[14px] text-kg-text-2">
             <ShippingEstimate />
           </p>
@@ -175,10 +181,12 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
                 </dd>
               </div>
             ) : null}
-            <div className="flex justify-between gap-3">
-              <dt>Montage</dt>
-              <dd>{montageOverviewLabel(montageKeuze)}</dd>
-            </div>
+            {montageEnabled ? (
+              <div className="flex justify-between gap-3">
+                <dt>Montage</dt>
+                <dd>{montageOverviewLabel(montageKeuze)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-3">
               <dt>Verzending</dt>
               <dd>
@@ -254,7 +262,7 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
             Bewaar als offerte
           </Link>
           <ul className="mt-4 grid gap-1.5 text-[14px] leading-snug text-kg-text-2">
-            {cartAssuranceLines().map((line) => (
+            {cartAssuranceLines(montageEnabled).map((line) => (
               <li key={line} className="flex gap-2">
                 <span aria-hidden>✓</span>
                 <span>{line}</span>

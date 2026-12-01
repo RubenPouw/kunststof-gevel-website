@@ -1,3 +1,5 @@
+import { montageEnabled } from "@/lib/montage-flag";
+
 /** Keuze in de winkelwagen. Niets is voorgeselecteerd: een oude `1` telt niet mee. */
 export type MontageKeuze = "zelf" | "offerte";
 
@@ -19,6 +21,16 @@ export function montageNoteLine(keuze: string | null | undefined, legacy = false
 
 export function montageOverviewLabel(keuze: string | null | undefined) {
   return montageNoteLine(keuze) || "Montage: nog geen keuze";
+}
+
+/** Lege regel als de schakelaar uit staat, ook bij een meegestuurde keuze. */
+export function activeMontageLine(
+  keuze: string | null | undefined,
+  legacy = false,
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  if (!montageEnabled(env)) return "";
+  return montageNoteLine(keuze, legacy);
 }
 
 export function montageAttribute(line: string): { key: string; value: string }[] {
