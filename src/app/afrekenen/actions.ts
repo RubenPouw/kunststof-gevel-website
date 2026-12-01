@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 
 import { paymentMethodsEnabled } from "@/lib/payments";
 import { deliveryCountryCodes } from "@/lib/shopify/countries";
+import { parseMontageKeuze } from "@/lib/montage-choice";
 import { createShopifyCheckout, type CheckoutLineInput } from "@/lib/shopify/checkout";
 import { site } from "@/lib/site";
 import { decodeAdsState } from "@/lib/tracking/identity";
@@ -67,6 +68,7 @@ export async function beginCheckout(_prev: CheckoutActionState, formData: FormDa
   const result = await createShopifyCheckout({
     lines,
     montage: String(formData.get("montage") ?? "") === "1",
+    montageKeuze: parseMontageKeuze(String(formData.get("montageKeuze") ?? "")),
     ads,
     customer: {
       name: String(formData.get("name") ?? ""),
