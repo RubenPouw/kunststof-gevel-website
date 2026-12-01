@@ -30,7 +30,33 @@ npm start
 - `/producten/[slug]` — productdetail (kleur, lengte-SKU, calculator, stalen)
 - `/merken`, `/merken/[slug]` — merken (PLP met sidebarfilters)
 - `/stalen` — aanvraag gratis kleurstalen
-- `/winkelwagen`, `/afrekenen`: winkelwagen, daarna Shopify-checkout (Storefront cart). Bevat de wagen een kozijn en staat `KOZIJNEN_CHECKOUT_ACTIEF` aan, dan wordt de hele wagen één conceptbestelling met het Admin-token.
+- `/winkelwagen`, `/afrekenen`: winkelwagen, daarna Shopify-checkout (Storefront cart). Bevat de wagen een kozijn en staat `KOZIJNEN_CHECKOUT_ACTIEF` aan, dan wordt de hele wagen één conceptbestelling met het Admin-token. Het montageblok staat standaard aan, eerst klein, tot de postcode binnen het werkgebied valt. `MONTAGE_ENABLED=false` (of `0`) haalt het hele blok weg, inclusief de review bij de vinkjes, de montageregel en het cart-attribuut `Montage`. De bestelling zelf gaat door. De variabele weglaten of leeg laten houdt het blok aan.
+
+## Montage en postcode
+
+Montage bieden we alleen aan binnen ongeveer een uur rijden van Utrecht. De winkelwagen vraagt de postcode en bewaart die in de browser. De reeksen staan in `src/data/montage-postcodes.ts`. Pas alleen de getallen daar aan. Er is geen externe postcode-API.
+
+Erin, per band van vier cijfers:
+
+- 1011-1109 Amsterdam, 1110-1115 Diemen, 1160-1191 Amstelveen
+- 1211-1276 Hilversum en het Gooi, 1300-1363 Almere
+- 1380-1412 Weesp en Naarden, 1430-1448 Aalsmeer en Purmerend, 1500-1567 Zaanstad
+- 2000-2065 Haarlem, 2100-2106 Heemstede, 2130-2182 Haarlemmermeer
+- 2200-2396 Leiden en de Rijnstreek, 2400-2421 Alphen, 2460-2597 Den Haag
+- 2600-2740 Delft en Zoetermeer, 2800-3089 Gouda en Rotterdam
+- 3110-3162 Schiedam en Vlaardingen, 3300-3381 Dordrecht
+- 3401-3481 Nieuwegein en Woerden, 3511-3648 Utrecht, 3700-3769 Zeist en Soest
+- 3770-3785 Barneveld, 3800-3836 Amersfoort, 3840-3899 Nijkerk, Harderwijk en Zeewolde
+- 3900-3999 Veenendaal en Houten, 4000-4064 Tiel, 4100-4241 Culemborg tot Meerkerk
+- 4900-4944 Oosterhout en Raamsdonksveer (Breda-noord, Breda zelf niet)
+- 5038-5049 Tilburg-Noord, 5056-5057 Berkel-Enschot, 5070-5071 Udenhout
+- 5100-5107 Dongen, 5120-5126 Rijen, 5140-5176 Waalwijk
+- 5200-5298 's-Hertogenbosch, 5300-5335 Hedel, 5340-5406 Oss en Uden, 5460-5483 Veghel
+- 6500-6564 Nijmegen, 6600-6605 Wijchen, 6640-6678 Elst
+- 6700-6741 Ede, 6800-6883 Arnhem, 6920-6932 Duiven
+- 8200-8245 Lelystad
+
+Erbuiten, onder meer: Alkmaar 1811, Baarle-Nassau 5111, Breda 4811, Tilburg-Zuid 5022, Eindhoven 5611, Gennep 6591, Apeldoorn 7311, Maastricht 6211.
 - `/zoeken` — zoeken op naam, merk, SKU
 - `/zakelijk`, `/over-ons`, `/projecten`, `/offerte`, `/contact`
 - `/blog`, `/blog/[slug]` — kennisartikelen (prijs, merken, montage, stalen)

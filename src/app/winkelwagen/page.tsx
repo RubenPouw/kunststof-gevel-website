@@ -1,6 +1,7 @@
 import { CartView } from "@/app/winkelwagen/cart-view";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { listProducts } from "@/lib/catalog";
+import { montageEnabled } from "@/lib/montage-flag";
 
 export default async function CartPage() {
   const products = await listProducts();
@@ -14,7 +15,7 @@ export default async function CartPage() {
   return (
     <>
       <ReviewBar />
-      <CartView catalog={catalog} />
+      <CartView catalog={catalog} montageEnabled={montageEnabled()} />
     </>
   );
 }

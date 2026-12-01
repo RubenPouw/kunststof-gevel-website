@@ -9,6 +9,7 @@ import { shippingEstimateBothCopy, VatBoth } from "@/components/brand/vat-price"
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { resolveCartLine, useCart } from "@/lib/cart";
+import { montageOverviewLabel } from "@/lib/montage-choice";
 import { formatPrice, roundMoney } from "@/lib/format";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -18,21 +19,23 @@ export function CheckoutForm({
   riverty,
   belgium = false,
   pickupDefault = false,
+  montageEnabled = true,
 }: {
   klarna: boolean;
   riverty: boolean;
   belgium?: boolean;
   pickupDefault?: boolean;
+  montageEnabled?: boolean;
 }) {
-  const { lines, subtotal, shippingQuote, mountGevel, mountPrice } = useCart();
+  const { lines, subtotal, shippingQuote, montageKeuze, montageArea } = useCart();
+  const montageOpen = montageEnabled && montageArea === "inside";
   const [step, setStep] = useState<1 | 2>(1);
   const [customerType, setCustomerType] = useState<"particulier" | "zakelijk">("particulier");
   const [pickup, setPickup] = useState(pickupDefault);
   const [country, setCountry] = useState<"NL" | "BE">("NL");
   const [state, action, pending] = useActionState(beginCheckout, { error: null, checkoutUrl: null });
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
-  const mount = mountGevel ? mountPrice : 0;
-  const net = subtotal + mount + shipping;
+  const net = subtotal + shipping;
   const vat = roundMoney(net * 0.21);
   const totalIncl = roundMoney(net + vat);
 
@@ -74,7 +77,7 @@ export function CheckoutForm({
             })),
           )}
         />
-        <input type="hidden" name="montage" value={mountGevel ? "1" : "0"} />
+        <input type="hidden" name="montageKeuze" value={montageOpen ? (montageKeuze ?? "") : ""} />
         <input type="hidden" name="customerType" value={customerType} />
         <input type="hidden" name="pickup" value={pickup ? "1" : "0"} />
         <input type="hidden" name="country" value={pickup ? "NL" : country} />
@@ -187,6 +190,9 @@ export function CheckoutForm({
                   );
                 })}
               </ul>
+              {montageOpen ? (
+                <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
+              ) : null}
               <p className="mt-4 font-mono text-[13px]">
                 {pickup ? (
                   "Afhalen in Hedel: geen verzending."

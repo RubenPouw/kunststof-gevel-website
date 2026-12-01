@@ -1,70 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
-import { CavemenMark } from "@/components/brand/marks";
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
 import { FacadeComplete } from "@/components/catalog/facade-complete";
 import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
+import { MontageChoice, MontageReview } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { resolveCartLine, useCart } from "@/lib/cart";
 import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
+import { cartAssuranceLines } from "@/lib/checkout-payments";
 import { deliveryIndication } from "@/lib/lead-time";
-import { formatLengthMm, formatNlNumber, formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
 import { PROFILE } from "@/lib/kozijnen/config";
-import { buildMontageQuoteDraft, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
+import { montageOverviewLabel } from "@/lib/montage-choice";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function CartView({ catalog = [] }: { catalog?: Product[] }) {
+export function CartView({
+  catalog = [],
+  montageEnabled = true,
+}: {
+  catalog?: Product[];
+  montageEnabled?: boolean;
+}) {
   const {
     lines,
     setQty,
     remove,
     subtotal,
-    mountGevel,
-    setMountGevel,
-    gevelM2,
-    mountPrice,
+    montageKeuze,
+    setMontageKeuze,
+    montagePostcode,
+    setMontagePostcode,
+    montageArea,
     shippingQuote,
   } = useCart();
+  const montageOpen = montageEnabled && montageArea === "inside";
   const [pickup, setPickup] = useState(false);
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
   const volume = quoteOrderDiscount(inclVat(subtotal));
   const net = subtotal - volume.discountExcl + shipping;
-  const montageViaOfferte = mountGevel && gevelM2 > 0;
-  const montageDraft = useMemo(
-    () =>
-      montageViaOfferte
-        ? buildMontageQuoteDraft({
-            areaM2: gevelM2,
-            montageIncl: inclVat(mountPrice),
-            materialIncl: inclVat(subtotal),
-            lines: lines.flatMap((line) => {
-              const resolved = resolveCartLine(line);
-              if (!resolved) return [];
-              return [
-                {
-                  name: resolved.name,
-                  color: resolved.colorName,
-                  sku: resolved.skuLabel,
-                  length: resolved.length,
-                  qty: line.qty,
-                  kind: resolved.kind,
-                },
-              ];
-            }),
-          })
-        : null,
-    [gevelM2, lines, montageViaOfferte, mountPrice, subtotal],
-  );
-  useEffect(() => {
-    if (montageDraft) saveMontageQuoteDraft(montageDraft);
-  }, [montageDraft]);
   const vat = inclVat(net) - net;
   const totalIncl = inclVat(net);
 
@@ -173,60 +153,6 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
             </div>
           )}
 
-          <div className="mt-8 flex flex-col gap-5 bg-kg-navy p-6 text-kg-kalk sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-[15px] font-bold">
-                <CavemenMark size={18} />
-                Montage door Cavemen
-              </div>
-              <h2 className="mt-3 text-[22px] font-bold tracking-[-0.03em]">Materiaal geregeld. Handen erbij?</h2>
-              <p className="mt-2 font-mono text-[13px] text-kg-grind">
-                {gevelM2
-                  ? (
-                    <>
-                      {formatNlNumber(gevelM2, 1)} m² gevelbekleding in uw winkelwagen · montage{" "}
-                      <VatPrice incl={inclVat(mountPrice)} excl={mountPrice} />
-                    </>
-                  )
-                  : "Geen montage-artikelen in uw winkelwagen"}
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 sm:min-w-[240px]">
-              <button
-                type="button"
-                onClick={() => setMountGevel(false)}
-                className={cn(
-                  "h-11 border px-3 text-left text-[14px] font-medium",
-                  !mountGevel
-                    ? "border-kg-signal bg-kg-signal text-kg-navy"
-                    : "border-kg-grind bg-transparent text-kg-kalk",
-                )}
-              >
-                Alleen levering
-              </button>
-              <button
-                type="button"
-                onClick={() => setMountGevel(true)}
-                disabled={!gevelM2}
-                className={cn(
-                  "h-11 border px-3 text-left text-[14px] font-medium disabled:opacity-45",
-                  mountGevel
-                    ? "border-kg-signal bg-kg-signal text-kg-navy"
-                    : "border-kg-grind bg-transparent text-kg-kalk",
-                )}
-              >
-                Montage via offerte
-                {gevelM2 ? (
-                  <>
-                    {" · "}
-                    {formatNlNumber(gevelM2, 1)} m², <VatPrice incl={inclVat(mountPrice)} excl={mountPrice} />
-                  </>
-                ) : (
-                  ""
-                )}
-              </button>
-            </div>
-          </div>
           <div className="mt-6 border border-kg-lijn bg-kg-kalk p-4">
             <label className="flex min-h-11 items-start gap-3 text-[15px]">
               <input
@@ -266,10 +192,12 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
                 </dd>
               </div>
             ) : null}
-            <div className="flex justify-between gap-3">
-              <dt>Montage</dt>
-              <dd>{montageViaOfferte ? "via offerte" : "nee"}</dd>
-            </div>
+            {montageOpen ? (
+              <div className="flex justify-between gap-3">
+                <dt>Montage</dt>
+                <dd>{montageOverviewLabel(montageKeuze)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-3">
               <dt>Verzending</dt>
               <dd>
@@ -314,7 +242,7 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
           ) : null}
           {lines.length > 0 && !volume.codeApplied && volume.baseIncl > 0 && !volume.applied ? (
             <p className="mt-2 font-mono text-[13px] text-kg-text-2">
-              Nog <VatPrice incl={volume.remainingIncl} excl={volume.remainingExcl} /> tot €75 korting op je bestelling
+              Nog <VatPrice incl={volume.remainingIncl} excl={volume.remainingExcl} /> tot €75 korting op uw bestelling
             </p>
           ) : null}
           {volume.applied ? (
@@ -324,39 +252,44 @@ export function CartView({ catalog = [] }: { catalog?: Product[] }) {
           ) : null}
           {lines.length > 0 && !volume.codeApplied ? (
             <p className="mt-2 text-[13px] leading-snug text-kg-text-2">
-              Grote bestelling? Vanaf €2.500 krijg je €75 korting. Grote orders kunnen we efficiënter inkopen en in één
-              keer leveren, en dat voordeel geven we aan je door.
+              Grote bestelling? Vanaf €2.500 krijgt u €75 korting. Grote orders kunnen we efficiënter inkopen en in één
+              keer leveren, en dat voordeel geven we aan u door.
             </p>
           ) : null}
-          {montageDraft ? (
-            <Link
-              href={montageQuoteHref(montageDraft)}
-              onClick={() => saveMontageQuoteDraft(montageDraft)}
-              className={cn(buttonVariants({ variant: "primary", block: true }), "mt-5 no-underline hover:no-underline")}
-            >
-              Offerte montage aanvragen
-            </Link>
-          ) : (
-            <Link
-              href={pickup ? "/afrekenen?afhalen=1" : "/afrekenen"}
-              className={cn(
-                buttonVariants({ variant: "primary", block: true }),
-                "mt-5 no-underline hover:no-underline",
-                lines.length === 0 && "pointer-events-none opacity-45",
-              )}
-            >
-              Naar bestellen
-            </Link>
-          )}
+          <Link
+            href={pickup ? "/afrekenen?afhalen=1" : "/afrekenen"}
+            className={cn(
+              buttonVariants({ variant: "signal", block: true }),
+              "mt-5 no-underline hover:no-underline",
+              lines.length === 0 && "pointer-events-none opacity-45",
+            )}
+          >
+            Naar bestellen
+          </Link>
           <Link
             href="/offerte"
             className={cn(buttonVariants({ variant: "outline", block: true }), "mt-2 no-underline hover:no-underline")}
           >
             Bewaar als offerte
           </Link>
-          <p className="mt-4 font-mono text-[13px] text-kg-text-2">
-            Levertijd bevestigen we na bestelling. Betalen doet u in de Shopify-checkout. Montage zit niet in dat bedrag.
-          </p>
+          <ul className="mt-4 grid gap-1.5 text-[14px] leading-snug text-kg-text-2">
+            {cartAssuranceLines(montageEnabled).map((line) => (
+              <li key={line} className="flex gap-2">
+                <span aria-hidden>✓</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+          {montageEnabled ? <MontageReview /> : null}
+          {montageEnabled ? (
+            <MontageChoice
+              keuze={montageKeuze}
+              onChoose={setMontageKeuze}
+              postcode={montagePostcode}
+              area={montageArea}
+              onPostcode={setMontagePostcode}
+            />
+          ) : null}
         </aside>
       </div>
     </div>
