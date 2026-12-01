@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 };
 
 const hero = {
-  src: "/projecten/keralit-190mm-gevel-renovatie.webp",
-  alt: "Gevel met Keralit panelen boven een bakstenen ondergevel",
+  src: "/belgie/keralit-hero.webp",
+  alt: "Moderne woning met donkere Keralit gevelbekleding op de topgevel",
 };
 
 const brands = [
