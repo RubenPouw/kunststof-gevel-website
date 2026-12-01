@@ -118,9 +118,16 @@ test("the business page names the reorder benefit and skips the unconfirmed prom
 });
 
 test("sourced reviews are the published Google texts, not invented copy", () => {
-  assert.equal(montageGoogleReview.author, "S");
-  assert.equal(montageGoogleReview.rating, 5);
-  assert.match(montageGoogleReview.text, /achtergevel voorzien van nieuwe geveldelen/);
+  const stored = JSON.parse(read("../src/data/reviews.json")) as {
+    reviews: { author: string; rating: number; text: string }[];
+  };
+  const niaaz = stored.reviews.find((item) => item.author === "Niaaz Bholai");
+  assert.ok(niaaz);
+  assert.equal(montageGoogleReview.author, niaaz?.author);
+  assert.equal(montageGoogleReview.rating, niaaz?.rating);
+  assert.equal(montageGoogleReview.text, niaaz?.text);
+  assert.equal(montageGoogleReview.author.includes(" "), true);
+  assert.equal(montageGoogleReview.author === "S", false);
   assert.match(montageGoogleReview.sourceUrl, /prijsfijn\.nl/);
   assert.equal(aannemerGoogleReview.author, "Andrey de Jong");
   assert.equal(aannemerGoogleReview.company, "MaxRenvationNL B.V.");

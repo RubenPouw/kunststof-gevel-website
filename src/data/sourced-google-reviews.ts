@@ -1,20 +1,20 @@
 /**
  * Publieke Google-reviews, niet verzonnen.
- * Bron: de openbare Google-reviewselectie op
- * https://prijsfijn.nl/webgids/winkel/6164/kunststof-gevel
- * opgehaald op 2026-12-01. Profielfoto's op die pagina komen van lh3.googleusercontent.com.
- * src/data/reviews.json (Google Maps, 2026-11-23) heeft vijf reviews en geen tekst
- * waarin het bedrijf de gevel zelf plaatst. Deze twee staan daar niet in.
- * De relatieve datum op Prijsfijn ("10 maanden geleden", "2 jaar geleden") is niet
- * overgenomen: die verschuift en is geen kalenderdatum.
+ * Montage: Niaaz Bholai, 5 sterren, tekst en naam zoals in src/data/reviews.json
+ * (Google Maps, placeid ChIJpTqzqNL_hy8RDIC8CeY0l9g, opgehaald 2026-11-23).
+ * Dezelfde tekst en 5 sterren staan in de openbare Google-selectie op
+ * https://prijsfijn.nl/webgids/winkel/6164/kunststof-gevel (1 december 2026).
+ * De review gaat over het werk van de medewerkers, niet over zelf monteren.
+ * Aannemer: Andrey de Jong, dezelfde Prijsfijn-selectie. De relatieve datum
+ * op Prijsfijn is niet overgenomen: die verschuift en is geen kalenderdatum.
  */
 
 export const montageGoogleReview = {
-  author: "S",
+  author: "Niaaz Bholai",
   rating: 5,
-  text: "Wat een topbedrijf! Goed advies, afspraken nakomen, meedenken en zorgen dat alles tiptop in orde komt. Ze hebben onze achtergevel voorzien van nieuwe geveldelen, de dakgoot ombouw is vervangen, regenpijp geplaatst en nog even van een klein aanbouwtje een deel vervangen. Nette, beschaafde heren en super vriendelijk. Als ik weer zo'n klus heb, dan bel ik hen als eerste.",
+  text: "Mooi werk afgeleverd.  Contact met het bedrijf was top. De twee medewerkers van kunstof gevel waren klasse jongens en professioneel. Raad zeker dit bedrijf aan anderen. Kortom fijne ervaring en top gewerkt.",
   sourceUrl: "https://prijsfijn.nl/webgids/winkel/6164/kunststof-gevel",
-  sourceLabel: "Google-review, openbare selectie op Prijsfijn, 1 december 2026",
+  sourceLabel: "Google-review van Niaaz Bholai, 5 sterren, in src/data/reviews.json en op Prijsfijn",
 } as const;
 
 export const aannemerGoogleReview = {
