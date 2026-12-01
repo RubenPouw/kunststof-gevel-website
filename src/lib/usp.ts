@@ -38,3 +38,8 @@ export function uspForPath(pathname: string): readonly UspItem[] {
   if (path === "/kunststof-gevelbekleding-belgie") return uspBySection.belgie;
   return isKozijnSection(pathname) ? uspBySection.kozijnen : uspBySection.site;
 }
+
+/** Onder md (768px): 'Afhalen uit voorraad' eruit, daarna maximaal twee regels. Volgorde blijft. */
+export function uspForMobile(items: readonly UspItem[]): readonly UspItem[] {
+  return items.filter((item) => !/afhalen uit voorraad/i.test(`${item.k} ${item.v}`)).slice(0, 2);
+}

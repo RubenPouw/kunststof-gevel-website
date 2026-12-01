@@ -5,7 +5,7 @@ import test from "node:test";
 import { hubCopy } from "../src/lib/kozijnen/content.ts";
 import { articles, getArticle } from "../src/lib/kozijnen/kennis.ts";
 import { STEPS } from "../src/lib/kozijnen/model.ts";
-import { isKozijnSection, uspBySection, uspForPath } from "../src/lib/usp.ts";
+import { isKozijnSection, uspBySection, uspForMobile, uspForPath } from "../src/lib/usp.ts";
 
 const KOZIJN_PATHS = [
   "/kunststof-kozijnen",
@@ -55,6 +55,32 @@ test("kozijn routes get the kozijn bar, the shop bar keeps shipping and colour g
   assert.match(line(uspBySection.kozijnen), /Werktekening met maten/);
   assert.match(line(uspBySection.kozijnen), /Meerdere kozijnen in één offertemand/);
   assert.match(line(uspBySection.kozijnen), /Duidelijke meetinstructie/);
+});
+
+test("mobile USP bar hides pickup from stock and keeps two items", () => {
+  assert.equal(
+    line(uspForMobile(uspForPath("/"))),
+    "Gratis verzending vanaf €499 binnen Nederland | 10 jaar garantie op kleur",
+  );
+  assert.equal(
+    line(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie"))),
+    "Levering in België op aanvraag | 10 jaar garantie op kleur",
+  );
+  assert.equal(line(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie/"))).includes("Gratis verzending"), false);
+  assert.equal(/afhalen uit voorraad/i.test(line(uspForMobile(uspBySection.site))), false);
+  assert.equal(/afhalen uit voorraad/i.test(line(uspForMobile(uspBySection.belgie))), false);
+  assert.equal(uspForMobile(uspForPath("/")).length, 2);
+  assert.equal(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie")).length, 2);
+  assert.equal(uspForPath("/").length, 4);
+  assert.equal(uspForPath("/kunststof-gevelbekleding-belgie").length, 4);
+  assert.equal(
+    line(uspForMobile(uspForPath("/kunststof-kozijnen"))),
+    "Aluplast kozijnen op maat | Werktekening met maten",
+  );
+
+  const strip = readFileSync(new URL("../src/components/brand/facts-strip.tsx", import.meta.url), "utf8");
+  assert.match(strip, /uspForMobile/);
+  assert.match(strip, /max-md:hidden/);
 });
 
 test("kozijn copy offers Cavemen montage without promising a survey or removal", () => {
