@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { ChatButton } from "@/components/brand/chat-button";
 import { FactsStrip } from "@/components/brand/facts-strip";
 import { StickyChrome } from "@/components/brand/sticky-chrome";
+import { SamplePopup } from "@/components/samples/sample-popup";
 import { ConsentAndGtm } from "@/components/seo/consent";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/site-footer";
@@ -99,6 +100,7 @@ export default async function RootLayout({
               <SiteFooter webwinkelkeur={webwinkelkeur} />
               <ChatButton />
               <ConsentAndGtm />
+              <SamplePopup />
             </SampleTrayProvider>
           </CartProvider>
         </AccountProvider>
