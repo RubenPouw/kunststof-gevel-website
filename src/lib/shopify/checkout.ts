@@ -42,8 +42,18 @@ export type CheckoutCustomer = {
   reference?: string;
   deliveryDate?: string;
   pickup?: boolean;
+  /** Only BE when Shopify localization already lists Belgium. */
+  country?: "NL" | "BE";
   payment?: "checkout" | "rekening" | "klarna" | "riverty";
 };
+
+export function storefrontCountryCode(country: "NL" | "BE" | undefined): "NL" | "BE" {
+  return country === "BE" ? "BE" : "NL";
+}
+
+export function shopifyCountryName(country: "NL" | "BE" | undefined) {
+  return country === "BE" ? "Belgium" : "Netherlands";
+}
 
 export type CheckoutResult =
   | { ok: true; checkoutUrl: string }
@@ -127,7 +137,7 @@ async function createStorefrontCart(input: {
       note: input.note,
       buyerIdentity: {
         email: input.customer.email.trim(),
-        countryCode: "NL",
+        countryCode: storefrontCountryCode(input.customer.country),
         ...(phone ? { phone } : {}),
       },
       attributes: [
@@ -193,7 +203,7 @@ async function createAdminDraft(input: {
           address1: input.customer.address.trim(),
           city: input.customer.city.trim(),
           zip: input.customer.postcode.trim(),
-          country: "Netherlands",
+          country: shopifyCountryName(input.customer.country),
           phone,
           company: input.customer.company?.trim() || undefined,
         },
@@ -305,7 +315,7 @@ async function createKozijnCartCheckout(
       address1: input.customer.address.trim(),
       city: input.customer.city.trim(),
       zip: input.customer.postcode.trim(),
-      country: "Netherlands",
+      country: shopifyCountryName(input.customer.country),
       phone,
       company: input.customer.company?.trim() || undefined,
     },

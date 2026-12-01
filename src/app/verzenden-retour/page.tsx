@@ -34,7 +34,7 @@ export default function ShippingPage() {
       <section>
         <h2>Showroom</h2>
         <p className="mt-3">
-          Afhalen kan alleen op afspraak aan de {site.address}. Kom niet onaangekondigd langs. De showroom is geen magazijnbalie.
+          Gratis afhalen in Hedel kan alleen op afspraak aan de {site.address}. Kom niet onaangekondigd langs. De showroom is geen magazijnbalie.
         </p>
       </section>
       <section>

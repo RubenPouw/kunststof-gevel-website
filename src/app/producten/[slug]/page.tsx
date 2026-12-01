@@ -5,9 +5,10 @@ import { ProductDetail } from "@/app/producten/[slug]/product-detail";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
+import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo/schema";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ kleur?: string }> };
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -38,12 +39,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { kleur } = await searchParams;
   const product = await getProduct(slug);
   if (!product) notFound();
   if (product.slug !== slug) permanentRedirect(`/producten/${product.slug}`);
-  const related = await getRelatedProducts(product);
+  const products = await listProducts();
+  const related = isCladdingPanel(product) ? [] : await getRelatedProducts(product);
+  const companions = isCladdingPanel(product) ? companionProducts(product, products) : [];
   const category = await getCategory(product.category);
 
   const categoryName = category?.name ?? product.category;
@@ -58,7 +62,13 @@ export default async function ProductPage({ params }: Props) {
         ])}
       />
       <ReviewBar />
-      <ProductDetail product={product} related={related} categoryName={categoryName} />
+      <ProductDetail
+        product={product}
+        related={related}
+        companions={companions}
+        categoryName={categoryName}
+        initialColor={kleur}
+      />
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 
 import { paymentMethodsEnabled } from "@/lib/payments";
+import { deliveryCountryCodes } from "@/lib/shopify/countries";
 import { createShopifyCheckout, type CheckoutLineInput } from "@/lib/shopify/checkout";
 import { site } from "@/lib/site";
 import { decodeAdsState } from "@/lib/tracking/identity";
@@ -12,6 +13,18 @@ export type CheckoutActionState = { error: string | null; checkoutUrl: string | 
 export async function beginCheckout(_prev: CheckoutActionState, formData: FormData): Promise<CheckoutActionState> {
   const pickup = String(formData.get("pickup") ?? "") === "1";
   const business = String(formData.get("customerType") ?? "") === "zakelijk";
+  let country: "NL" | "BE" = String(formData.get("country") ?? "NL") === "BE" ? "BE" : "NL";
+  if (country === "BE") {
+    const allowed = await deliveryCountryCodes();
+    if (!allowed.includes("BE")) {
+      return {
+        error: "België is nog niet als leverland beschikbaar. Kies Nederland of bel ons.",
+        checkoutUrl: null,
+      };
+    }
+  } else {
+    country = "NL";
+  }
   const required = ["name", "email", "phone", ...(pickup ? [] : ["address", "city", "postcode"])] as const;
   if (required.some((key) => String(formData.get(key) ?? "").trim().length < 2)) {
     return { error: "Vul alle velden in. De winkelwagen mag niet leeg zijn.", checkoutUrl: null };
@@ -68,6 +81,7 @@ export async function beginCheckout(_prev: CheckoutActionState, formData: FormDa
       reference: String(formData.get("reference") ?? "").slice(0, 40),
       deliveryDate: String(formData.get("deliveryDate") ?? "").slice(0, 10),
       pickup,
+      country: pickup ? "NL" : country,
       payment,
     },
   });
