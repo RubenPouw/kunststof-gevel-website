@@ -48,5 +48,13 @@ export async function resolve(specifier, context, nextResolve) {
     const file = withExtension(absolute);
     if (file) return nextResolve(pathToFileURL(file).href, context);
   }
-  return nextResolve(specifier, context);
+  try {
+    return await nextResolve(specifier, context);
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error ? error.code : "";
+    if (code === "ERR_MODULE_NOT_FOUND" && !specifier.endsWith(".js") && !specifier.startsWith(".") && !specifier.startsWith("@/")) {
+      return nextResolve(`${specifier}.js`, context);
+    }
+    throw error;
+  }
 }
