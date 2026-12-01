@@ -20,6 +20,7 @@ import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { cartLineFromVariant } from "@/lib/facade/cart-line";
+import { showsGevelCompleetLink } from "@/lib/facade/link";
 import { coloursEqual, isCladdingPanel } from "@/lib/facade/match";
 import { findVariant, uniqueLengths } from "@/lib/catalog/derive";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
@@ -113,7 +114,6 @@ export function ProductDetail({
 
   const sheet = product.saleUnit === "sheet";
   const cladding = isCladdingPanel(product);
-  const coverage = sheet ? undefined : selected.panelsPerM2;
   const canBuy = productHasPrice(product) && selected.price > 0;
   const unitExcl = exclVat(selected.price);
   const priceM2Incl = canBuy
@@ -426,13 +426,8 @@ export function ProductDetail({
               onTake={(count) => setQty(count)}
               onOrder={(count) => onAdd(count)}
             />
-          ) : cladding && coverage ? (
-            <CompleteFacade
-              panel={product}
-              variant={selected}
-              companions={companions}
-              onOrdered={() => router.push("/winkelwagen")}
-            />
+          ) : showsGevelCompleetLink(product) ? (
+            <CompleteFacade panel={product} variant={selected} />
           ) : null}
 
           <AdviceBlock />

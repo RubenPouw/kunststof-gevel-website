@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/toepassingen/chalet-schuur",
     "/toepassingen/uitbouw",
     "/hulpstukken",
+    "/gevel-compleet",
     "/reviews",
     "/over-ons",
     "/blog",

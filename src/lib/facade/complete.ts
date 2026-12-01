@@ -67,12 +67,17 @@ export function jointCount(
   panelLengthM: number | undefined,
   workingWidthMm: number | undefined,
   profileWaste: number,
+  rowWidth?: (index: number, rows: number, widthM: number) => number,
 ): number {
   if (!panelLengthM || panelLengthM <= 0 || widthM <= 0 || heightM <= 0) return 0;
   const rowM = workingWidthMm && workingWidthMm > 0 ? workingWidthMm / 1000 : 0.15;
   const rows = Math.ceil(heightM / rowM - 1e-9);
-  const perRow = Math.max(0, Math.ceil(widthM / panelLengthM - 1e-9) - 1);
-  const raw = rows * perRow;
+  let raw = 0;
+  for (let index = 0; index < rows; index += 1) {
+    const width = rowWidth ? rowWidth(index, rows, widthM) : widthM;
+    if (!Number.isFinite(width) || width <= 0) continue;
+    raw += Math.max(0, Math.ceil(width / panelLengthM - 1e-9) - 1);
+  }
   if (raw <= 0) return 0;
   return Math.ceil(raw * (1 + profileWaste) - 1e-9);
 }
