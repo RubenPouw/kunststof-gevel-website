@@ -7,13 +7,12 @@ import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
 import { FacadeComplete } from "@/components/catalog/facade-complete";
 import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
-import { MontageChoice, MontageReview } from "@/components/cart/montage-choice";
+import { MontageChoice } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { resolveCartLine, useCart } from "@/lib/cart";
 import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
-import { cartAssuranceLines } from "@/lib/checkout-payments";
 import { deliveryIndication } from "@/lib/lead-time";
 import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
 import { PROFILE } from "@/lib/kozijnen/config";
@@ -272,15 +271,6 @@ export function CartView({
           >
             Bewaar als offerte
           </Link>
-          <ul className="mt-4 grid gap-1.5 text-[14px] leading-snug text-kg-text-2">
-            {cartAssuranceLines(montageEnabled).map((line) => (
-              <li key={line} className="flex gap-2">
-                <span aria-hidden>✓</span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-          {montageEnabled ? <MontageReview /> : null}
           {montageEnabled ? (
             <MontageChoice
               keuze={montageKeuze}

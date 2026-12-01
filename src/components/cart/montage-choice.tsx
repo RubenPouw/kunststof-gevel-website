@@ -3,26 +3,12 @@
 import { FormEvent, useState } from "react";
 
 import { CavemenMark } from "@/components/brand/marks";
-import { ReviewStars } from "@/components/reviews/stars";
 import { formatNlPostcode, type MontagePostcodeResult } from "@/data/montage-postcodes";
-import { montageGoogleReview } from "@/data/sourced-google-reviews";
 import type { MontageKeuze } from "@/lib/montage-choice";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
   "min-h-11 w-full border border-kg-lijn bg-white px-3 text-[15px] text-kg-navy outline-none focus:border-kg-navy";
-
-export function MontageReview() {
-  return (
-    <figure className="mt-4 border-t border-kg-lijn pt-3">
-      <blockquote className="text-[13px] leading-snug text-kg-text-2">{montageGoogleReview.text}</blockquote>
-      <figcaption className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-kg-text-2">
-        <ReviewStars rating={montageGoogleReview.rating} size={12} />
-        <span>{montageGoogleReview.author}, Google-review</span>
-      </figcaption>
-    </figure>
-  );
-}
 
 export function MontageChoice({
   keuze,
