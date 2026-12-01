@@ -7,7 +7,7 @@ import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
 import { FacadeComplete } from "@/components/catalog/facade-complete";
 import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
-import { MontageChoice } from "@/components/cart/montage-choice";
+import { MontageChoice, MontageReview } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { resolveCartLine, useCart } from "@/lib/cart";
@@ -28,7 +28,19 @@ export function CartView({
   catalog?: Product[];
   montageEnabled?: boolean;
 }) {
-  const { lines, setQty, remove, subtotal, montageKeuze, setMontageKeuze, shippingQuote } = useCart();
+  const {
+    lines,
+    setQty,
+    remove,
+    subtotal,
+    montageKeuze,
+    setMontageKeuze,
+    montagePostcode,
+    setMontagePostcode,
+    montageArea,
+    shippingQuote,
+  } = useCart();
+  const montageOpen = montageEnabled && montageArea === "inside";
   const [pickup, setPickup] = useState(false);
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
   const volume = quoteOrderDiscount(inclVat(subtotal));
@@ -161,8 +173,7 @@ export function CartView({
         </div>
 
         <aside className="h-fit border border-kg-lijn bg-white p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]">
-          {montageEnabled ? <MontageChoice keuze={montageKeuze} onChoose={setMontageKeuze} /> : null}
-          <h2 className={cn("font-mono text-[13px] text-kg-text-2", montageEnabled && "mt-6")}>Overzicht</h2>
+          <h2 className="font-mono text-[13px] text-kg-text-2">Overzicht</h2>
           <p className="mt-3 text-[14px] text-kg-text-2">
             <ShippingEstimate />
           </p>
@@ -181,7 +192,7 @@ export function CartView({
                 </dd>
               </div>
             ) : null}
-            {montageEnabled ? (
+            {montageOpen ? (
               <div className="flex justify-between gap-3">
                 <dt>Montage</dt>
                 <dd>{montageOverviewLabel(montageKeuze)}</dd>
@@ -248,7 +259,7 @@ export function CartView({
           <Link
             href={pickup ? "/afrekenen?afhalen=1" : "/afrekenen"}
             className={cn(
-              buttonVariants({ variant: "primary", block: true }),
+              buttonVariants({ variant: "signal", block: true }),
               "mt-5 no-underline hover:no-underline",
               lines.length === 0 && "pointer-events-none opacity-45",
             )}
@@ -269,6 +280,16 @@ export function CartView({
               </li>
             ))}
           </ul>
+          {montageEnabled ? <MontageReview /> : null}
+          {montageEnabled ? (
+            <MontageChoice
+              keuze={montageKeuze}
+              onChoose={setMontageKeuze}
+              postcode={montagePostcode}
+              area={montageArea}
+              onPostcode={setMontagePostcode}
+            />
+          ) : null}
         </aside>
       </div>
     </div>

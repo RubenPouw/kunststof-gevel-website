@@ -12,6 +12,7 @@ import {
   parseMontageKeuze,
 } from "../src/lib/montage-choice.ts";
 import { montageEnabled } from "../src/lib/montage-flag.ts";
+import { montagePostcodeResult } from "../src/data/montage-postcodes.ts";
 import { aannemerGoogleReview, montageGoogleReview } from "../src/data/sourced-google-reviews.ts";
 import { cartLinesFromCustomerOrder, parseCustomerOrders, type CustomerOrder } from "../src/lib/shopify/customer.ts";
 
@@ -39,14 +40,20 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   const cart = read("../src/app/winkelwagen/cart-view.tsx");
   const block = read("../src/components/cart/montage-choice.tsx");
   const aside = cart.slice(cart.indexOf("<aside"));
-  const choiceAt = aside.indexOf("<MontageChoice");
   const overviewAt = aside.indexOf(">Overzicht<");
-  assert.ok(choiceAt >= 0 && overviewAt > choiceAt);
+  const checksAt = aside.indexOf("cartAssuranceLines");
+  const reviewAt = aside.indexOf("<MontageReview");
+  const choiceAt = aside.indexOf("<MontageChoice");
+  assert.ok(overviewAt >= 0 && checksAt > overviewAt && reviewAt > checksAt && choiceAt > reviewAt);
+  assert.match(cart, /variant: "signal"/);
+  assert.match(block, /Laten monteren\?/);
+  assert.match(block, /Check postcode/);
   assert.match(block, /Zelf monteren of laten doen\?/);
   assert.match(block, /Wij plaatsen uw gevelbekleding vakkundig\. U krijgt eerst een vrijblijvende prijs\. Uw bestelling gaat gewoon door\./);
   assert.match(block, /Ik monteer zelf/);
   assert.match(block, /Montageprijs aanvragen/);
-  assert.match(block, /bg-kg-signal/);
+  assert.equal(block.includes("bg-kg-signal"), false);
+  assert.match(block, /In postcode \{postcode\} monteren wij niet/);
   assert.match(block, /Binnen 2 werkdagen een prijs\. U zit nergens aan vast\./);
   assert.match(block, /CavemenMark/);
   assert.equal(block.includes("afvoer"), false);
@@ -238,13 +245,34 @@ test("MONTAGE_ENABLED defaults on and removes the cart montage when false or 0",
   const page = read("../src/app/winkelwagen/page.tsx");
   const form = read("../src/app/afrekenen/checkout-form.tsx");
   const actions = read("../src/app/afrekenen/actions.ts");
-  assert.match(cart, /montageEnabled \? <MontageChoice/);
-  assert.match(cart, /montageEnabled \? \(/);
+  assert.match(cart, /montageEnabled \? \(\s*<MontageChoice/);
+  assert.match(cart, /montageEnabled \? <MontageReview/);
   assert.match(cart, /cartAssuranceLines\(montageEnabled\)/);
   assert.match(page, /montageEnabled=\{montageEnabled\(\)\}/);
-  assert.match(form, /montageEnabled \? \(montageKeuze/);
+  assert.match(form, /montageOpen \? \(montageKeuze/);
   assert.match(actions, /montageAan \? parseMontageKeuze/);
   assert.match(read("../.env.example"), /MONTAGE_ENABLED=/);
+});
+
+test("montage postcodes cover about an hour from Utrecht and stay out beyond that", () => {
+  assert.equal(montagePostcodeResult(""), "unknown");
+  assert.equal(montagePostcodeResult("12"), "invalid");
+  assert.equal(montagePostcodeResult("3511 A"), "invalid");
+  assert.equal(montagePostcodeResult("3511"), "inside");
+  assert.equal(montagePostcodeResult("3511 AB"), "inside");
+  assert.equal(montagePostcodeResult(" 3511ab "), "inside");
+  for (const code of ["1012", "1217", "1315", "2011", "2511", "3011", "3311", "5211", "5321", "6511", "6811", "8232", "5042", "4904"]) {
+    assert.equal(montagePostcodeResult(code), "inside", code);
+  }
+  for (const code of ["1811", "4811", "5022", "5111", "5611", "6211", "6591", "7311"]) {
+    assert.equal(montagePostcodeResult(code), "outside", code);
+  }
+  const readme = read("../README.md");
+  const data = read("../src/data/montage-postcodes.ts");
+  assert.match(readme, /src\/data\/montage-postcodes\.ts/);
+  assert.match(readme, /Alkmaar/);
+  assert.equal(data.includes("\u2014"), false);
+  assert.equal(data.includes("5111"), false);
 });
 
 test("account exposes the one-click reorder button", () => {

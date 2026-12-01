@@ -27,7 +27,8 @@ export function CheckoutForm({
   pickupDefault?: boolean;
   montageEnabled?: boolean;
 }) {
-  const { lines, subtotal, shippingQuote, montageKeuze } = useCart();
+  const { lines, subtotal, shippingQuote, montageKeuze, montageArea } = useCart();
+  const montageOpen = montageEnabled && montageArea === "inside";
   const [step, setStep] = useState<1 | 2>(1);
   const [customerType, setCustomerType] = useState<"particulier" | "zakelijk">("particulier");
   const [pickup, setPickup] = useState(pickupDefault);
@@ -76,7 +77,7 @@ export function CheckoutForm({
             })),
           )}
         />
-        <input type="hidden" name="montageKeuze" value={montageEnabled ? (montageKeuze ?? "") : ""} />
+        <input type="hidden" name="montageKeuze" value={montageOpen ? (montageKeuze ?? "") : ""} />
         <input type="hidden" name="customerType" value={customerType} />
         <input type="hidden" name="pickup" value={pickup ? "1" : "0"} />
         <input type="hidden" name="country" value={pickup ? "NL" : country} />
@@ -189,7 +190,7 @@ export function CheckoutForm({
                   );
                 })}
               </ul>
-              {montageEnabled ? (
+              {montageOpen ? (
                 <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
               ) : null}
               <p className="mt-4 font-mono text-[13px]">
