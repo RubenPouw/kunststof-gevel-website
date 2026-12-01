@@ -43,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     BE_LEAD_PATH,
     ...clusterList.map((page) => page.path),
     "/contact",
+    "/showroom",
     "/zakelijk",
     "/projecten",
     "/toepassingen",

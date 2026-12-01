@@ -115,6 +115,7 @@ export const footerColumns = [
     title: "Service",
     links: [
       { href: "/contact", label: "Contact" },
+      { href: "/showroom", label: "Showroom Hedel" },
       { href: "/toepassingen", label: "Toepassingen" },
       { href: "/offerte", label: "Offerte" },
       { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },

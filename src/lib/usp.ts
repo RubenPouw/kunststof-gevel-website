@@ -1,6 +1,6 @@
 import { euroPlain, FREE_SHIPPING_FROM } from "@/lib/format";
 
-export type UspItem = { k: string; v: string };
+export type UspItem = { k: string; v: string; href?: string };
 
 /** Header-USP per deel van de site. Kozijnen: geen montage, geen kleurgarantie, geen voorraad. Alles is op maat. */
 export const uspBySection = {
@@ -8,7 +8,7 @@ export const uspBySection = {
     { k: "Gratis verzending", v: `vanaf ${euroPlain(FREE_SHIPPING_FROM)} binnen Nederland` },
     { k: "Afhalen", v: "uit voorraad mogelijk" },
     { k: "10 jaar", v: "garantie op kleur" },
-    { k: "Showroom", v: "op afspraak in Hedel" },
+    { k: "Showroom", v: "op afspraak in Hedel", href: "/showroom" },
   ],
   kozijnen: [
     { k: "Aluplast", v: "kozijnen op maat" },
@@ -20,7 +20,7 @@ export const uspBySection = {
     { k: "Levering in België", v: "op aanvraag" },
     { k: "Afhalen", v: "uit voorraad mogelijk" },
     { k: "10 jaar", v: "garantie op kleur" },
-    { k: "Showroom", v: "op afspraak in Hedel" },
+    { k: "Showroom", v: "op afspraak in Hedel", href: "/showroom" },
   ],
 } as const satisfies Record<string, readonly UspItem[]>;
 
