@@ -387,7 +387,7 @@ export function ProductDetail({
                 disabled={!selected.inStock}
                 className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1")}
               >
-                In bestelling · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
+                Bestellen · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
               </button>
             ) : (
               <Link href="/offerte" className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1 no-underline")}>
@@ -516,7 +516,7 @@ export function ProductDetail({
         >
           {canBuy ? (
             <>
-              In bestelling · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
+              Bestellen · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
             </>
           ) : (
             "Vraag de prijs"
