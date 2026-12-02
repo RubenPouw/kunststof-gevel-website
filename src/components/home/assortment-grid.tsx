@@ -69,16 +69,6 @@ const CARDS: readonly {
       alt: "Florence Startprofiel 2-dl buitenplafond",
     },
   },
-  {
-    href: "/montage",
-    name: "Bevestiging",
-    detail: "schroeven · regels",
-    slug: "montage",
-    image: {
-      url: "/categorie/bevestiging.webp",
-      alt: "Torx schroef voor gevelbekleding",
-    },
-  },
 ];
 
 function Chevron({ dir }: { dir: "left" | "right" }) {

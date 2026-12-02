@@ -55,7 +55,7 @@
   },
   {
     "from": "/eurotexx-montage",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -109,7 +109,7 @@
   },
   {
     "from": "/keralit-montage",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -127,7 +127,7 @@
   },
   {
     "from": "/kerrafront-montage",
-    "to": "/montage?merk=kerrafront",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -337,7 +337,7 @@
   },
   {
     "from": "/milexx-montage",
-    "to": "/montage?merk=milexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -517,7 +517,7 @@
   },
   {
     "from": "/product-categorie/kunststof-gevelbekleding/eurotexx/montage-materialen-eurotexx",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "category"
   },
@@ -535,7 +535,7 @@
   },
   {
     "from": "/product-categorie/kunststof-gevelbekleding/keralit-gevelbekleding/montage-materialen-keralit",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "category"
   },
@@ -553,7 +553,7 @@
   },
   {
     "from": "/product-categorie/kunststof-gevelbekleding/kerrafront/montage-materialen-kerrafront",
-    "to": "/montage?merk=kerrafront",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "category"
   },
@@ -577,7 +577,7 @@
   },
   {
     "from": "/product-categorie/kunststof-gevelbekleding/vinyplus-kunststof-gevelbekleding/montage-materialen-vinyplus",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "category"
   },
@@ -607,7 +607,7 @@
   },
   {
     "from": "/product/aluminium-startprofiel-3m1",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -691,7 +691,7 @@
   },
   {
     "from": "/product/eurotexx-startprofiel-5m1",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -889,7 +889,7 @@
   },
   {
     "from": "/product/keralit-eindkap-connector-143-mm",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -931,7 +931,7 @@
   },
   {
     "from": "/product/keralit-hoekstuk-sierlijst-modern",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1087,7 +1087,7 @@
   },
   {
     "from": "/product/kerrafront-eindprofiel-2-delig-17-mm-inwendig",
-    "to": "/montage?merk=kerrafront",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1117,7 +1117,7 @@
   },
   {
     "from": "/product/kerrafront-ventilatie-afsluitprofiel-2-delig-17-mm-inwendig",
-    "to": "/montage?merk=kerrafront",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1183,13 +1183,13 @@
   },
   {
     "from": "/product/milexx-binnenhoek-400-mm",
-    "to": "/montage?merk=milexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
   {
     "from": "/product/milexx-buitenhoek-300-mm",
-    "to": "/montage?merk=milexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1207,7 +1207,7 @@
   },
   {
     "from": "/product/milexx-verbinding-300-mm",
-    "to": "/montage?merk=milexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1279,7 +1279,7 @@
   },
   {
     "from": "/product/milexx-volschuim-platpaneel-folie-structuur",
-    "to": "/montage?merk=milexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1465,7 +1465,7 @@
   },
   {
     "from": "/product/ongelijkzijdig-u-profiel-10-mm-omrandingsprofiel",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1477,7 +1477,7 @@
   },
   {
     "from": "/product/primer-universeel-1000-ml",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1555,7 +1555,7 @@
   },
   {
     "from": "/product/torx-schroeven-in-ral-kleur",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-family"
   },
@@ -1627,7 +1627,7 @@
   },
   {
     "from": "/product/unipanel-schroef",
-    "to": "/montage?merk=unipanel",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1723,7 +1723,7 @@
   },
   {
     "from": "/product/vinyplus-rondkant-eindkap-180-mm",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -1795,7 +1795,7 @@
   },
   {
     "from": "/product/voegband-epdm-verticale-toepassing",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "accessory-family"
   },
@@ -3865,7 +3865,7 @@
   },
   {
     "from": "/unipanel-montage",
-    "to": "/montage?merk=unipanel",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -3895,7 +3895,7 @@
   },
   {
     "from": "/vinyplus-montage-materiaal",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },
@@ -3961,7 +3961,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/08/401-buitenhoek.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4015,49 +4015,49 @@
   },
   {
     "from": "/wp-content/uploads/2021/09/402-buitenhoekprofiel.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/403-406.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/404-406.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/406-eindprofiel.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/407-verbindingsprofiel.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/413-startprofiel-verticaal.jpg",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/488-afwateringsprofiel.jpg",
-    "to": "/montage?merk=vinyplus",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/09/961c70dfd477129aa157748537cf.jpg",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4087,7 +4087,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/11/444-2-delig-verbindingsprofiel.jpg",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4105,7 +4105,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/11/498-ventilatie-afsluitprofiel.jpg",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4117,7 +4117,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/11/9b5527a59bfba8b5d8b4146a9a45.jpeg",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4141,19 +4141,19 @@
   },
   {
     "from": "/wp-content/uploads/2021/12/433-hoekprofiel-2-delig.jpg",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/12/438-ventilatieprofiel.jpg",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2021/12/441-startprofiel.jpg",
-    "to": "/montage?merk=eurotexx",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4459,19 +4459,19 @@
   },
   {
     "from": "/wp-content/uploads/2023/08/0384_Milyt_PE_tape_3x12mm_zwart_rol_a_25mtr_1024x1024@2x.jpg",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2023/08/383-afdichtingsprofiel.jpg",
-    "to": "/montage",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2023/08/zierer.jpg",
-    "to": "/montage?merk=zierer",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4537,7 +4537,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/02/016-eindkap-links-sponningdeel-143mm_1.webp",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4555,7 +4555,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/02/PR3057BI12564_2803_Basis_aluminium_uitwendig_hoekprofiel_SZ5.jpeg",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4567,7 +4567,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/02/PR3059BI12566_2805_Basis_aluminium_verbindingprofiel_SZ5.jpeg",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4579,7 +4579,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/02/PR3061BI12568_2807_Basis_aluminium_eindprofiel_SZ5.jpeg",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4597,7 +4597,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/02/PR3095BI12598_2860_Eindkap_connector_links_voor_2814_5st_SZ5.jpeg",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4615,7 +4615,7 @@
   },
   {
     "from": "/wp-content/uploads/2024/03/Basis-uitw.-hoekprofiel2803-en-uitw.-rechthoekprofiel2812.jpg",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -4897,7 +4897,7 @@
   },
   {
     "from": "/wp-content/uploads/2025/02/gevelbekledingdetails-143-desktop.webp",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -5125,7 +5125,7 @@
   },
   {
     "from": "/wp-content/uploads/2026/02/Startprofiel-horizontaal-22mm.-ventilatie-tekening.webp",
-    "to": "/montage?merk=keralit",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -5275,7 +5275,7 @@
   },
   {
     "from": "/zierer-montage",
-    "to": "/montage?merk=zierer",
+    "to": "/hulpstukken",
     "status": "301",
     "reason": "montage-brand"
   },

@@ -301,7 +301,7 @@ export const brandStories: BrandStory[] = [
     ],
     links: [
       { href: "/gevelbekleding", label: "Alle gevelbekleding" },
-      { href: "/montage", label: "Accessoires" },
+      { href: "/hulpstukken", label: "Accessoires" },
       { href: "/offerte-montage", label: "Montage door Cavemen" },
       { href: "/staalaanvraag", label: "Kleurstalen aanvragen" },
     ],

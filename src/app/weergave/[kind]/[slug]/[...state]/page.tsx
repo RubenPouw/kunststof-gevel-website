@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { BrandListing } from "@/components/catalog/brand-listing";
 import { CategoryListing } from "@/components/catalog/category-listing";
@@ -20,6 +20,7 @@ export const dynamicParams = true;
 export async function generateStaticParams() {
   const params: { kind: string; slug: string; state: string[] }[] = [];
   for (const slug of categorySlugs) {
+    if (slug === "montage") continue;
     const products = await getProductsByCategory(slug);
     const pages = Math.min(Math.ceil(products.length / CATEGORY_PAGE_SIZE), 4);
     for (let page = 2; page <= pages; page += 1) {
@@ -50,6 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decoded = await readState(params);
   if (!decoded) return { title: "Assortiment", robots: { index: false, follow: false } };
   if (decoded.kind === "categorie") {
+    if (decoded.slug === "montage") permanentRedirect("/hulpstukken");
     if (!isCategorySlug(decoded.slug)) return { title: "Assortiment", robots: { index: false, follow: false } };
     const products = await getProductsByCategory(decoded.slug);
     const view = prepareListing(products, decoded.filters, decoded.pagina, CATEGORY_PAGE_SIZE, decoded.presentation.sort);
@@ -67,6 +69,7 @@ export default async function ListingStatePage({ params }: Props) {
   const decoded = await readState(params);
   if (!decoded) notFound();
   if (decoded.kind === "categorie") {
+    if (decoded.slug === "montage") permanentRedirect("/hulpstukken");
     if (!isCategorySlug(decoded.slug)) notFound();
     return (
       <CategoryListing

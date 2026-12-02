@@ -101,10 +101,10 @@ export const productSprints: SprintStory[] = [
     ],
     montage: [
       "Begin met het startprofiel en zet de panelen daarna in het profiel. Werkt u verticaal, dan gebruikt u het omrandingsprofiel als onderrand. Koppel lengtes met het verbindingstuk voor 143 mm en sluit de kopse kant af met de eindkap links of rechts.",
-      "Schroef met de Keralit-schroeven. Boor het gat ruimer zodat het paneel kan werken. De volgorde van regels en spouw staat bij Keralit montage.",
+      "Schroef met de Keralit-schroeven. Boor het gat ruimer zodat het paneel kan werken. De volgorde van regels en spouw staat in de montage-uitleg.",
     ],
     montageLinks: [
-      { label: "Keralit montage", href: "/montage?merk=keralit" },
+      { label: "Montage-uitleg", href: "/blog/montage-kunststof-gevelbekleding" },
       { label: "omrandingsprofiel", slugs: ["omrandingprof-met-ontwatering-keralit"] },
     ],
     faqs: [
@@ -128,7 +128,7 @@ export const productSprints: SprintStory[] = [
     links: [
       { label: "Keralit gevelbekleding", href: "/keralit-gevelbekleding" },
       { label: "kunststof rabatdelen", href: "/rabatdelen" },
-      { label: "Keralit montage", href: "/montage?merk=keralit" },
+      { label: "Hulpstukken", href: "/hulpstukken" },
       { label: "kleurstalen", href: "/staalaanvraag?groep=gevel" },
     ],
   },

@@ -36,7 +36,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
         heading: "Rekenen per gevelvlak",
         paragraphs: [
           "Op het product staat een m²-calculator: breedte, hoogte en openingen. Daar bovenop rekenen wij 10% snijverlies. Het aantal panelen kunt u meteen in de bestelling zetten.",
-          "Hulpstukken (start, hoek, eind) staan onder montage. Zonder die profielen is de gevel niet af.",
+          "Start-, hoek- en eindprofielen bestelt u bij de hulpstukken. Zonder die profielen is de gevel niet af.",
         ],
       },
       {
@@ -57,6 +57,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       { href: "/blog/wat-kost-kunststof-gevelbekleding", label: "Wat kost het per m²" },
       { href: "/blog/keralit-of-vinyplus", label: "Keralit of VinyPlus" },
       { href: "/aansluiting-kozijn-gevel", label: "aansluiting kozijn en gevelbekleding" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/offerte", label: "Offerte aanvragen" },
     ],
   },

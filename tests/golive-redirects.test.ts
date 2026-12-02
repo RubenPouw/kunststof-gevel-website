@@ -34,7 +34,7 @@ const STATIC = new Set([
   "/plafondpanelen",
   "/kozijnafwerking",
   "/vensterbanken",
-  "/montage",
+  "/hulpstukken",
   "/kunststof-kozijnen",
   "/merken",
   "/stalen",

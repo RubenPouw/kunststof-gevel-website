@@ -55,9 +55,7 @@ export default async function HulpstukkenPage() {
           Home
         </Link>
         {" / "}
-        <Link href="/montage" className="no-underline hover:underline">
-          Bevestiging
-        </Link>
+        Hulpstukken
       </nav>
       <h1 className="mt-6 text-[34px] leading-[1.05] font-medium tracking-[-0.04em] sm:text-[44px]">
         Hulpstukken per productlijn
