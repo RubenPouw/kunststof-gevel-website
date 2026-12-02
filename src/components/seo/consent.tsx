@@ -35,7 +35,7 @@ export function ConsentAndGtm() {
   return (
     <>
       {ready && choice === null ? (
-        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-kg-navy bg-white px-4 py-3">
+        <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-50 border-t border-kg-navy bg-white px-4 py-3">
           <div className="container-kg flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-2xl text-[14px] leading-snug">
               Op kunststof-gevel.nl laden we Google Tag Manager. Cookies voor statistiek en advertenties zetten we pas nadat u accepteert. De site werkt ook zonder.

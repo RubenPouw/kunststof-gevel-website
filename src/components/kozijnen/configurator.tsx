@@ -388,8 +388,8 @@ export function KozijnConfigurator({
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-kg-signal bg-kg-navy text-kg-kalk print:hidden lg:hidden">
-        <div className={cn("flex items-end justify-between gap-3 px-4 py-3", checkoutActive && "pr-24")}>
+      <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-kg-signal bg-kg-navy text-kg-kalk print:hidden lg:hidden">
+        <div className="flex items-end justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             <p className="font-mono text-[13px]">
               {config.width} × {config.height} mm

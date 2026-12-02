@@ -53,7 +53,7 @@ function Tray({
 }) {
   if (compact) {
     return (
-      <aside className={cn("bg-kg-navy px-3 py-2 text-kg-kalk", className)}>
+      <aside data-kg-dock="" className={cn("bg-kg-navy px-3 py-2 text-kg-kalk", className)}>
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-mono text-[12px] whitespace-nowrap text-kg-grind">
@@ -501,7 +501,7 @@ export function StaalPicker({
           setFormOpen(true);
           document.getElementById("staal-formulier")?.scrollIntoView({ block: "start" });
         }}
-        className={cn("fixed inset-x-0 z-40 pr-24 lg:hidden", bannerOpen ? "bottom-40" : "bottom-0")}
+        className={cn("fixed inset-x-0 z-40 lg:hidden", bannerOpen ? "bottom-40" : "bottom-0")}
       />
 
       {formOpen ? (
