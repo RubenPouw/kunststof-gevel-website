@@ -10,7 +10,7 @@ import { labelForProductGroup, type Product } from "../src/lib/catalog/types.ts"
 import { sortProducts } from "../src/lib/catalog/listing.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 import { GROUPS } from "../src/lib/kozijnen/layouts.ts";
-import { activeNavHref, kozijnNav, productNav, shopNav } from "../src/lib/site.ts";
+import { activeNavHref, kozijnNav, milinAfwerkCrumb, productNav, shopNav } from "../src/lib/site.ts";
 
 const PRODUCT_HREFS = ["/gevelbekleding", "/plafondpanelen", "/boeidelen", "/hpl-plaat", "/montage"];
 const KOZIJN_HREFS = [
@@ -19,6 +19,7 @@ const KOZIJN_HREFS = [
   "/kunststof-kozijnen/schuifpuien",
   "/kunststof-kozijnen/deuren",
   "/kozijnafwerking",
+  "/kozijnafwerking/afwerkprofielen",
   "/kunststof-vensterbank",
   "/gevel-en-kozijnen-renoveren",
 ];
@@ -35,7 +36,7 @@ test("categories sit under Producten and kozijnen has its own menu", () => {
   );
   assert.deepEqual(
     kozijnNav.map((item) => item.label),
-    ["Kozijnen (overzicht)", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Vensterbanken", "Gevel en kozijnen"],
+    ["Kozijnen (overzicht)", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Afwerkprofielen", "Vensterbanken", "Gevel en kozijnen"],
   );
   assert.deepEqual(
     kozijnNav.slice(1, 4).map((item) => ({ href: item.href, label: item.label })),
@@ -61,6 +62,7 @@ test("the kozijnen hub links to kozijnafwerking in the subnav and as a tile", ()
   assert.equal(sills.length, 2);
   assert.match(source, /aria-label="Kozijnen"/);
   assert.match(source, />Kozijnafwerking</);
+  assert.match(source, /Afwerkprofielen/);
   assert.match(source, />Vensterbanken</);
 });
 
@@ -71,7 +73,14 @@ test("a kozijn type link stays current on its own pages", () => {
   assert.equal(activeNavHref("/kunststof-kozijnen/schuifpuien", kozijnNav), "/kunststof-kozijnen/schuifpuien");
   assert.equal(activeNavHref("/kunststof-kozijnen/deuren", kozijnNav), "/kunststof-kozijnen/deuren");
   assert.equal(activeNavHref("/kozijnafwerking", kozijnNav), "/kozijnafwerking");
+  assert.equal(activeNavHref("/kozijnafwerking/afwerkprofielen", kozijnNav), "/kozijnafwerking/afwerkprofielen");
   assert.equal(activeNavHref("/", kozijnNav), null);
+  assert.deepEqual(
+    milinAfwerkCrumb({ brandSlug: "milin", category: "kozijnafwerking", productGroup: "afwerkprofiel" }),
+    { name: "Afwerkprofielen", path: "/kozijnafwerking/afwerkprofielen" },
+  );
+  assert.equal(milinAfwerkCrumb({ brandSlug: "milin", category: "gevelbekleding", productGroup: "afwerkprofiel" }), null);
+  assert.equal(milinAfwerkCrumb({ brandSlug: "keralit", category: "kozijnafwerking", productGroup: "afwerkprofiel" }), null);
 });
 
 test("the header puts Kozijnen beside Producten, with its own mobile group", () => {

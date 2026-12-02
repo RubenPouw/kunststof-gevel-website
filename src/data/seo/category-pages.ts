@@ -92,6 +92,12 @@ export const pageSeo = {
     title: "Kunststof kozijnen op maat | Prijs direct berekenen",
     h1: "Kunststof kozijnen op maat",
   },
+  kozijnAfwerkprofielen: {
+    path: "/kozijnafwerking/afwerkprofielen",
+    title: "Afwerkprofielen voor kozijnen",
+    h1: "Afwerkprofielen",
+    description: "Kunststof afwerkprofielen voor de afwerking rond het kozijn.",
+  },
   keralit: {
     path: "/keralit-gevelbekleding",
     title: "Keralit gevelbekleding kopen | Planken, panelen, profielen",

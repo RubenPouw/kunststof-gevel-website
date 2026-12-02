@@ -8,6 +8,7 @@ import { ProductSprintArticle } from "@/components/catalog/product-sprint-articl
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { categoryPath } from "@/data/seo/category-pages";
+import { milinAfwerkCrumb } from "@/lib/site";
 import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
@@ -58,8 +59,9 @@ export default async function ProductPage({ params }: Props) {
   const category = await getCategory(product.category);
   const story = sprintForProduct(product);
 
-  const categoryName = category?.name ?? product.category;
-  const categoryHref = categoryPath(product.category);
+  const afwerkCrumb = milinAfwerkCrumb(product);
+  const categoryName = afwerkCrumb?.name ?? category?.name ?? product.category;
+  const categoryHref = afwerkCrumb?.path ?? categoryPath(product.category);
   const crumbs = story
     ? [...story.crumbs, { name: story.h1, path: `/producten/${product.slug}` }]
     : [

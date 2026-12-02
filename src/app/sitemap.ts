@@ -33,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pageSeo.plafondOverstek.path,
     pageSeo.rabatdelen.path,
     categoryPath("kozijnafwerking"),
+    pageSeo.kozijnAfwerkprofielen.path,
     categoryPath("vensterbanken"),
     "/kunststof-kozijnen",
     categoryPath("montage"),

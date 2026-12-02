@@ -26,6 +26,7 @@ export async function CategoryListing({
   presentation = DEFAULT_PRESENTATION,
   heading,
   article,
+  crumbs,
   searchParams,
 }: {
   slug: CategorySlug;
@@ -34,6 +35,7 @@ export async function CategoryListing({
   presentation?: ListingPresentation;
   heading?: { h1: string; path: string; description: string; intro: string };
   article?: { sections: SeoSection[]; faqs: SeoFaq[]; links: SeoLink[] };
+  crumbs?: { name: string; path: string }[];
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const category = await getCategory(slug);
@@ -50,10 +52,12 @@ export async function CategoryListing({
   const schema = (
     <>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: h1, path },
-        ])}
+        data={breadcrumbJsonLd(
+          crumbs ?? [
+            { name: "Home", path: "/" },
+            { name: h1, path },
+          ],
+        )}
       />
       <JsonLd data={collectionPageJsonLd({ name: h1, description, path })} />
     </>

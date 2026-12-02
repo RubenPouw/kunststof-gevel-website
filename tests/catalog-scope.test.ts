@@ -7,6 +7,7 @@ import { matchProductLine } from "../src/lib/catalog/text-rules.ts";
 import { assembleCatalog } from "../src/lib/shopify/catalog.ts";
 import {
   KNOWN_BRANDS,
+  categoryForBrand,
   categoryFromProductType,
   inferCategory,
   mapShopifyProduct,
@@ -194,6 +195,79 @@ test("a vensterbank leaves kozijnafwerking, by type, title or handle", () => {
     }),
     "kozijnafwerking",
   );
+});
+
+test("milin leaves gevelbekleding for kozijnafwerking without a shopify write", () => {
+  const summary = KNOWN_BRANDS.find((brand) => brand.slug === "milin")?.summary ?? "";
+  assert.equal(summary, "Kunststof afwerkprofielen voor kozijnen van Milin.");
+  assert.equal(summary.includes("—"), false);
+  assert.equal(summary.includes("–"), false);
+  assert.equal(summary.includes("gevel"), false);
+  assert.equal(categoryForBrand("gevelbekleding", "milin"), "kozijnafwerking");
+  assert.equal(categoryForBrand("dakranden", "milin"), "dakranden");
+  assert.equal(categoryForBrand("gevelbekleding", "keralit"), "gevelbekleding");
+  assert.equal(
+    resolvePublicCategory({
+      category: "gevelbekleding",
+      productType: "Wandpanelen",
+      name: "Volschuim afwerkprofiel 68x8 mm",
+      slug: "volschuim-afwerkprofiel-68x8-mm",
+      brandSlug: "milin",
+    }),
+    "kozijnafwerking",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "gevelbekleding",
+      productType: "Gevelbekleding",
+      name: "Siliconenkit 310 ml",
+      slug: "siliconenkit-310-ml",
+      brandSlug: "milin",
+    }),
+    "kozijnafwerking",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "dakranden",
+      productType: "Dakranden",
+      name: "Volschuim platpaneel 175x9 mm",
+      slug: "volschuim-platpaneel-175x9-mm",
+      brandSlug: "milin",
+    }),
+    "dakranden",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Montage",
+      name: "Hoekprofiel 25x25x2,5 mm",
+      slug: "hoekprofiel-25x25x2-5-mm",
+      brandSlug: "milin",
+    }),
+    "montage",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "hpl-platen",
+      productType: "HPL plaat",
+      name: "Sandwichpaneel HPL/HPL 3050 x 1150 x 24 mm",
+      slug: "sandwichpaneel-hpl-hpl-3050-x-1150-x-24-mm",
+      brandSlug: "milin",
+    }),
+    "hpl-platen",
+  );
+  const mapped = mapShopifyProduct(
+    shop({
+      handle: "volschuim-afwerkprofiel-68x8-mm",
+      title: "Volschuim afwerkprofiel 68x8 mm",
+      productType: "Gevelbekleding",
+      vendor: "Milin",
+    }),
+    ["gevelbekleding"],
+  );
+  assert.equal(mapped?.brandSlug, "milin");
+  assert.equal(mapped?.category, "kozijnafwerking");
+  assert.equal(mapped?.productType, "Gevelbekleding");
 });
 
 test("linerio and wonderboard stay out of the kunststof-gevel catalog", () => {

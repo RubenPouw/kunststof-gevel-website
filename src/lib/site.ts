@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { categoryPath } from "@/data/seo/category-pages";
+import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { FREE_SHIPPING_FROM } from "@/lib/format";
 
 export const site = {
@@ -88,6 +88,7 @@ export const kozijnNav = [
   { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
   { href: "/kunststof-kozijnen/deuren", label: "Deuren" },
   { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
+  { href: pageSeo.kozijnAfwerkprofielen.path, label: "Afwerkprofielen" },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
   { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
 ] as const;
@@ -154,6 +155,18 @@ export function isShopNavActive(pathname: string, href: string) {
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
   if (href === "/hpl-plaat" && (pathname === "/hpl-platen" || pathname.startsWith("/hpl-platen/"))) return true;
   return false;
+}
+
+/** Visible crumb when a Milin product is an afwerkprofiel under kozijnen. */
+export function milinAfwerkCrumb(product: {
+  brandSlug: string;
+  category: string;
+  productGroup?: string;
+}): { name: string; path: string } | null {
+  if (product.brandSlug !== "milin" || product.category !== "kozijnafwerking" || product.productGroup !== "afwerkprofiel") {
+    return null;
+  }
+  return { name: "Afwerkprofielen", path: pageSeo.kozijnAfwerkprofielen.path };
 }
 
 /** Longest matching href, so a child link wins over its parent. */
