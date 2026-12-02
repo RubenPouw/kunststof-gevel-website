@@ -14,6 +14,7 @@ import { KozijnPassenBlock } from "@/components/kozijn-passen-block";
 import { SheetCalculator } from "@/components/catalog/sheet-calculator";
 import { ProductCard } from "@/components/brand/product-card";
 import { ProductPhoto } from "@/components/brand/product-photo";
+import { HeroAside } from "@/components/catalog/hero-aside";
 import { ColourName } from "@/components/catalog/colour-name";
 import { ColourTip } from "@/components/catalog/colour-tip";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
@@ -27,6 +28,7 @@ import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
 import { getDefaultVariant, productHasPrice, profileRole } from "@/lib/catalog/helpers";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
 import { colourOptionText } from "@/lib/catalog/colours";
+import type { HeroAsidePhoto } from "@/lib/catalog/hero-aside";
 import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
@@ -72,6 +74,8 @@ export function ProductDetail({
   heading,
   deliveryNote,
   initialColor,
+  asidePhoto = null,
+  brandLogo,
 }: {
   product: Product;
   related: Product[];
@@ -82,6 +86,9 @@ export function ProductDetail({
   heading?: string;
   deliveryNote?: string;
   initialColor?: string;
+  /** Real panel photo used only when this article has no Shopify image. */
+  asidePhoto?: HeroAsidePhoto | null;
+  brandLogo?: string;
 }) {
   const router = useRouter();
   const fallback = getDefaultVariant(product);
@@ -201,16 +208,27 @@ export function ProductDetail({
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-2">
         <div>
           <div className="relative">
-            <ProductPhoto
-              image={mainImage}
-              alt={productAlt(product, selected.colorName)}
-              sizes="(min-width: 1024px) 600px, 100vw"
-              fallback={selected.hex}
-              bevel={24}
-              priority
-              className="aspect-square border border-kg-lijn"
-              imageClassName="p-4"
-            />
+            {mainImage ? (
+              <ProductPhoto
+                image={mainImage}
+                alt={productAlt(product, selected.colorName)}
+                sizes="(min-width: 1024px) 600px, 100vw"
+                fallback={selected.hex}
+                bevel={24}
+                priority
+                className="aspect-square border border-kg-lijn"
+                imageClassName="p-4"
+              />
+            ) : (
+              <HeroAside
+                photo={asidePhoto}
+                logoSrc={brandLogo}
+                label={product.brand}
+                priority
+                sizes="(min-width: 1024px) 600px, 100vw"
+                className="aspect-square"
+              />
+            )}
             <span className="absolute top-4 left-4 bg-kg-kalk px-2 py-1 font-mono text-[13px]">
               <ColourName value={selected.colorName} />
               {selected.ral ? ` · ${selected.ral}` : ""}

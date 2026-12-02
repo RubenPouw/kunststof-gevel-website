@@ -1,19 +1,25 @@
 import Link from "next/link";
 
-import { Bevel } from "@/components/brand/section-head";
+import { HeroAside } from "@/components/catalog/hero-aside";
 import { buttonVariants } from "@/components/ui/button";
-import type { Brand } from "@/lib/catalog/types";
+import { officialBrandLogo, brandLogoSrc } from "@/lib/catalog/brand-logos";
+import { panelPhotoForBrand } from "@/lib/catalog/hero-aside";
+import type { Brand, Product } from "@/lib/catalog/types";
 import { cn } from "@/lib/utils";
 
 export function BrandHero({
   brand,
   intro,
   heading,
+  products,
 }: {
   brand: Brand;
   intro: string;
   heading?: string;
+  products: Product[];
 }) {
+  const photo = panelPhotoForBrand(products, brand);
+  const logo = officialBrandLogo(brand.slug) ?? brandLogoSrc(brand.slug);
   return (
     <section className="container-kg pt-8 lg:pt-10">
       <div className="grid items-end gap-5 lg:grid-cols-[7fr_5fr]">
@@ -43,15 +49,14 @@ export function BrandHero({
             </Link>
           </div>
         </div>
-        <Bevel size={24} className="relative h-[220px] lg:h-[300px]" style={{ background: "#3A3D41" }}>
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "repeating-linear-gradient(90deg, #2f3236 0 10px, #3A3D41 10px 22px)",
-            }}
-          />
-        </Bevel>
+        <HeroAside
+          photo={photo}
+          logoSrc={logo}
+          label={brand.name}
+          priority
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className="h-[220px] lg:h-[300px]"
+        />
       </div>
     </section>
   );

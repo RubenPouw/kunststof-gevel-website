@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -31,12 +31,13 @@ export function Bevel({
   className,
   children,
   style,
+  ...rest
 }: {
   size?: 8 | 16 | 24;
   className?: string;
   children?: ReactNode;
   style?: React.CSSProperties;
-}) {
+} & Omit<HTMLAttributes<HTMLDivElement>, "style" | "className" | "children">) {
   const clip =
     size === 24
       ? "bevel-24"
@@ -44,7 +45,7 @@ export function Bevel({
         ? "bevel-8"
         : "bevel-16";
   return (
-    <div className={cn("overflow-hidden", clip, className)} style={style}>
+    <div className={cn("overflow-hidden", clip, className)} style={style} {...rest}>
       {children}
     </div>
   );
