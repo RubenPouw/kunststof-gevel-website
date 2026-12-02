@@ -31,14 +31,13 @@ export function ProductCard({
 
   return (
     <article className="flex flex-col border border-kg-lijn bg-white">
-      <Link href={`/producten/${product.slug}`} className="relative block p-3 text-inherit no-underline hover:no-underline">
+      <Link href={`/producten/${product.slug}`} className="relative block p-2 text-inherit no-underline hover:no-underline">
         <ProductPhoto
           image={product.images[0]}
           alt={productAlt(product)}
           sizes="(min-width: 1024px) 280px, 50vw"
           fallback={color?.hex}
-          className="aspect-[4/3]"
-          imageClassName="p-1"
+          className="kg-card-photo"
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1.5 px-3.5 pb-3.5">

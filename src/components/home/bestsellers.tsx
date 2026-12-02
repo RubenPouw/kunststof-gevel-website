@@ -30,14 +30,13 @@ export function Bestsellers({ products }: { products: Product[] }) {
           const color = product.colors[0];
           return (
             <article key={product.slug} className="flex flex-col border border-kg-lijn bg-white">
-              <Link href={`/producten/${product.slug}`} className="block p-3 no-underline hover:no-underline">
+              <Link href={`/producten/${product.slug}`} className="block p-2 no-underline hover:no-underline">
                 <ProductPhoto
                   image={product.images[0]}
                   alt={productAlt(product)}
                   sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
                   fallback={color?.hex}
-                  className="aspect-[4/3]"
-                  imageClassName="p-1"
+                  className="kg-card-photo"
                 />
               </Link>
               <div className="flex flex-1 flex-col gap-2 px-3.5 pb-3.5">
