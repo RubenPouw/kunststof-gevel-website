@@ -111,7 +111,14 @@ export async function BrandListing({
           </section>
         ) : null}
       </div>
-      {story ? <SeoArticle sections={story.sections} faqs={story.faqs} links={story.links} /> : null}
+      {story ? (
+        <SeoArticle
+          sections={story.sections}
+          faqs={story.faqs}
+          links={story.links}
+          faqAccordion={slug === "vinyplus"}
+        />
+      ) : null}
       <GuaranteeBand />
     </div>
   );
