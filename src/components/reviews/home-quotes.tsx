@@ -28,7 +28,7 @@ export function HomeQuotes({ reviews }: { reviews: PublicReview[] }) {
             <div className="mt-3">
               <ReviewStars rating={review.rating} />
             </div>
-            <blockquote className="mt-4 text-[17px] leading-[1.65]">{review.text}</blockquote>
+            <blockquote className="mt-4 line-clamp-4 text-[17px] leading-[1.65]">{review.text}</blockquote>
           </li>
         ))}
       </ul>
