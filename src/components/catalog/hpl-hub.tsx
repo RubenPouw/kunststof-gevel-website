@@ -289,8 +289,7 @@ function HplColorCard({ card, heading }: { card: HplCard; heading: "h2" | "h3" }
           alt={`${card.colorName}, ${card.lineLabel}`}
           sizes="(min-width: 1024px) 240px, (min-width: 640px) 30vw, 50vw"
           fallback={card.hex}
-          className="aspect-square"
-          imageClassName="p-1"
+          className="kg-card-photo"
         />
       </Link>
       <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.lineLabel}</p>

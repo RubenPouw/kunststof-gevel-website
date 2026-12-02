@@ -297,6 +297,15 @@
   border-color: var(--kg-navy);
 }
 
+/* Product card photo. 3:2 is about a third shorter than a square, so more products sit above the fold. Packshots stay uncropped. */
+.kg-card-photo {
+  aspect-ratio: 3 / 2;
+}
+
+.kg-card-photo img {
+  object-fit: contain;
+}
+
 .kg-soft-card.brand-row-tile[aria-current="true"] {
   border: 2px solid var(--kg-navy);
   background: var(--kg-kalk);

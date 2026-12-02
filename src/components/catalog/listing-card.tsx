@@ -55,8 +55,7 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
           alt={productAlt(card, selected?.name)}
           sizes="(min-width: 640px) 170px, 100vw"
           fallback={selected?.hex}
-          className="aspect-square"
-          imageClassName="p-1"
+          className="kg-card-photo"
         />
       </Link>
       <div className="flex min-w-0 flex-col">

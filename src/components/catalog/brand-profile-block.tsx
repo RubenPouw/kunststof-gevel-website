@@ -69,14 +69,13 @@ export function BrandProfileBlock({
           const image = offer?.variant.image ?? product.images[0];
           return (
             <article key={product.slug} className="kg-soft-card flex h-full flex-col">
-              <Link href={`/producten/${product.slug}`} className="block p-3 text-inherit no-underline hover:no-underline">
+              <Link href={`/producten/${product.slug}`} className="block p-2 text-inherit no-underline hover:no-underline">
                 <ProductPhoto
                   image={image}
                   alt={productAlt(product)}
                   sizes="(min-width: 1024px) 240px, 50vw"
                   fallback={color?.hex}
-                  className="aspect-square"
-                  imageClassName="p-1"
+                  className="kg-card-photo"
                 />
               </Link>
               <div className="flex flex-1 flex-col gap-1 px-3.5 pb-3.5">
