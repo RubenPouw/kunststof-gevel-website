@@ -10,6 +10,7 @@ import {
   lengthOffer,
   pickBrandProfiles,
 } from "../src/lib/catalog/brand-profiles.ts";
+import { profileSampleHref } from "../src/lib/catalog/profile-sample-href.ts";
 import { staticBrands, staticProducts } from "../src/lib/catalog/static.ts";
 import type { Product, ProductGroup, ProductVariant, ProfileType } from "../src/lib/catalog/types.ts";
 
@@ -202,7 +203,25 @@ test("the block component does not hardcode a price", () => {
   assert.match(source, /lengthOffer/);
   assert.match(source, /SampleAddButton/);
   assert.match(source, /\/staalaanvraag/);
+  assert.match(source, /brand\.slug === "eurotexx"/);
+  assert.match(source, /profileSampleHref/);
   assert.match(source, /showLogo = true/);
+});
+
+test("eurotexx profile sample link prefills the free sample page", () => {
+  const potdeksel = staticProducts.find((product) => product.slug === "eurotexx-potdeksel-180");
+  assert.ok(potdeksel);
+  assert.equal(profileSampleHref(potdeksel), "/staalaanvraag?groep=gevel&product=eurotexx-potdeksel-180");
+  const rabat = panel({
+    slug: "eurotexx-dubbel-rabat-332-mm-structuur",
+    name: "Eurotexx dubbel rabat 332 mm structuur",
+    brand: "Eurotexx",
+    brandSlug: "eurotexx",
+  });
+  assert.equal(
+    profileSampleHref(rabat),
+    "/staalaanvraag?groep=gevel&product=eurotexx-dubbel-rabat-332-mm-structuur",
+  );
 });
 
 test("Keralit shows the gevelpanelen and leaves the dakrand out", () => {

@@ -13,6 +13,7 @@ import {
   pickBrandProfiles,
   widthLabel,
 } from "@/lib/catalog/brand-profiles";
+import { profileSampleHref } from "@/lib/catalog/profile-sample-href";
 import type { Brand, Product } from "@/lib/catalog/types";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
@@ -106,7 +107,14 @@ export function BrandProfileBlock({
                   >
                     {BRAND_PROFILE_COPY.view}
                   </Link>
-                  {product.sampleable && color ? (
+                  {brand.slug === "eurotexx" ? (
+                    <Link
+                      href={profileSampleHref(product)}
+                      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full no-underline hover:no-underline")}
+                    >
+                      {BRAND_PROFILE_COPY.sample}
+                    </Link>
+                  ) : product.sampleable && color ? (
                     <SampleAddButton
                       sample={{
                         id: color.sampleId,
