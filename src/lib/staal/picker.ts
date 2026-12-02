@@ -1,3 +1,4 @@
+import { isExcludedCategoryBrand } from "@/lib/catalog/category-brands";
 import { colourParts, labelColour } from "@/lib/catalog/colours";
 import type { SampleColor } from "@/lib/catalog/types";
 
@@ -130,7 +131,9 @@ export function staalPickerSections(
       if (isVerbindingText(title) || isBannedStaalGroup({ id, title, swatches })) continue;
       const image = leaf.node.image || swatches.find((swatch) => swatch.image)?.image;
       const category = staalCategoryOf(group.id, id, title);
-      const brand = staalBrandOf({ id, title, image, swatches }, brandBySlug);
+      const matched = staalBrandOf({ id, title, image, swatches }, brandBySlug);
+      const brand =
+        category.id === "dakrand" && matched && isExcludedCategoryBrand("dakranden", matched.id) ? null : matched;
       groups.push({
         id,
         title,

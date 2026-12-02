@@ -12,6 +12,7 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 import { getCategoryStory } from "@/data/seo/categories";
 import { hplSheetLink } from "@/data/seo/product-sprint";
 import { brandsInProducts, getCategory, getProductsByCategory, listProducts, type CategorySlug } from "@/lib/catalog";
+import { brandsForCategoryPage, withoutExcludedCategoryBrand } from "@/lib/catalog/category-brands";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/seo/schema";
@@ -97,7 +98,8 @@ export async function CategoryListing({
   }
 
   const all = await getProductsByCategory(slug);
-  const view = prepareListing(all, filters, page, CATEGORY_PAGE_SIZE, presentation.sort);
+  const listingFilters = withoutExcludedCategoryBrand(slug, filters);
+  const view = prepareListing(all, listingFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
 
   return (
     <>
@@ -112,9 +114,9 @@ export async function CategoryListing({
         facets={view.facets}
         page={view.page}
         pageSize={view.pageSize}
-        brandOptions={await brandsInProducts(all)}
+        brandOptions={brandsForCategoryPage(slug, await brandsInProducts(all))}
         basePath={path}
-        filters={filters}
+        filters={listingFilters}
         presentation={presentation}
         showStockChip
         sampleHref={sampleHref}

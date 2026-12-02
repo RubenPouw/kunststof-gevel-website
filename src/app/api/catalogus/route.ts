@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getProductsByBrand, getProductsByCategory, parseListingSearchParams, searchProducts } from "@/lib/catalog";
+import { withoutExcludedCategoryBrand } from "@/lib/catalog/category-brands";
 import { parseListingPresentation } from "@/lib/catalog/helpers";
 import { productsForLandingSlug } from "@/lib/catalog/landing-products";
 import { CATEGORY_PAGE_SIZE, PAGE_SIZE, prepareListing } from "@/lib/catalog/listing";
@@ -16,7 +17,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Onbekende lijst" }, { status: 400 });
   }
 
-  const filters = parseListingSearchParams(Object.fromEntries(url.searchParams.entries()));
+  const parsedFilters = parseListingSearchParams(Object.fromEntries(url.searchParams.entries()));
+  const filters =
+    basis.kind === "categorie" && isCategorySlug(basis.slug)
+      ? withoutExcludedCategoryBrand(basis.slug, parsedFilters)
+      : parsedFilters;
   const presentation = parseListingPresentation(url.searchParams);
   const pagina = Number(url.searchParams.get("pagina") || "1");
   const query = url.searchParams.get("q") ?? "";
