@@ -507,7 +507,7 @@ export function GevelCompleetFlow({
         </section>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-navy bg-kg-navy text-kg-kalk">
+      <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-navy bg-kg-navy text-kg-kalk">
         <div className="container-kg flex items-center justify-between gap-3 py-3">
           <div className="min-w-0">
             <p className="font-mono text-[12px] text-kg-grind">Stap {step} van 4</p>

@@ -502,7 +502,7 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="sticky bottom-0 z-30 -mx-6 mt-10 flex gap-2 border-t border-kg-lijn bg-white px-6 py-3 lg:hidden">
+      <div data-kg-dock="" className="sticky bottom-0 z-30 -mx-6 mt-10 flex gap-2 border-t border-kg-lijn bg-white px-6 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => (canBuy ? onAdd() : router.push("/offerte"))}

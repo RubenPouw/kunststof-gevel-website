@@ -305,7 +305,7 @@ export function ProductListing({
       </div>
 
       {showFilters && !filtersOpen ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-lijn bg-white p-3 pr-24 lg:hidden">
+        <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-lijn bg-white p-3 lg:hidden">
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
