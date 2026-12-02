@@ -61,7 +61,12 @@ export async function LandingListing({
         }
       />
       {slug === "keralit-gevelbekleding" ? <KozijnPassenBlock /> : null}
-      <SeoArticle sections={story.sections} faqs={story.faqs} links={links} />
+      <SeoArticle
+        sections={story.sections}
+        faqs={story.faqs}
+        links={links}
+        faqAccordion={slug === "keralit-gevelbekleding" || slug === "kunststof-vensterbank"}
+      />
     </>
   );
 }

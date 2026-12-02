@@ -123,6 +123,26 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         q: "Hoe snel heb ik mijn Keralit in huis?",
         a: `Producten op voorraad heb je binnen max. 3 werkdagen. Vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis. Op de kunststof zit 10 jaar garantie.`,
       },
+      {
+        q: "Wat kost Keralit per m² of per meter?",
+        a: "De prijs hangt af van het profiel, zoals sponningdeel 143, 167 of 190 mm of potdeksel 177 mm. Je betaalt bij ons per hele lengte, inclusief btw. Het actuele bedrag staat op de [productpagina](/keralit-gevelbekleding), en de calculator rekent je gevel om naar planken. Tel regelwerk, schroeven en afwerkprofielen mee. Die zijn aparte artikelen. Laat je het plaatsen, vraag dan een [montage-offerte](/offerte) aan.",
+      },
+      {
+        q: "Welke Keralit kleuren zijn er?",
+        a: "Keralit is leverbaar in een groot palet unikleuren en houtstructuren. Welke kleuren wij nu voeren, zie je op de productpagina. De kleur op een scherm wijkt af van de plank in daglicht. Vraag daarom eerst een [kleurstaal](/staalaanvraag?groep=gevel) aan en leg die tegen je gevel. Zo zie je nerf en kleur bij het licht op je huis, voor je bestelt.",
+      },
+      {
+        q: "Hoe maak ik Keralit schoon?",
+        a: "Een sopje van milde of groene zeep, een zachte doek of borstel, en naspoelen met water is meestal genoeg. Je kunt ook Keralitreiniger gebruiken. Gebruik geen oplosmiddelen, schuurmiddelen of een hogedrukreiniger, want die kunnen de toplaag aantasten. Doe het hele vlak, niet alleen de vlek, zodat geen banen achterblijven. Eén tot twee keer per jaar is voor de meeste gevels genoeg.",
+      },
+      {
+        q: "Hoeveel jaar garantie zit er op Keralit?",
+        a: "Volgens de fabrikant geeft Keralit 10 jaar fabrieksgarantie op het product en op de kleurechtheid. Die garantie geldt als je opslaat, monteert en onderhoudt volgens de voorschriften. De verwachte levensduur ligt in de praktijk rond de 30 jaar, langer dan de garantieperiode. Bewaar je aankoopgegevens. Volg de montagehandleiding van Keralit, dan blijft de fabrieksgarantie van toepassing.",
+      },
+      {
+        q: "Isoleert Keralit?",
+        a: "Keralit zelf isoleert nauwelijks. De panelen komen op een regelwerk met een ventilatiespouw, volgens de fabrikant doorgaans 20 mm. Je kunt isolatie achter het regelwerk plaatsen. Die spouw moet open blijven, anders kan vocht niet weg. Reken het paneel dus niet als isolatieplaat.",
+      },
     ],
     links: [
       { href: "/blog/rabat-horizontaal-of-verticaal", label: "Rabatdelen horizontaal of verticaal" },
@@ -235,8 +255,12 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         a: "Met de bijpassende eindkap. Zonder eindkap blijft de zijkant open.",
       },
       {
-        q: "Wanneer kies ik geen overzetbank?",
-        a: "Als de oude bank rot, hol of sterk scheef is. Dan is een vaste kunststof vensterbank de betere keuze. Die staat op dezelfde pagina.",
+        q: "Wanneer kies je een overzet vensterbank en wanneer een vaste kunststof vensterbank?",
+        a: "Een overzet vensterbank schuif je binnen over een bestaande bank die nog stevig en vlak is, zonder breekwerk. Is de oude bank rot, hol of sterk scheef, kies dan een vaste kunststof vensterbank. De overzetbank op deze pagina is bedoeld voor binnen. Meet eerst of de oude bank vlak genoeg is. Twijfel je, stuur een foto mee bij de [offerte](/offerte).",
+      },
+      {
+        q: "Kan ik een overzet vensterbank zelf monteren, en hoe meet ik hem?",
+        a: "Ja, binnen monteren kan in ongeveer een dagdeel. Meet de lengte op drie punten en bestel op de langste maat. Meet de diepte inclusief de neus, zodat de bank de oude rand dekt. Werk de zijkanten af met eindkappen. Lijm alleen op een schone, droge en stevige oude bank. De stappen staan in [overzet vensterbank meten en monteren](/blog/overzet-vensterbank-meten).",
       },
     ],
     links: [

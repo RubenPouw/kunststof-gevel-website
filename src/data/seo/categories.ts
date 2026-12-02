@@ -79,6 +79,18 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
         q: "Kan de dakrand een andere kleur dan de gevel?",
         a: "Ja. Donkere gevel met een lichte boei komt veel voor. Vraag van beide een staal.",
       },
+      {
+        q: "Wat zijn boeidelen?",
+        a: "Boeidelen zijn de planken langs de dakrand. Dezelfde plank heet ook boeiboord, windveer of dakrandpaneel. Ze beschermen de kopse kant van het dak tegen weer en wind en sluiten vaak aan op de goot. Een houten boei die blijft schilferen vervangt u door een kunststof deel in de kleur van de gevel. De breedte kiest u zo dat het vlak volledig afgedekt is. De maten staan bij de producten op deze pagina.",
+      },
+      {
+        q: "Wat kost het om boeidelen te vervangen?",
+        a: "Het materiaal betaalt u per hele lengte, inclusief btw. De prijs hangt af van de breedte en staat op de productpagina. Profielen, hoeken en schroeven komen er los bij. Wat het plaatsen kost, hangt af van de hoogte van de dakrand, houtherstel, de profielen en of er een steiger nodig is. Die plaatsing rekenen we in een [montage-offerte](/offerte). Herstel eerst rot hout, want een nieuw deel over een zachte ondergrond houdt het vocht vast.",
+      },
+      {
+        q: "Kan ik kunststof boeidelen zelf monteren, of beter laten plaatsen?",
+        a: "Een ervaren klusser kan het zelf, op een gezonde en rechte ondergrond. Houd ventilatie achter het deel en gebruik de hulpprofielen van hetzelfde merk. Zet geen nieuw deel over rot hout. Werkt u op hoogte, bij ingewikkelde hoeken, of moet de goot mee, dan is laten plaatsen meestal veiliger. Vraag in dat geval een [montage-offerte](/offerte) aan. De montagevoorschriften van het merk blijven gelden, ook als u het zelf doet.",
+      },
     ],
     links: [
       { href: "/merken/milexx", label: "Milexx dakranden" },
@@ -104,6 +116,10 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       {
         q: "Kan ik Florence buiten gebruiken?",
         a: "Er is een buitenplafondpaneel. Gebruik dat voor een overstek. Een binnenpaneel hoort binnen.",
+      },
+      {
+        q: "Zijn kunststof plafondpanelen geschikt voor de badkamer?",
+        a: "Ja, kunststof plafondpanelen nemen geen vocht op en zijn een gangbare keuze in badkamer, toilet en keuken. Zorg voor goede afzuiging, anders blijft vocht in de ruimte hangen. Zet de panelen op een vlak regelwerk en werk randen en spots netjes af. Plan de spots voordat u de panelen vastzet. Voor de badkamer gebruikt u [binnenpanelen](/plafondpanelen/badkamer). Een overstek vraagt een [buitenplafondpaneel](/plafondpanelen/overstek).",
       },
     ],
     links: [

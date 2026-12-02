@@ -113,6 +113,14 @@ export const brandStories: BrandStory[] = [
         q: "Zitten de montageprofielen bij de prijs?",
         a: "Nee. Start-, hoek- en eindprofielen zijn aparte artikelen. De offerte telt ze mee; in de winkelwagen voegt u ze zelf toe.",
       },
+      {
+        q: "Kan VinyPlus ook diagonaal gemonteerd worden?",
+        a: "Ja, VinyPlus rondkant en Shadow mogen horizontaal, verticaal en diagonaal. Rabatdelen mogen alleen horizontaal. Quattro en Vario mogen horizontaal of verticaal. Volg de fabrikant: regelwerk doorgaans 40 cm hart-op-hart, en houd ruimte voor uitzetting in de afwerkprofielen. Een diagonaal vlak vraagt meer zaagwerk, dus tel snijverlies mee. Bestel de hulpprofielen van VinyPlus erbij, niet van een ander merk.",
+      },
+      {
+        q: "Hoe maak ik VinyPlus schoon?",
+        a: "VinyPlus is onderhoudsarm. Schilderen hoeft niet. Eén tot twee keer per jaar afnemen met lauw water, milde zeep en een zachte borstel is genoeg. U kunt ook VinyPlus reiniger gebruiken. Laat een hogedrukreiniger, oplosmiddelen en schuurmiddelen achterwege, want die kunnen de toplaag aantasten. Werk het hele vlak, zodat geen banen achterblijven.",
+      },
     ],
     links: [
       { href: "/blog/montage-kunststof-gevelbekleding", label: "Montage-uitleg" },

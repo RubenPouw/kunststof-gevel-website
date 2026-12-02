@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { SectionHead } from "@/components/brand/section-head";
+import { RichText } from "@/components/seo/article";
 import { faqs, site } from "@/lib/site";
 
 export function FaqReviews() {
@@ -30,9 +31,9 @@ export function FaqReviews() {
                   </span>
                   <span className="font-mono text-[18px] text-kg-text-2">{expanded ? "–" : "+"}</span>
                 </button>
-                {expanded ? (
-                  <p className="pb-4 pl-12 text-[15px] leading-[1.5] text-kg-text-2">{item.a}</p>
-                ) : null}
+                <p hidden={!expanded} className="pb-4 pl-12 text-[15px] leading-[1.5] text-kg-text-2">
+                  <RichText text={item.a} />
+                </p>
               </div>
             );
           })}

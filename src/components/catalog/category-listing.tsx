@@ -127,7 +127,14 @@ export async function CategoryListing({
         }
       />
       {slug === "gevelbekleding" ? <KozijnPassenBlock /> : null}
-      {story ? <SeoArticle sections={story.sections} faqs={story.faqs} links={story.links} /> : null}
+      {story ? (
+        <SeoArticle
+          sections={story.sections}
+          faqs={story.faqs}
+          links={story.links}
+          faqAccordion={!article && (slug === "dakranden" || slug === "plafondpanelen")}
+        />
+      ) : null}
     </>
   );
 }
