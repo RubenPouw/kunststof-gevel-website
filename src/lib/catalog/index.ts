@@ -11,7 +11,7 @@ import { readStoredProducts } from "@/lib/db/store";
 import { isShopifyConfigured } from "@/lib/shopify/config";
 import { fetchShopifySearchHandles, loadShopifyCatalog } from "@/lib/shopify/catalog";
 import { withKozijnPhotos } from "@/lib/catalog/kozijn-types";
-import { brandsFromProducts, resolvePublicCategory } from "@/lib/shopify/map";
+import { brandsFromProducts, KNOWN_BRANDS, resolvePublicCategory } from "@/lib/shopify/map";
 
 import {
   applyListingFilters,
@@ -176,7 +176,11 @@ export async function getCategory(slug: string) {
 }
 
 export async function getBrand(slug: string) {
-  return (await listBrands()).find((brand) => brand.slug === slug) ?? getStaticBrand(slug);
+  return (
+    (await listBrands()).find((brand) => brand.slug === slug) ??
+    getStaticBrand(slug) ??
+    KNOWN_BRANDS.find((brand) => brand.slug === slug)
+  );
 }
 
 export async function getProductsByCategory(category: CategorySlug) {
