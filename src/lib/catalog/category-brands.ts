@@ -25,15 +25,11 @@ export function brandsForCategoryStrip(brands: Brand[]): Brand[] {
  * It is not a dakranden brand, tile or filter.
  */
 const EXCLUDED_CATEGORY_BRANDS: Partial<Record<CategorySlug, ReadonlySet<string>>> = {
-  dakranden: new Set(["heering", "unipanel"]),
+  dakranden: new Set(["heering"]),
 };
 
-/** Unipanel blijft in de shop en op /merken/unipanel. Niet in de /boeidelen-grid. */
-export function productsForCategoryPage<T extends { brandSlug: string; name: string }>(
-  category: CategorySlug,
-  products: T[],
-): T[] {
-  if (category !== "dakranden") return products;
+/** Alleen de grid van /boeidelen. Merkpagina's en /vinyplus-dakranden houden Unipanel. */
+export function withoutUnipanel<T extends { brandSlug: string; name: string }>(products: T[]): T[] {
   return products.filter((product) => product.brandSlug !== "unipanel" && !/\bunipanel\b/i.test(product.name));
 }
 

@@ -9,7 +9,9 @@ import { getBrandStory } from "../src/data/seo/brands.ts";
 import { getCategoryStory } from "../src/data/seo/categories.ts";
 import { boeidelenIntro, categoryPageSeo, pageSeo, VINYPLUS_DAKRAND_CANONICAL } from "../src/data/seo/category-pages.ts";
 import { getLandingStory } from "../src/data/seo/landings.ts";
-import { productsForCategoryPage } from "../src/lib/catalog/category-brands.ts";
+import { readFileSync } from "node:fs";
+
+import { withoutUnipanel } from "../src/lib/catalog/category-brands.ts";
 import { keepsTrailingSlash, lookupRedirect, resolveNavigation } from "../src/lib/seo/redirects.ts";
 import { homeCanonical, homeDescription, homeSeoText, homeTitle } from "../src/lib/site.ts";
 
@@ -115,10 +117,16 @@ test("boeidelen intro and meta lead with the term and unipanel leaves the grid",
     { brandSlug: "milexx", name: "Milexx boeideel" },
   ];
   assert.deepEqual(
-    productsForCategoryPage("dakranden", products).map((item) => item.brandSlug),
+    withoutUnipanel(products).map((item) => item.brandSlug),
     ["keralit", "milexx"],
   );
-  assert.equal(productsForCategoryPage("gevelbekleding", products).length, 3);
+  const boeidelenPage = readFileSync(new URL("../src/app/dakranden/page.tsx", import.meta.url), "utf8");
+  const dakrandPage = readFileSync(new URL("../src/app/vinyplus-dakranden/page.tsx", import.meta.url), "utf8");
+  const brandPage = readFileSync(new URL("../src/components/catalog/brand-listing.tsx", import.meta.url), "utf8");
+  assert.match(boeidelenPage, /omitUnipanel/);
+  assert.equal(dakrandPage.includes("omitUnipanel"), false);
+  assert.equal(brandPage.includes("withoutUnipanel"), false);
+  assert.equal(brandPage.includes("omitUnipanel"), false);
   const gevel = getCategoryStory("gevelbekleding");
   const price = gevel?.sections[0]?.paragraphs.join(" ") ?? "";
   assert.match(price, /circa €200 per m²/);

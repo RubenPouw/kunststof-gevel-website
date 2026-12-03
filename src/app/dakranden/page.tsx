@@ -21,6 +21,7 @@ export default function DakrandenPage() {
         description: seo.description,
         intro: boeidelenIntro,
       }}
+      omitUnipanel
     />
   );
 }
