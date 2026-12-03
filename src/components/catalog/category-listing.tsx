@@ -13,6 +13,7 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 import { getCategoryStory } from "@/data/seo/categories";
 import { hplSheetLink } from "@/data/seo/product-sprint";
 import { brandsInProducts, getCategory, getProductsByCategory, listProducts, type CategorySlug } from "@/lib/catalog";
+import { brandHit } from "@/lib/catalog/brand-page";
 import { brandsForCategoryPage, withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
@@ -32,6 +33,8 @@ export async function CategoryListing({
   searchParams,
   belowIntro,
   omitUnipanel = false,
+  sidebar = true,
+  pageSize = CATEGORY_PAGE_SIZE,
 }: {
   slug: CategorySlug;
   filters: ListingFilters;
@@ -44,6 +47,9 @@ export async function CategoryListing({
   belowIntro?: ReactNode;
   /** Alleen /boeidelen. Niet op merkdakranden of merkpagina's. */
   omitUnipanel?: boolean;
+  /** Merk-dakranden: geen filterkolom. */
+  sidebar?: boolean;
+  pageSize?: number;
 }) {
   const category = await getCategory(slug);
   if (!category) return null;
@@ -86,7 +92,7 @@ export async function CategoryListing({
                 <Link href={sampleHref}>Gratis kleurstalen aanvragen</Link>
               </p>
             ) : null}
-            <CategoryBrandStrip brands={await brandsInProducts(await getProductsByCategory("hpl-platen"))} />
+            <CategoryBrandStrip brands={await brandsInProducts(await getProductsByCategory("hpl-platen"))} category="hpl-platen" />
           </div>
         </div>
         <HplHubPage
@@ -110,7 +116,13 @@ export async function CategoryListing({
   const loaded = await getProductsByCategory(slug);
   const all = omitUnipanel ? withoutUnipanel(loaded) : loaded;
   const listingFilters = withoutExcludedCategoryBrand(slug, filters);
-  const view = prepareListing(all, listingFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
+  const onlyBrand = selectedBrands(listingFilters);
+  const brandScoped = slug === "dakranden" && onlyBrand.length === 1;
+  const pool = brandScoped ? all.filter((product) => brandHit(product, onlyBrand[0])) : all;
+  const viewFilters = brandScoped
+    ? { ...listingFilters, brandSlug: undefined, brandSlugs: undefined }
+    : listingFilters;
+  const view = prepareListing(pool, viewFilters, page, pageSize, presentation.sort);
 
   return (
     <>
@@ -125,12 +137,17 @@ export async function CategoryListing({
         facets={view.facets}
         page={view.page}
         pageSize={view.pageSize}
-        brandOptions={brandsForCategoryPage(slug, await brandsInProducts(all))}
+        brandOptions={brandsForCategoryPage(
+          slug,
+          await brandsInProducts(slug === "dakranden" ? withoutUnipanel(all) : all),
+        )}
         basePath={path}
-        filters={listingFilters}
+        filters={viewFilters}
         presentation={presentation}
         showStockChip
         sampleHref={sampleHref}
+        category={slug}
+        sidebar={sidebar}
         belowIntro={
           <>
             {belowIntro}

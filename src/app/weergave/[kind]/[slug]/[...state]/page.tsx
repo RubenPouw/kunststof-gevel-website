@@ -7,7 +7,7 @@ import { LandingListing } from "@/components/catalog/landing-listing";
 import { categoryViewMetadata } from "@/data/seo/categories";
 import { brandViewMetadata, landingViewMetadata } from "@/lib/seo/listing-meta";
 import { getProductsByBrand, getProductsByCategory, listBrands, parseListingSearchParams } from "@/lib/catalog";
-import { parseListingPresentation } from "@/lib/catalog/helpers";
+import { hasActiveFilters, parseListingPresentation } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, PAGE_SIZE, prepareListing } from "@/lib/catalog/listing";
 import { decodeListingState, isCategorySlug } from "@/lib/catalog/paths";
 import { categorySlugs } from "@/lib/catalog/types";
@@ -89,6 +89,9 @@ export default async function ListingStatePage({ params }: Props) {
     });
     if (!listing) notFound();
     return listing;
+  }
+  if (decoded.pagina > 1 && !hasActiveFilters(decoded.filters)) {
+    permanentRedirect(`/merken/${decoded.slug}`);
   }
   const listing = await BrandListing({
     slug: decoded.slug,

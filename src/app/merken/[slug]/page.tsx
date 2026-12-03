@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 
 import { BrandListing } from "@/components/catalog/brand-listing";
 import { getBrandStory } from "@/data/seo/brands";
-import { getBrand, getProductsByBrand, listBrands } from "@/lib/catalog";
-import { PAGE_SIZE } from "@/lib/catalog/listing";
+import { getBrand, listBrands } from "@/lib/catalog";
 import { staticBrands } from "@/lib/catalog/static";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -26,13 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const brand = await getBrand(slug);
   if (!brand) return { title: "Merk" };
   const story = getBrandStory(brand.slug);
-  const products = await getProductsByBrand(brand.slug);
-  const pages = Math.ceil(products.length / PAGE_SIZE);
   return {
     title: story?.absoluteTitle ? { absolute: story.metaTitle } : (story?.metaTitle ?? brand.name),
     description: story?.description ?? brand.summary,
     alternates: { canonical: `/merken/${brand.slug}` },
-    ...(pages > 1 ? { pagination: { next: `/merken/${brand.slug}?pagina=2` } } : {}),
   };
 }
 

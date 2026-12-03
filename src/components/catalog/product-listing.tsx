@@ -43,6 +43,7 @@ export function ProductListing({
   showStockChip = false,
   photoGrid = false,
   emptyMessage,
+  sidebar = true,
 }: {
   cards: ListingCardModel[];
   total: number;
@@ -59,6 +60,8 @@ export function ProductListing({
   /** Square photo cards instead of the list or the wide raster card. HPL only. */
   photoGrid?: boolean;
   emptyMessage?: React.ReactNode;
+  /** Merk-dakranden en een lijst zonder keuzes laten de filterkolom weg. */
+  sidebar?: boolean;
 }) {
   const [cards, setCards] = useState(initialCards);
   const [total, setTotal] = useState(initialTotal);
@@ -176,15 +179,16 @@ export function ProductListing({
   const nextHref = listingPageHref(basePath, filters, nextPagina, presentation);
   const prevHref = originPage > 1 ? listingPageHref(basePath, filters, originPage - 1, presentation) : null;
   const showFilters =
-    showStockChip ||
-    facets.places.length > 0 ||
-    facets.groups.length > 1 ||
-    facets.kozijnTypes.length > 1 ||
-    facets.profileTypes.filter((item) => item.slug !== "overig").length > 1 ||
-    facets.colorFamilies.length > 1 ||
-    facets.sheetColors.length > 1 ||
-    facets.rals.length > 1 ||
-    facets.widths.length > 1;
+    sidebar &&
+    (showStockChip ||
+      facets.places.length > 0 ||
+      facets.groups.length > 1 ||
+      facets.kozijnTypes.length > 1 ||
+      facets.profileTypes.filter((item) => item.slug !== "overig").length > 1 ||
+      facets.colorFamilies.length > 1 ||
+      facets.sheetColors.length > 1 ||
+      facets.rals.length > 1 ||
+      facets.widths.length > 1);
 
   const filterPanel = showFilters ? (
     <ListingFiltersPanel
@@ -207,15 +211,15 @@ export function ProductListing({
         presentation={presentation}
         onFilter={onFilter}
       />
-      <div className="mt-8 grid min-w-0 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5">
-        <aside className="hidden h-fit lg:sticky lg:top-[calc(var(--kg-chrome)+12px)] lg:block">
-          {showFilters ? (
+      <div className={cn("mt-8 grid min-w-0 gap-10", showFilters && "lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5")}>
+        {showFilters ? (
+          <aside className="hidden h-fit lg:sticky lg:top-[calc(var(--kg-chrome)+12px)] lg:block">
             <div className="kg-soft-card p-5">
               <p className="font-mono text-[13px] text-kg-navy">Filters</p>
               {filterPanel}
             </div>
-          ) : null}
-        </aside>
+          </aside>
+        ) : null}
 
         <div className="min-w-0 pb-24 lg:min-w-0 lg:pb-0">
           <ActiveFilterChips
