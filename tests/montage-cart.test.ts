@@ -92,7 +92,13 @@ test("checkout carries the montage line in the note and the cart attribute", () 
 
 test("the business page names the reorder benefit and skips the unconfirmed promises", () => {
   const page = read("../src/app/zakelijk/page.tsx");
-  assert.match(page, /Dezelfde materialen opnieuw bestellen, in één klik\./);
+  assert.match(page, /<h1 className="mt-2">Voor aannemers die vaker bestellen<\/h1>/);
+  assert.match(
+    page.replace(/\s+/g, " "),
+    /Met een zakelijk account maakt u vaste prijsafspraken met ons\. Uw eerdere bestellingen staan overzichtelijk bij elkaar, en hetzelfde materiaal bestelt u opnieuw met één klik\. Dat scheelt tijd bij elk volgend project\./,
+  );
+  assert.match(page, /ZakelijkAccountForm/);
+  assert.equal(page.includes("Dezelfde materialen opnieuw bestellen"), false);
   assert.match(page, /Zo werkt het/);
   assert.match(page, /Bestel de materialen/);
   assert.match(page, /Binnen 1 werkdag de levertijd/);
@@ -103,7 +109,8 @@ test("the business page names the reorder benefit and skips the unconfirmed prom
   assert.match(page, /aannemerGoogleReview/);
   assert.equal(page.includes("TODO"), false);
   assert.equal(page.includes("logo van"), false);
-  assert.equal(page.includes("prijsafspraak"), false);
+  assert.equal(page.includes("dezelfde prijsafspraak"), false);
+  assert.equal(page.includes("meerwerk"), false);
   assert.equal(page.includes("staffelkorting"), false);
   assert.equal(page.includes("hoekprofielen"), false);
   assert.equal(page.includes("startlatten"), false);
