@@ -11,11 +11,12 @@ import { ProjectMosaic } from "@/components/home/project-mosaic";
 import { HomeQuotes } from "@/components/reviews/home-quotes";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { SamplesSection } from "@/components/home/samples-section";
+import { RichText } from "@/components/seo/article";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getFeaturedProducts, listBrands, listCategories, listProducts } from "@/lib/catalog";
 import { faqJsonLd } from "@/lib/seo/schema";
 import { getReviewSnapshot } from "@/lib/reviews/read";
-import { faqs, homePageMetadata } from "@/lib/site";
+import { faqs, homeCanonical, homePageMetadata, homeSeoText } from "@/lib/site";
 
 export const metadata: Metadata = homePageMetadata();
 
@@ -38,6 +39,8 @@ export default async function HomePage() {
 
   return (
     <div className="pb-8">
+      <link rel="canonical" href={homeCanonical} />
+      <meta property="og:url" content={homeCanonical} />
       <JsonLd data={faqJsonLd(faqs)} />
       <ReviewBar />
       <HomeHero />
@@ -49,6 +52,13 @@ export default async function HomePage() {
       <HomeQuotes reviews={reviews.reviews} />
       <BusinessBand />
       <HomeGuides />
+      <section className="container-kg pb-2">
+        <div className="max-w-3xl border-t border-kg-lijn pt-10">
+          <p className="text-[16px] leading-[1.5] text-kg-text-2">
+            <RichText text={homeSeoText} />
+          </p>
+        </div>
+      </section>
       <FaqReviews />
     </div>
   );

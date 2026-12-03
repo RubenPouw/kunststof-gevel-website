@@ -40,17 +40,26 @@ export const site = {
 /** Document title for the homepage. Absolute, so the root title template does not append the site name again. */
 export const homeTitle = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
 
+/** Zelfde canonical als live WordPress: mét trailing slash. */
+export const homeCanonical = "https://www.kunststof-gevel.nl/";
+
+export const homeDescription =
+  "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.";
+
+export const homeSeoText =
+  "Kunststof gevelbekleding is onderhoudsarm, kleurvast en gaat tientallen jaren mee zonder schilderen. Je vindt hier panelen, profielen en afwerking van Keralit, VinyPlus en Eurotexx, met advies dat past bij jouw gevel. Bekijk het assortiment per merk, of vergelijk Keralit en VinyPlus. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Eerst de kleur zien? Vraag een gratis kleurstaal aan.";
+
 export function homePageMetadata(): Metadata {
   return {
-    alternates: { canonical: "/" },
+    // Next strips a root canonical to the origin without a slash. The tag is in the homepage itself.
     title: { absolute: homeTitle },
+    description: homeDescription,
     openGraph: {
       type: "website",
       locale: "nl_NL",
       siteName: site.name,
       title: { absolute: homeTitle },
-      description: site.description,
-      url: "/",
+      description: homeDescription,
     },
   };
 }

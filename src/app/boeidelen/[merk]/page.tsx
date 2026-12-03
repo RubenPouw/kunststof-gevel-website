@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CategoryListing } from "@/components/catalog/category-listing";
-import { boeiKeralitArticle, pageSeo } from "@/data/seo/category-pages";
+import { boeiKeralitArticle, pageSeo, VINYPLUS_DAKRAND_CANONICAL } from "@/data/seo/category-pages";
 import { resolveSprintLink } from "@/data/seo/product-sprint";
 import { listProducts } from "@/lib/catalog";
 
@@ -26,6 +26,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { merk } = await params;
   const page = BRANDS[merk as BrandKey];
   if (!page) return { title: "Boeidelen" };
+  if (merk === "vinyplus") {
+    return {
+      title: { absolute: page.title },
+      description: page.description,
+      alternates: { canonical: VINYPLUS_DAKRAND_CANONICAL },
+    };
+  }
   return {
     title: { absolute: page.title },
     description: page.description,
@@ -35,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BoeiBrandPage({ params }: Props) {
   const { merk } = await params;
+  if (merk === "vinyplus") redirect("/vinyplus-dakranden/");
   const page = BRANDS[merk as BrandKey];
   if (!page) notFound();
   const products = merk === "keralit" ? await listProducts() : [];

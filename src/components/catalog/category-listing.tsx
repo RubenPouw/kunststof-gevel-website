@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CategoryBrandStrip } from "@/components/catalog/category-brand-strip";
 import { CategoryPage } from "@/components/catalog/category-page";
@@ -12,7 +13,7 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 import { getCategoryStory } from "@/data/seo/categories";
 import { hplSheetLink } from "@/data/seo/product-sprint";
 import { brandsInProducts, getCategory, getProductsByCategory, listProducts, type CategorySlug } from "@/lib/catalog";
-import { brandsForCategoryPage, withoutExcludedCategoryBrand } from "@/lib/catalog/category-brands";
+import { brandsForCategoryPage, withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/seo/schema";
@@ -29,6 +30,8 @@ export async function CategoryListing({
   article,
   crumbs,
   searchParams,
+  belowIntro,
+  omitUnipanel = false,
 }: {
   slug: CategorySlug;
   filters: ListingFilters;
@@ -38,6 +41,9 @@ export async function CategoryListing({
   article?: { sections: SeoSection[]; faqs: SeoFaq[]; links: SeoLink[] };
   crumbs?: { name: string; path: string }[];
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  belowIntro?: ReactNode;
+  /** Alleen /boeidelen. Niet op merkdakranden of merkpagina's. */
+  omitUnipanel?: boolean;
 }) {
   const category = await getCategory(slug);
   if (!category) return null;
@@ -101,7 +107,8 @@ export async function CategoryListing({
     );
   }
 
-  const all = await getProductsByCategory(slug);
+  const loaded = await getProductsByCategory(slug);
+  const all = omitUnipanel ? withoutUnipanel(loaded) : loaded;
   const listingFilters = withoutExcludedCategoryBrand(slug, filters);
   const view = prepareListing(all, listingFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
 
@@ -125,11 +132,14 @@ export async function CategoryListing({
         showStockChip
         sampleHref={sampleHref}
         belowIntro={
-          slug === "montage" && selectedBrands(filters)[0] === "zierer" ? (
-            <p className="mt-4">
-              <Link href={ZIERER_MANUAL.href}>{ZIERER_MANUAL.label} (PDF)</Link>
-            </p>
-          ) : null
+          <>
+            {belowIntro}
+            {slug === "montage" && selectedBrands(filters)[0] === "zierer" ? (
+              <p className="mt-4">
+                <Link href={ZIERER_MANUAL.href}>{ZIERER_MANUAL.label} (PDF)</Link>
+              </p>
+            ) : null}
+          </>
         }
       />
       {slug === "gevelbekleding" ? <KozijnPassenBlock /> : null}

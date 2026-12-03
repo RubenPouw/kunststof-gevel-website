@@ -266,6 +266,11 @@ export function ProductDetail({
             Art. {skuShort} · {product.brand}
           </p>
           <h1 className="display-pdp">{heading ?? product.name}</h1>
+          {product.slug === "vinyplus-rondkantpaneel-150-mm" || product.slug === "vinyplus-rondkantpaneel-150" ? (
+            <p className="text-[15px]">
+              <Link href="/merken/vinyplus">Alle VinyPlus gevelbekleding</Link>
+            </p>
+          ) : null}
 
           <dl className="grid grid-cols-2 gap-x-4 border-y border-kg-lijn py-3 font-mono text-[14px]">
             {specs.map(([label, value]) => (

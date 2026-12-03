@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { HomeHeroCopy } from "../src/components/home/home-hero-copy.tsx";
-import { hero, homePageMetadata, homeTitle, site } from "../src/lib/site.ts";
+import { hero, homeCanonical, homeDescription, homePageMetadata, homeTitle, site } from "../src/lib/site.ts";
 
 const HOME_TITLE = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
 const HOME_H1 = "Kunststof gevelbekleding, dakranden en vensterbanken";
@@ -21,8 +21,14 @@ test("homepage document title is absolute and does not pick up the site template
   const meta = homePageMetadata();
   assert.deepEqual(meta.title, { absolute: HOME_TITLE });
   assert.deepEqual(meta.openGraph?.title, { absolute: HOME_TITLE });
-  assert.equal(Object.hasOwn(meta, "description"), false);
-  assert.equal(meta.openGraph?.description, site.description);
+  assert.equal(meta.description, homeDescription);
+  assert.equal(meta.openGraph?.description, homeDescription);
+  assert.equal(meta.alternates, undefined);
+  assert.match(read("../src/app/page.tsx"), /<link rel="canonical" href=\{homeCanonical\} \/>/);
+  assert.equal(
+    homeDescription,
+    "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.",
+  );
   assert.equal(
     site.description,
     "Webshop van Pouw Online Group B.V. voor kunststof gevelbekleding, dakranden en kozijnen. Showroom op afspraak in Hedel.",

@@ -55,9 +55,9 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     title: pageSeo.keralit.h1,
     metaTitle: pageSeo.keralit.title,
     description:
-      "Keralit planken en panelen: sponning 143, 167, 190 mm en potdeksel 177 mm, plus profielen. Gratis kleurstaal, op voorraad in max. 3 werkdagen.",
+      "Keralit gevelbekleding (kunststof Keralit): sponning 143, 167, 190 mm en potdeksel 177 mm, plus profielen. Gratis kleurstaal, op voorraad in max. 3 werkdagen.",
     intro:
-      "Keralit gevelbekleding bestel je bij ons als Keralit planken van 600 cm, met de prijs direct bij elk paneel. Kies uit vier modellen: sponning 143, 167 of 190 mm en potdeksel 177 mm, in tientallen kleuren. Alle montageprofielen, schroeven en reiniger bestel je in dezelfde order. Vraag eerst gratis een kleurstaal aan. Op voorraad heb je het binnen max. 3 werkdagen in huis. Liever inclusief montage? Vraag een offerte aan.",
+      "Keralit gevelbekleding, ook gezocht als kunststof Keralit, bestel je bij ons als Keralit planken van 600 cm, met de prijs direct bij elk paneel. Kies uit vier modellen: sponning 143, 167 of 190 mm en potdeksel 177 mm, in tientallen kleuren. Alle montageprofielen, schroeven en reiniger bestel je in dezelfde order. Vraag eerst gratis een kleurstaal aan. Op voorraad heb je het binnen max. 3 werkdagen in huis. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
     sampleHref: "/staalaanvraag?groep=gevel",
     sections: [
       {
@@ -71,7 +71,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         heading: "Keralit planken: zo bestel je ze",
         paragraphs: [
           "Zoekers die Keralit planken intoetsen, bedoelen dezelfde sponning- en potdekselpanelen. Je koopt per plank van 600 cm. Reken je gevel om met werkende breedte x 6 meter = m2 per plank, en tel daarna startprofiel, hoeken, eindprofiel, verbindstukken en RVS-schroeven mee.",
-          "Prijzen per plank (live 9 nov 2026): sponning 143 mm €90,49, sponning 167 mm €106,15, potdeksel 177 mm €107,93, sponning 190 mm €116,14. Controleer de actuele prijs op de productkaart bij bestellen.",
+          "De actuele prijs per plank staat op de productkaart bij elk paneel. Die kaart is de bron. Er staat geen vaste prijslijst in deze tekst.",
         ],
       },
       {
@@ -91,6 +91,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         heading: "Kleur kiezen en bestellen",
         paragraphs: [
           `Keralit is er in tientallen kleuren, van houtnerf zoals natuur eiken en vergrijsd ceder tot RAL-kleuren zoals antraciet (RAL 7016). Twijfel je? Vraag een gratis kleurstaal aan. Op de kunststof zit 10 jaar garantie. Producten op voorraad heb je binnen max. 3 werkdagen in huis en vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis. Groot project? Vraag een offerte aan.`,
+          "Keralit is een van onze merken [kunststof gevelbekleding](/), naast VinyPlus en Eurotexx.",
         ],
       },
     ],
@@ -101,7 +102,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       },
       {
         q: "Wat kosten Keralit planken?",
-        a: `Je betaalt per plank van 600 cm. Sponning 143 mm kost €90,49, sponning 167 mm €106,15, potdeksel 177 mm €107,93 en sponning 190 mm €116,14 (prijzen live 9 nov 2026). Profielen en schroeven komen erbij. Vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis.`,
+        a: `Je betaalt per plank van 600 cm. De actuele prijs staat op de productkaart op deze pagina, niet in een vaste lijst. Profielen en schroeven komen erbij. Vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis. Controleer het bedrag bij het artikel voor je bestelt.`,
       },
       {
         q: "Zijn Keralit planken hetzelfde als Keralit panelen?",
@@ -205,15 +206,15 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     title: categoryPageSeo.vensterbanken.h1,
     metaTitle: categoryPageSeo.vensterbanken.title,
     description:
-      "Overzet vensterbank voor binnen: schuif je over de bestaande bank, zonder sloop. Met eindkappen. Levering in max. 3 werkdagen.",
+      "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
     intro:
-      "Zoek je een overzet vensterbank voor binnen? Deze pagina is de eigenaar van die term. Met een overzet vensterbank van Milinboard werk je de oude vensterbank af zonder breekwerk. De uitvoering van 380 mm staat op een eigen productpagina. Op voorraad leveren we in max. 3 werkdagen.",
+      "Zoek je een kunststof vensterbank voor binnen? Op deze pagina vind je overzet vensterbank kunststof van Milinboard, plus vaste kunststof vensterbanken en eindkappen. Met een overzet vensterbank kunststof werk je de oude bank af zonder breekwerk. De uitvoering van 380 mm plaats je direct over de bestaande bank en werk je af met eindkappen. Dit product is bij ons bedoeld voor binnen, niet als buitenbank. Op voorraad leveren we in max. 3 werkdagen.",
     sampleHref: "/staalaanvraag?groep=vensterbank",
     sections: [
       {
         heading: "Kunststof vensterbank: overzet of vast",
         paragraphs: [
-          "Op deze pagina vind je de overzet vensterbank van Milinboard, plus vaste vensterbanken en eindkappen. Een overzet vensterbank plaats je over de bestaande bank. De oude bank hoeft er niet uit en er komt geen breekwerk aan te pas. Daarom past dit bij renovatie binnen.",
+          "Op deze pagina vind je overzet vensterbank kunststof van Milinboard, plus vaste vensterbanken en eindkappen. Een overzet vensterbank plaats je over de bestaande bank. De oude bank hoeft er niet uit en er komt geen breekwerk aan te pas. Daarom past dit bij renovatie binnen.",
         ],
       },
       {
@@ -238,6 +239,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         heading: "Bestellen",
         paragraphs: [
           `Op voorraad leveren we in max. 3 werkdagen. Kleurstalen zijn binnen 3 werkdagen thuis. Vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis en op de kunststof zit 10 jaar garantie. Wil je de kleur eerst zien, vraag een staal aan. Groot project? Vraag een offerte aan.`,
+          "Een nieuwe kunststof vensterbank binnen past goed bij een gevel van [kunststof gevelbekleding](/).",
         ],
       },
     ],

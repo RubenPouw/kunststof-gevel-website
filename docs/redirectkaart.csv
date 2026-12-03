@@ -6,7 +6,7 @@ oude_url,prioriteit,status,zoektermen,nieuwe_url
 /kunststof-rabatdelen/,,200,,/rabatdelen
 /overstek-en-plafondpanelen/,,200,,/plafondpanelen/overstek
 /kunststof-binnenplafonds/,,200,,/plafondpanelen/badkamer
-/vinyplus-dakranden/,,200,,/boeidelen/vinyplus
+/vinyplus-dakranden/,,200,,/vinyplus-dakranden
 /milexx-dakranden/,,200,,/boeidelen/milexx
 /kunststof-dakranden/,,200,,/boeidelen
 /keralit-dakranden/,,200,,/boeidelen/keralit
@@ -221,7 +221,7 @@ oude_url,prioriteit,status,zoektermen,nieuwe_url
 /merk/milexx/,,200,,/merken/milexx
 /merk/unipanel/,,200,,/merken/unipanel
 /merk/florence/,,200,,/merken/florence
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus/,,200,,/boeidelen/vinyplus
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus/,,200,,/vinyplus-dakranden
 /product-categorie/kunststof-gevelbekleding/vinyplus-kunststof-gevelbekleding/,,200,,/merken/vinyplus
 /product-categorie/kunststof-gevelbekleding/eurotexx/,,200,,/merken/eurotexx
 /product-categorie/kunststof-dakranden-boei-delen/milexx-dakranden/,,200,,/boeidelen/milexx
@@ -231,8 +231,8 @@ oude_url,prioriteit,status,zoektermen,nieuwe_url
 /product-categorie/kozijn-afwerking-vensterbanken/plaatmateriaal/,,200,,/kozijnafwerking
 /product-categorie/kozijn-afwerking-vensterbanken/montage-materiaal-plaatwerk/,,200,,/kozijnafwerking
 /product-categorie/kunststof-gevelbekleding/zierer-steenstrips/,,200,,/zierer-steenstrips
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus/montage-materialen-vinyplus-kunststof-dakranden-boei-delen/,,200,,/boeidelen/vinyplus
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus/dakrandpanelen-vinyplus/,,200,,/boeidelen/vinyplus
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus/montage-materialen-vinyplus-kunststof-dakranden-boei-delen/,,200,,/vinyplus-dakranden
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus/dakrandpanelen-vinyplus/,,200,,/vinyplus-dakranden
 /product-categorie/kunststof-dakranden-boei-delen/milexx-dakranden/montage-materialen-milexx/,,200,,/boeidelen/milexx
 /product-categorie/kunststof-dakranden-boei-delen/milexx-dakranden/dakrandpanelen-milexx/,,200,,/boeidelen/milexx
 /product-categorie/kunststof-gevelbekleding/eurotexx/montage-materialen-eurotexx/,,200,,/hulpstukken
@@ -244,7 +244,7 @@ oude_url,prioriteit,status,zoektermen,nieuwe_url
 /product-categorie/kunststof-gevelbekleding/keralit-gevelbekleding/,,200,,/keralit-gevelbekleding
 /product-categorie/kunststof-gevelbekleding/keralit-gevelbekleding/keralit-panelen/,,200,,/keralit-gevelbekleding
 /product-categorie/kunststof-gevelbekleding/keralit-gevelbekleding/montage-materialen-keralit/,,200,,/hulpstukken
-/product-categorie/kunststof-dakranden-boei-delen/unipanel-bouwpaneel/,,200,,/boeidelen?merk=unipanel
+/product-categorie/kunststof-dakranden-boei-delen/unipanel-bouwpaneel/,,200,,/merken/unipanel
 /product-categorie/kunststof-gevelbekleding/profex-gevelbekleding/,,200,,/merken/profex
 /product-categorie/kunststof-gevelbekleding/profex-gevelbekleding/profex-duafort-profielen/,,200,,/merken/profex
 /product-categorie/binnenplafonds/,,200,,/plafondpanelen/badkamer

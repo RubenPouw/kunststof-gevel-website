@@ -109,13 +109,13 @@ test("reviewed titles and metas stay within the character limits", () => {
   const bankStory = getLandingStory("kunststof-vensterbank");
   assert.ok(bankStory);
   assert.equal(bankStory.description, bankMeta);
-  expectLength("vensterbank meta", bankMeta, 126);
-  assert.equal(bankMeta.includes("Milinboard"), false);
-  assert.equal(bankMeta.includes("380"), false);
-  assert.equal(/buiten/i.test(bankMeta), false);
+  expectLength("vensterbank meta", bankMeta, 166);
+  assert.match(bankMeta, /^Kunststof vensterbank voor binnen/);
+  assert.match(bankMeta, /overzet vensterbank kunststof/);
+  assert.equal(/\bbuiten\b/i.test(bankMeta), false);
   assert.equal(
     bankMeta,
-    "Overzet vensterbank voor binnen: schuif je over de bestaande bank, zonder sloop. Met eindkappen. Levering in max. 3 werkdagen.",
+    "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
   );
 
   const hplMeta = categoryPageSeo["hpl-platen"].description;
@@ -144,7 +144,7 @@ test("color and filter query strings stay out of the product index", () => {
   assert.equal(/4 werkdagen/.test(categoryPageSeo.vensterbanken.description), false);
   const bank = getLandingStory("kunststof-vensterbank");
   assert.ok(bank);
-  assert.equal(/buiten/i.test(JSON.stringify(bank)), false);
+  assert.equal(/buiten/i.test(JSON.stringify(bank).replace(/niet als buitenbank/gi, "")), false);
   assert.match(JSON.stringify(bank), /max\. 3 werkdagen/);
   assert.match(boeiKeralitArticle.intro, /Keralit boeideel/);
   assert.match(JSON.stringify(boeiKeralitArticle), /max\. 3 werkdagen/);

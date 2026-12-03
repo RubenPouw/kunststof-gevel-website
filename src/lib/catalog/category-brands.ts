@@ -28,6 +28,11 @@ const EXCLUDED_CATEGORY_BRANDS: Partial<Record<CategorySlug, ReadonlySet<string>
   dakranden: new Set(["heering"]),
 };
 
+/** Alleen de grid van /boeidelen. Merkpagina's en /vinyplus-dakranden houden Unipanel. */
+export function withoutUnipanel<T extends { brandSlug: string; name: string }>(products: T[]): T[] {
+  return products.filter((product) => product.brandSlug !== "unipanel" && !/\bunipanel\b/i.test(product.name));
+}
+
 export function isExcludedCategoryBrand(category: CategorySlug, slug: string) {
   return EXCLUDED_CATEGORY_BRANDS[category]?.has(slug) ?? false;
 }

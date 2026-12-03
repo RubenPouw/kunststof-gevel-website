@@ -3,6 +3,7 @@ from,to,status,reason
 /algemene-voorwaarden,/algemene-voorwaarden,200,same-url
 /alles-over-kunststof-gevelbekleding-voordelen-toepassingen-en-onderhoud,/gevelbekleding,301,keyword-stuffed-overview
 /betaalmethodes,/algemene-voorwaarden,301,betaling-staat-in-de-voorwaarden
+/boeidelen/vinyplus,/vinyplus-dakranden,301,canonical-dakrand
 /category-sitemap.xml,/sitemap.xml,301,old-sitemap
 /contact,/contact,200,same-url
 /dakkapel-renovatie,/blog/dakkapel-renovatie,308,golive
@@ -78,10 +79,10 @@ from,to,status,reason
 /product-categorie/kunststof-dakranden-boei-delen/milexx-dakranden/dakrandpanelen-milexx,/boeidelen/milexx,301,category
 /product-categorie/kunststof-dakranden-boei-delen/milexx-dakranden/montage-materialen-milexx,/boeidelen/milexx,301,category
 /product-categorie/kunststof-dakranden-boei-delen/overstek-plafondpanelen,/plafondpanelen/overstek,301,category
-/product-categorie/kunststof-dakranden-boei-delen/unipanel-bouwpaneel,/boeidelen?merk=unipanel,301,category
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus,/boeidelen/vinyplus,301,category
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus/dakrandpanelen-vinyplus,/boeidelen/vinyplus,301,category
-/product-categorie/kunststof-dakranden-boei-delen/vinyplus/montage-materialen-vinyplus-kunststof-dakranden-boei-delen,/boeidelen/vinyplus,301,category
+/product-categorie/kunststof-dakranden-boei-delen/unipanel-bouwpaneel,/merken/unipanel,301,brand
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus,/vinyplus-dakranden,301,category
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus/dakrandpanelen-vinyplus,/vinyplus-dakranden,301,category
+/product-categorie/kunststof-dakranden-boei-delen/vinyplus/montage-materialen-vinyplus-kunststof-dakranden-boei-delen,/vinyplus-dakranden,301,category
 /product-categorie/kunststof-gevelbekleding,/gevelbekleding,301,category
 /product-categorie/kunststof-gevelbekleding/eurotexx,/merken/eurotexx,301,category
 /product-categorie/kunststof-gevelbekleding/eurotexx/eurotexx-panelen,/merken/eurotexx,301,category
@@ -646,7 +647,8 @@ from,to,status,reason
 /unipanel-montage,/hulpstukken,301,montage-brand
 /vensterbank-vervangen,/blog/vensterbank-vervangen,301,golive
 /verzenden-retourneren,/verzenden-retour,301,same-job
-/vinyplus-dakranden,/boeidelen/vinyplus,301,category-brand
+/vinyplus,/merken/vinyplus,301,brand
+/vinyplus-dakranden,/vinyplus-dakranden,200,canonical-page
 /vinyplus-gevelbekleding,/merken/vinyplus,301,brand
 /vinyplus-montage-materiaal,/hulpstukken,301,montage-brand
 /vinyplus-quattro-gevelbekleding-nu-al-de-hit-van-2025,/blog/vinyplus-quattro,301,rewritten-article
@@ -654,10 +656,10 @@ from,to,status,reason
 /webshop,/gevelbekleding,301,shop-is-category
 /wp-content/uploads/2021/06/logo.png,/boeidelen,301,image-to-parent-page
 /wp-content/uploads/2021/07/473-dakrandpaneel.jpg,/boeidelen,301,image-to-parent-page
-/wp-content/uploads/2021/07/Schermafbeelding-2022-10-28-om-07.08.15.png,/boeidelen/vinyplus,301,image-to-parent-page
+/wp-content/uploads/2021/07/Schermafbeelding-2022-10-28-om-07.08.15.png,/vinyplus-dakranden,301,image-to-parent-page
 /wp-content/uploads/2021/07/VinyPlus-dakrand-wit-scaled-scaled.jpg,/merken/vinyplus,301,image-to-parent-page
 /wp-content/uploads/2021/07/Vinyplus-stoelprofiel-16-mm-inwendig.png,/merken/vinyplus,301,image-to-parent-page
-/wp-content/uploads/2021/08/0368-bevestigingsclip-1.jpg,/boeidelen/vinyplus,301,image-to-parent-page
+/wp-content/uploads/2021/08/0368-bevestigingsclip-1.jpg,/vinyplus-dakranden,301,image-to-parent-page
 /wp-content/uploads/2021/08/400-rabatdeel.jpg,/producten/vinyplus-rabatdeel-150-mm,301,image-to-parent-page
 /wp-content/uploads/2021/08/401-buitenhoek.jpg,/hulpstukken,301,image-to-parent-page
 /wp-content/uploads/2021/08/480-rondkantpaneel.jpg,/producten/vinyplus-rondkantpaneel-150-mm,301,image-to-parent-page
