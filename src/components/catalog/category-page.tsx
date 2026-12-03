@@ -5,7 +5,7 @@ import { ProductListing } from "@/components/catalog/product-listing";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { SheetCalculator } from "@/components/catalog/sheet-calculator";
 import { DEFAULT_PRESENTATION, type ListingCardModel, type ListingFacets, type ListingPresentation } from "@/lib/catalog/listing";
-import type { Brand, ListingFilters } from "@/lib/catalog/types";
+import type { Brand, CategorySlug, ListingFilters } from "@/lib/catalog/types";
 
 export function CategoryPage({
   kicker,
@@ -27,6 +27,8 @@ export function CategoryPage({
   emptyMessage,
   sampleHref,
   belowIntro,
+  category,
+  sidebar = true,
 }: {
   kicker: string;
   title: string;
@@ -48,6 +50,9 @@ export function CategoryPage({
   emptyMessage?: React.ReactNode;
   sampleHref?: string;
   belowIntro?: React.ReactNode;
+  category?: CategorySlug;
+  /** Merk-dakranden tonen de lijst zonder filterkolom. */
+  sidebar?: boolean;
 }) {
   return (
     <div className="bg-kg-kalk">
@@ -61,7 +66,7 @@ export function CategoryPage({
           <Link href={sampleHref}>Gratis kleurstalen aanvragen</Link>
         </p>
       ) : null}
-      <CategoryBrandStrip brands={brandOptions} />
+      <CategoryBrandStrip brands={brandOptions} category={category} />
 
       {sheetCalculator ? (
         <div className="mt-8 max-w-3xl">
@@ -90,6 +95,7 @@ export function CategoryPage({
         showStockChip={showStockChip}
         photoGrid={photoGrid}
         emptyMessage={emptyMessage}
+        sidebar={sidebar}
       />
     </div>
     </div>

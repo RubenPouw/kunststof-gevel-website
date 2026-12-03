@@ -30,6 +30,22 @@ export function matchProductLine(text: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Word match, or the line glued to the next word (keralitreiniger).
+ * Longer lines win, so milinboard stays milinboard.
+ */
+export function matchProductLineLoose(text: string): string | undefined {
+  const direct = matchProductLine(text);
+  if (direct) return direct;
+  const compact = text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const lines = [...PRODUCT_LINES].sort((a, b) => b.slug.length - a.slug.length);
+  for (const line of lines) {
+    const token = line.slug.replace(/-/g, "");
+    if (token.length >= 5 && compact.includes(token)) return line.slug;
+  }
+  return undefined;
+}
+
 export function hasPurchasePrice(price: number) {
   return Number.isFinite(price) && price > 0;
 }

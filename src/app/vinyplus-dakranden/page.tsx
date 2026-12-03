@@ -20,6 +20,8 @@ export default function VinyplusDakrandenPage() {
       slug="dakranden"
       filters={{ brandSlug: page.brand }}
       page={1}
+      pageSize={500}
+      sidebar={false}
       heading={{
         h1: page.h1,
         path: `${page.path}/`,

@@ -2,15 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
+import { categoryBrandHref } from "@/lib/catalog/brand-page";
 import { brandsForCategoryStrip, CATEGORY_BRAND_COPY } from "@/lib/catalog/category-brands";
-import type { Brand } from "@/lib/catalog/types";
+import type { Brand, CategorySlug } from "@/lib/catalog/types";
 
 function logoSrc(slug: string) {
   return officialBrandLogo(slug) ?? brandLogoSrc(slug);
 }
 
-/** Logo tiles for the brands that have products in this category. Each tile opens the brand page. */
-export function CategoryBrandStrip({ brands }: { brands: Brand[] }) {
+/** Logo tiles for the brands in this category. Dakranden opens the dakrand page, not the gevel page. */
+export function CategoryBrandStrip({
+  brands,
+  category,
+}: {
+  brands: Brand[];
+  category?: CategorySlug;
+}) {
   const tiles = brandsForCategoryStrip(brands);
   if (!tiles.length) return null;
 
@@ -25,7 +32,7 @@ export function CategoryBrandStrip({ brands }: { brands: Brand[] }) {
           return (
             <li key={brand.slug}>
               <Link
-                href={`/merken/${brand.slug}`}
+                href={category ? categoryBrandHref(category, brand.slug) : `/merken/${brand.slug}`}
                 className="kg-soft-card flex h-[76px] w-[148px] items-center justify-center px-3 no-underline hover:no-underline"
               >
                 {logo ? (

@@ -96,7 +96,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       },
     ],
     links: [
-      { href: "/merken/milexx", label: "Milexx dakranden" },
+      { href: "/boeidelen/milexx", label: "Milexx dakranden" },
       { href: "/boeidelen-en-kozijnen", label: "boeidelen en kozijnen" },
       { href: "/offerte-montage?delen=Gevel,Kozijnen", label: "Offerte gevel en kozijnen" },
       { href: "/offerte", label: "Gevel en dakrand laten rekenen" },

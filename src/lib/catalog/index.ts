@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { cache } from "react";
 
 import { enrichProduct } from "@/lib/catalog/derive";
@@ -96,7 +97,29 @@ function staticCatalog(): CatalogData {
   };
 }
 
+/** Optional local snapshot. Production leaves this unset and uses Postgres or Shopify. */
+function catalogFromFile(): CatalogData | null {
+  const file = process.env.CATALOG_FILE?.trim();
+  if (!file) return null;
+  try {
+    const products = JSON.parse(readFileSync(file, "utf8")) as Product[];
+    if (!Array.isArray(products) || products.length === 0) return null;
+    return {
+      products,
+      brands: brandsFromProducts(products),
+      categories: staticCategories,
+      source: "shopify",
+    };
+  } catch (error) {
+    console.error("[catalog] CATALOG_FILE niet leesbaar", error);
+    return null;
+  }
+}
+
 async function loadCatalog(): Promise<CatalogData> {
+  const fromFile = catalogFromFile();
+  if (fromFile) return fromFile;
+
   if (databaseUrl()) {
     try {
       const stored = await readStoredProducts();
