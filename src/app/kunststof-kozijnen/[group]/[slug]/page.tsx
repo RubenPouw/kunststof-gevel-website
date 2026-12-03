@@ -60,7 +60,7 @@ export default async function KozijnLayoutPage({ params }: Props) {
         <div className="container-kg pt-10 pb-8">
         <p className="font-mono text-[13px] text-kg-text-2">
           <Link href="/kunststof-kozijnen" className="underline underline-offset-[3px]">
-            Kozijnen
+            Kunststof kozijnen
           </Link>
           {" / "}
           <Link href={`/kunststof-kozijnen/${layout.group}`} className="underline underline-offset-[3px]">

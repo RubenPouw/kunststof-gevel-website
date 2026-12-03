@@ -94,7 +94,7 @@ test("kozijn copy offers Cavemen montage without promising a survey or removal",
   assert.match(montage, /geen standaardbelofte/);
   assert.equal(/monteren niet|plaatsen het niet|nemen het oude kozijn niet mee|wij komen inmeten/i.test(montage), false);
 
-  const measure = hubCopy.faqs.find((item) => item.q === "Meten jullie in?");
+  const measure = hubCopy.faqs.find((item) => item.q === "Meten jullie kunststof kozijnen in?");
   assert.ok(measure);
   assert.match(measure.a, /U meet zelf/);
   assert.match(measure.a, /Montage door Cavemen/);

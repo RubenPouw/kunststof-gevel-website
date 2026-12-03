@@ -242,7 +242,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-0.5 whitespace-nowrap text-[15px] font-medium text-kg-kalk lg:flex xl:gap-1" aria-label="Hoofdmenu">
           <NavMenu label="Producten" items={productNav} pathname={pathname} />
-          <NavMenu label="Kozijnen" href="/kunststof-kozijnen" items={kozijnNav} pathname={pathname} precise />
+          <NavMenu label="Kunststof kozijnen" href="/kunststof-kozijnen" items={kozijnNav} pathname={pathname} precise />
           {shopNav.map((item) => {
             const active = isShopNavActive(pathname, item.href);
             return (
@@ -386,7 +386,7 @@ export function SiteHeader() {
                     "bg-kg-signal text-kg-navy",
                 )}
               >
-                Kozijnen
+                Kunststof kozijnen
               </Link>
               <button
                 type="button"
@@ -396,7 +396,7 @@ export function SiteHeader() {
                 )}
                 aria-expanded={kozijnenOpen}
                 aria-controls="kozijnen-mobiel"
-                aria-label={kozijnenOpen ? "Kozijnen sluiten" : "Kozijnen openen"}
+                aria-label={kozijnenOpen ? "Kunststof kozijnen sluiten" : "Kunststof kozijnen openen"}
                 onClick={() => setKozijnenOpen((value) => !value)}
               >
                 {kozijnenOpen ? "−" : "+"}

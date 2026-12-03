@@ -18,7 +18,7 @@ export type Article = {
 };
 
 const sharedLinks: LinkItem[] = [
-  { href: "/kunststof-kozijnen", label: "Alle kozijnen" },
+  { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
   { href: "/gevelbekleding", label: "Gevelbekleding" },
   { href: categoryPath("dakranden"), label: "Dakranden" },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken" },

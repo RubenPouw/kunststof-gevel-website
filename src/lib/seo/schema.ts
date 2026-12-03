@@ -42,6 +42,16 @@ export function organizationJsonLd() {
   };
 }
 
+export function webPageJsonLd(input: { name: string; description: string; path: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: input.name,
+    description: input.description,
+    url: absoluteUrl(input.path),
+  };
+}
+
 export function collectionPageJsonLd(input: { name: string; description: string; path: string }) {
   return {
     "@context": "https://schema.org",

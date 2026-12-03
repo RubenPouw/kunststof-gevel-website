@@ -38,6 +38,11 @@ test("cluster titles and meta follow the marketing review", () => {
   assert.equal(clusterPages["aansluiting-kozijn-gevel"].h1, "Aansluiting kozijn en gevelbekleding");
   assert.equal(clusterPages["kleur-kozijn-en-gevelbekleding"].h1, "Kleur kozijn en gevelbekleding");
   assert.equal(clusterPages["kleur-kozijn-en-gevelbekleding"].subtitle, "Dezelfde kleur, twee materialen.");
+  for (const page of clusterList) {
+    for (const link of page.links) {
+      if (link.href === "/kunststof-kozijnen") assert.equal(link.label, "Kunststof kozijnen", page.slug);
+    }
+  }
 });
 
 test("cluster copy keeps the house rules", () => {

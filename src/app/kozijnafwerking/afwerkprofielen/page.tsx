@@ -22,7 +22,7 @@ export default function AfwerkprofielenPage() {
       heading={{ h1: page.h1, path: page.path, description: page.description, intro: page.description }}
       crumbs={[
         { name: "Home", path: "/" },
-        { name: "Kozijnen", path: "/kunststof-kozijnen" },
+        { name: "Kunststof kozijnen", path: "/kunststof-kozijnen" },
         { name: page.h1, path: page.path },
       ]}
       article={{
