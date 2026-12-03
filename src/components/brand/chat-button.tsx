@@ -123,7 +123,7 @@ export function ChatButton() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="grid size-[64px] place-items-center bg-kg-navy font-mono text-[15px] font-medium leading-none text-kg-kalk lg:size-[72px] lg:text-[16px]"
+        className="kg-chat-fab grid size-[64px] place-items-center bg-kg-signal font-mono text-[15px] font-medium leading-none text-kg-navy transition-colors duration-150 lg:size-[72px] lg:text-[16px]"
         aria-expanded={open}
         aria-label={open ? "Chat sluiten" : "Chat openen"}
       >

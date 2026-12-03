@@ -13,10 +13,55 @@ test("chat launcher is 64 px on mobile and 72 px on desktop", () => {
   assert.ok(CHAT_SIZE_DESKTOP / 52 >= 1.3 && CHAT_SIZE_DESKTOP / 52 <= 1.5);
   assert.match(
     source,
-    /size-\[64px\] place-items-center bg-kg-navy font-mono text-\[15px\] font-medium leading-none text-kg-kalk lg:size-\[72px\] lg:text-\[16px\]/,
+    /kg-chat-fab grid size-\[64px\] place-items-center bg-kg-signal font-mono text-\[15px\] font-medium leading-none text-kg-navy transition-colors duration-150 lg:size-\[72px\] lg:text-\[16px\]/,
   );
   assert.match(source, /"Chat"/);
+  assert.equal(source.includes("bg-kg-navy"), false);
+  assert.equal(source.includes("text-kg-kalk"), false);
+  assert.equal(source.includes("outline-none"), false);
   assert.equal(source.includes("—"), false);
+});
+
+function channel(hex, index) {
+  const value = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function contrast(foreground, background) {
+  const lum = (hex) => 0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2);
+  const lighter = Math.max(lum(foreground), lum(background));
+  const darker = Math.min(lum(foreground), lum(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("chat launcher signaalgeel meets WCAG AA against navy text, hover and focus", () => {
+  const source = read("../src/components/brand/chat-button.tsx");
+  const css = read("../src/app/globals.css");
+  const tokens = read("../src/styles/tokens/colors.css");
+  const token = (name) => {
+    const match = tokens.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+    assert.ok(match, name);
+    return match[1].toLowerCase();
+  };
+  const navy = token("--kg-navy");
+  const signal = token("--kg-signal");
+  const hover = token("--kg-orange-hover");
+  const kalk = token("--kg-kalk");
+  const white = token("--kg-white");
+
+  assert.equal(navy, "#1b2838");
+  assert.equal(signal, "#ffd400");
+  assert.equal(hover, "#f5b800");
+  assert.ok(contrast(navy, signal) >= 4.5);
+  assert.ok(contrast(navy, hover) >= 4.5);
+  assert.ok(contrast(navy, white) >= 3);
+  assert.ok(contrast(kalk, navy) >= 3);
+  assert.match(source, /kg-chat-fab/);
+  assert.match(css, /\.kg-chat-fab\s*\{[^}]*box-shadow:\s*0 2px 8px rgb\(27 40 56 \/ 0\.22\)/);
+  assert.match(css, /\.kg-chat-fab:hover\s*\{[^}]*background-color:\s*var\(--kg-orange-hover\)/);
+  assert.match(css, /\.kg-chat-fab:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--kg-navy\)/);
+  assert.match(css, /outline-offset:\s*2px/);
+  assert.match(css, /0 0 0 2px var\(--kg-kalk\)/);
 });
 
 test("bottom bars are marked so the launcher can clear them", () => {
