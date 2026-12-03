@@ -26,7 +26,7 @@ export default function KennisbankPage() {
       <header className="container-kg max-w-3xl pt-12 pb-8">
         <p className="font-mono text-[13px] text-kg-text-2">
           <Link href="/kunststof-kozijnen" className="underline underline-offset-[3px]">
-            Kozijnen
+            Kunststof kozijnen
           </Link>
           {" / Kennisbank"}
         </p>

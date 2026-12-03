@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { MontagePanel } from "@/components/projects/montage-panel";
-import { ProjectCarousel, type ProjectSlide } from "@/components/projects/project-carousel";
 import { ProjectThumbGrid, type ProjectThumb } from "@/components/projects/project-thumb-grid";
 import { GoogleReviewInline } from "@/components/reviews/google-line";
 import { projects, type Project } from "@/data/projects";
@@ -50,21 +49,7 @@ function heroThumbs(list: Project[]): ProjectThumb[] {
   });
 }
 
-function slidesFrom(list: Project[]): ProjectSlide[] {
-  return list.flatMap((project) =>
-    project.photos.map((photo) => ({
-      src: photo.src,
-      alt: photo.alt,
-      position: photo.position ?? "center",
-      title: project.rowTitle,
-      brand: `${project.brand} · ${project.color}`,
-      href: `/projecten/${project.slug}`,
-    })),
-  );
-}
-
 export default function ProjectenPage() {
-  const slides = slidesFrom(projects);
   const thumbs = heroThumbs(projects);
 
   return (
@@ -74,11 +59,11 @@ export default function ProjectenPage() {
           <div className="order-1 lg:col-start-1 lg:row-start-1 lg:order-none">
             <p className="kicker">Montage door Cavemen</p>
             <h1 className="mt-3 max-w-xl text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[56px]">
-              Vraag de montage aan bij het werk dat u ziet.
+              Zelf monteren of laten doen?
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-kg-text-2">
-              Stuur de situatie door. Dit formulier is de offerte met montage. De projecten hieronder komen uit het eigen
-              archief.
+              Wij plaatsen uw gevelbekleding vakkundig, inclusief bijv. afvoer van oud materiaal. U krijgt eerst een
+              vrijblijvende prijs toegestuurd en bij akkoord komen wij gelijk inmeten!
             </p>
           </div>
           <MontagePanel
@@ -112,10 +97,6 @@ export default function ProjectenPage() {
           </div>
         </div>
       </section>
-
-      <div className="pt-14 sm:pt-20">
-        <ProjectCarousel slides={slides} />
-      </div>
 
       <section className="mt-14 bg-kg-kalk sm:mt-20" aria-labelledby="stappen-titel">
         <div className="container-kg py-12 sm:py-16">

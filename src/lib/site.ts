@@ -92,7 +92,7 @@ export const productNav = [
 
 /** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
 export const kozijnNav = [
-  { href: "/kunststof-kozijnen", label: "Kozijnen (overzicht)" },
+  { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
   { href: "/kunststof-kozijnen/ramen", label: "Ramen" },
   { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
   { href: "/kunststof-kozijnen/deuren", label: "Deuren" },

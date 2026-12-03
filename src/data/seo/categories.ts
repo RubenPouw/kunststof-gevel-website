@@ -152,7 +152,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     ],
     links: [
       { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
-      { href: "/kunststof-kozijnen", label: "Kozijnen configureren" },
+      { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
       { href: "/aansluiting-kozijn-gevel", label: "aansluiting kozijn en gevelbekleding" },
       { href: "/offerte-montage?delen=Gevel,Kozijnen", label: "Offerte gevel en kozijnen" },
     ],
@@ -178,7 +178,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     ],
     links: [
       { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
-      { href: "/kunststof-kozijnen", label: "Kozijnen" },
+      { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
     ],
   },
   montage: {

@@ -126,6 +126,11 @@ test("the postcode field stays a postal code and ignores password managers", () 
   assert.equal(cart.includes("#montage-aanvraag"), false);
   assert.match(block, /Offerte aanvragen incl\. montage/);
   assert.match(form, /Aanvraag versturen/);
+  assert.match(block, /Bedankt, uw montage-aanvraag is verstuurd\. We nemen contact met u op\./);
+  assert.match(cart, /montageOpen && montageItems\.length > 0 && !montageSent/);
+  assert.match(form, /if \(sent\) return null/);
+  assert.equal(form.includes("Geen spam"), false);
+  assert.match(form, /We gebruiken uw gegevens alleen voor deze aanvraag\./);
   assert.equal(block.includes("\u2014"), false);
   assert.equal(form.includes("\u2014"), false);
   assert.equal(form.includes("meerwerk"), false);

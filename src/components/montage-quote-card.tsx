@@ -31,7 +31,7 @@ export function MontageQuoteCard({
           {heading}
         </Heading>
         <p className="mt-3 max-w-xl text-[16px] leading-normal text-kg-text-2">
-          Onze vakmensen (Cavemen) monteren gevelbekleding en kozijnen. {montageIndicationCopy}
+          Onze vakmensen monteren gevelbekleding en kozijnen. {montageIndicationCopy}
         </p>
         <p className="mt-4 text-[15px] font-semibold">Liever alleen materiaal?</p>
         <Link

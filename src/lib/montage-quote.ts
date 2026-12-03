@@ -2,7 +2,7 @@ import { formatLengthMm, formatNlNumber, formatPrice } from "@/lib/format";
 
 export const MONTAGE_QUOTE_KEY = "kg-montage-offerte-v1";
 export const MONTAGE_QUOTE_PATH = "/offerte-montage";
-/** Pagina met 'Vraag de montage aan bij het werk dat u ziet' en het montageformulier. */
+/** Pagina met 'Zelf monteren of laten doen?' en het montageformulier. */
 export const MONTAGE_REQUEST_PATH = "/projecten#offerte";
 export const MATERIAL_QUOTE_PATH = "/offerte";
 

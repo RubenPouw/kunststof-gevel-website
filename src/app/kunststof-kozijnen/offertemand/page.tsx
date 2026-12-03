@@ -63,7 +63,7 @@ export default function OffertemandPage() {
   return (
     <div className="container-kg max-w-3xl py-12">
       <p className="font-mono text-[13px] text-kg-text-2">
-        <Link href="/kunststof-kozijnen">Kozijnen</Link>
+        <Link href="/kunststof-kozijnen">Kunststof kozijnen</Link>
         {" / Offertemand"}
       </p>
       <h1 className="mt-3">Offertemand</h1>

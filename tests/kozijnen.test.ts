@@ -3,8 +3,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { pageSeo } from "../src/data/seo/category-pages.ts";
 import { createKozijnDraftOrder } from "../src/lib/kozijnen/checkout.ts";
 import { PROFILE, SIZE_LIMITS, SLIDING_NAME, publicProfileName } from "../src/lib/kozijnen/config.ts";
+import { hubCopy, hubProfileImage } from "../src/lib/kozijnen/content.ts";
 import { getLayoutBySlug } from "../src/lib/kozijnen/layouts.ts";
 import { FLOW, STEPS, configFromUnknown, defaultConfig, defaultLaminated, flowForStep, parseConfig, resumeVisible, serializeConfig, sizeInRange } from "../src/lib/kozijnen/model.ts";
 import { buildPdf, quotePdfLines } from "../src/lib/kozijnen/pdf.ts";
@@ -12,6 +14,7 @@ import { calculatePrice, internalPrice, optionIdsFor, optionNet, priceBook, pric
 import { shopPriceNote } from "../src/lib/kozijnen/quote.ts";
 import { CLAIMS, SUPPLIER } from "../src/lib/kozijnen/supplier.ts";
 import { lookupRedirect } from "../src/lib/seo/redirects.ts";
+import { absoluteUrl, faqJsonLd, faqPlainText, webPageJsonLd } from "../src/lib/seo/schema.ts";
 import { site } from "../src/lib/site.ts";
 import { summaryText } from "../src/lib/kozijnen/text.ts";
 
@@ -512,6 +515,107 @@ test("kozijn pages do not ship review markup, the price module, or hidden suppli
       assert.equal(banned.test(source), false, file);
     }
   }
+});
+
+test("kunststof kozijnen hub keeps the phrase in the approved places", () => {
+  assert.equal(pageSeo.kozijnen.title, "Kunststof kozijnen op maat | Prijs direct berekenen");
+  assert.equal(pageSeo.kozijnen.h1, "Kunststof kozijnen op maat");
+  assert.equal(pageSeo.kozijnen.path, "/kunststof-kozijnen");
+  assert.equal(
+    hubCopy.description,
+    "Kunststof kozijnen op maat: ramen, deuren en schuifpuien. U ziet de prijs incl. btw in de configurator en vraagt een vrijblijvende offerte aan.",
+  );
+  assert.equal(
+    hubCopy.lead,
+    "Kunststof kozijnen stelt u zelf samen op buitenwerkse maat. Ramen en deuren zitten in één profiel. De prijs ziet u bij de samenstelling, inclusief btw.",
+  );
+  assert.deepEqual(
+    [hubCopy.priceHeading, hubCopy.layoutsHeading, ...hubCopy.sections.map((section) => section.heading)],
+    [
+      "Prijs van kunststof kozijnen",
+      "Indelingen voor kunststof kozijnen",
+      "Profiel van onze kunststof kozijnen",
+      "Kunststof kozijnen samen met de gevel",
+      "Kunststof kozijnen samenstellen: van maat tot offerte",
+    ],
+  );
+  assert.equal(hubProfileImage.alt, "Doorsnede van het profiel van onze kunststof kozijnen");
+  assert.deepEqual(
+    hubCopy.faqs.map((item) => item.q),
+    [
+      "Kan ik kunststof kozijnen direct betalen?",
+      "Welke indelingen hebben jullie kunststof kozijnen?",
+      "Meten jullie kunststof kozijnen in?",
+      "Zit er hang- en sluitwerk op de kunststof kozijnen?",
+      "Wat kosten kunststof kozijnen?",
+      "Kan ik kunststof kozijnen online bestellen?",
+      "Krijg ik subsidie op kunststof kozijnen?",
+    ],
+  );
+
+  const body = [
+    pageSeo.kozijnen.h1,
+    hubCopy.lead,
+    hubCopy.priceHeading,
+    hubCopy.price,
+    hubCopy.layoutsHeading,
+    ...hubCopy.sections.flatMap((section) => [section.heading, ...section.paragraphs]),
+  ].join("\n");
+  const phrase = body.toLowerCase().match(/kunststof kozijnen/g) ?? [];
+  assert.ok(phrase.length >= 8 && phrase.length <= 12, `body+headings ${phrase.length}`);
+  const profile = hubCopy.sections[0]?.paragraphs[0] ?? "";
+  assert.match(profile, /^Kunststof kozijnen/);
+  assert.match(profile, /Aluplast Ideal 7000 NL/);
+  assert.match(profile, /Uw 1,3/);
+  assert.match(profile, /Uw 1,1/);
+  assert.match(profile, /Smart-Slide/);
+  assert.match(profile, /4 weken/);
+  assert.match(hubCopy.price, /maat/);
+  assert.match(hubCopy.price, /indeling/);
+  assert.match(hubCopy.price, /glas/);
+  assert.match(hubCopy.price, /kleur/);
+  assert.match(hubCopy.price, /opties/);
+  assert.match(hubCopy.price, /configurator/);
+  assert.match(hubCopy.price, /inclusief btw/);
+  assert.match(hubCopy.price, /prijs per m²/);
+  assert.match(hubCopy.price, /vrijblijvende offerte/);
+  assert.match(hubCopy.price, /Direct afrekenen kan nog niet/);
+  assert.match(hubCopy.price, /4 weken/);
+  assert.equal(body.includes("€"), false);
+  assert.equal(body.includes("—"), false);
+  assert.equal(/Shopify|conceptbestelling/i.test(JSON.stringify(hubCopy)), false);
+
+  const subsidie = hubCopy.faqs.find((item) => item.q.startsWith("Krijg ik subsidie"));
+  assert.ok(subsidie);
+  assert.match(subsidie.a, /zelf aan/);
+  assert.match(subsidie.a, /\[Subsidie en isolatie\]\(\/kunststof-kozijnen\/kennisbank\/subsidie-en-isolatie\)/);
+  assert.equal(/€|\d+\s*euro/i.test(subsidie.a), false);
+
+  const faq = faqJsonLd(hubCopy.faqs);
+  assert.ok(faq);
+  assert.equal(faq["@type"], "FAQPage");
+  assert.equal(faq.mainEntity.length, hubCopy.faqs.length);
+  hubCopy.faqs.forEach((item, index) => {
+    const row = faq.mainEntity[index];
+    assert.equal(row?.name, item.q);
+    assert.equal(row?.acceptedAnswer.text, faqPlainText(item.a));
+  });
+
+  const page = webPageJsonLd({ name: pageSeo.kozijnen.h1, description: hubCopy.description, path: pageSeo.kozijnen.path });
+  assert.equal(page["@type"], "WebPage");
+  assert.equal(page.name, "Kunststof kozijnen op maat");
+  assert.equal(page.url, absoluteUrl("/kunststof-kozijnen"));
+  assert.equal("offers" in page, false);
+
+  const source = readFileSync(new URL("../src/app/kunststof-kozijnen/page.tsx", import.meta.url), "utf8");
+  assert.match(source, /hubCopy\.lead/);
+  assert.match(source, /\/ Kunststof kozijnen/);
+  assert.match(source, /openGraph/);
+  assert.match(source, /twitter/);
+  assert.match(source, /webPageJsonLd/);
+  assert.equal(source.includes('"Offer"'), false);
+  assert.equal(source.includes("offers:"), false);
+  assert.equal(source.includes("AggregateRating"), false);
 });
 
 function walk(dir: string): string[] {
