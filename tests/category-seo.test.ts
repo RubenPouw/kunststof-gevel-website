@@ -26,7 +26,13 @@ test("category slug, title, h1 and description live in one file", () => {
   assert.equal(lookupRedirect("/vensterbanken").status, "301");
   assert.equal(lookupRedirect("/kunststof-vensterbank").status, "200");
   for (const page of Object.values(categoryPageSeo)) {
-    assert.equal(lookupRedirect(`/${page.slug}`).status, "200", page.id);
+    const row = lookupRedirect(`/${page.slug}`);
+    if (page.id === "montage") {
+      assert.equal(row.status, "301", page.id);
+      assert.equal(row.to, "/hulpstukken", page.id);
+      continue;
+    }
+    assert.equal(row.status, "200", page.id);
   }
 });
 

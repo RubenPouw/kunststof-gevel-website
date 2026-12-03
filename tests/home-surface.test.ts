@@ -114,6 +114,5 @@ test("category cards are a carousel of packshots in the fixed order", () => {
     "Dakranden",
     "HPL platen",
     "Plafondpanelen",
-    "Bevestiging",
   ]);
 });

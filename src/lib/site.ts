@@ -87,7 +87,6 @@ export const productNav = [
   { href: "/plafondpanelen", label: "Plafondpanelen" },
   { href: categoryPath("dakranden"), label: "Dakranden" },
   { href: categoryPath("hpl-platen"), label: "HPL platen" },
-  { href: "/montage", label: "Bevestiging" },
 ] as const;
 
 /** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
@@ -116,7 +115,6 @@ export const footerColumns = [
       { href: categoryPath("dakranden"), label: "Dakranden" },
       { href: "/plafondpanelen", label: "Plafondpanelen" },
       { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
-      { href: "/montage", label: "Bevestiging" },
       { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/merken", label: "Merken" },
     ],
@@ -143,7 +141,6 @@ export const footerColumns = [
       { href: "/projecten", label: "Montage projecten" },
       { href: "/reviews", label: "Reviews" },
       { href: "/zakelijk", label: "Zakelijk" },
-      { href: "/montage", label: "Montage" },
     ],
   },
 ] as const;

@@ -36,7 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pageSeo.kozijnAfwerkprofielen.path,
     categoryPath("vensterbanken"),
     "/kunststof-kozijnen",
-    categoryPath("montage"),
     "/merken",
     "/staalaanvraag",
     "/offerte",

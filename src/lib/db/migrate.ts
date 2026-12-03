@@ -45,6 +45,11 @@ const STATEMENTS = [
     primary key (source, external_id)
   )`,
   `create index if not exists reviews_source_created_idx on reviews (source, created_at desc)`,
+  `create table if not exists kozijn_calculatie (
+    session_hash text primary key,
+    counted_at timestamptz not null
+  )`,
+  `create index if not exists kozijn_calculatie_counted_idx on kozijn_calculatie (counted_at)`,
 ];
 
 export async function migrate() {

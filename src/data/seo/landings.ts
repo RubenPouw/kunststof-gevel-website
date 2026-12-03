@@ -147,7 +147,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     ],
     links: [
       { href: "/blog/rabat-horizontaal-of-verticaal", label: "Rabatdelen horizontaal of verticaal" },
-      { href: "/montage?merk=keralit", label: "Montageprofielen Keralit" },
+      { href: "/hulpstukken", label: "Montageprofielen Keralit" },
       { href: "/boeidelen/keralit", label: "Keralit boeidelen" },
       { href: "/staalaanvraag?groep=gevel", label: "Gratis kleurstaal" },
       { href: "/kleur-kozijn-en-gevelbekleding", label: "kleur kozijn en gevelbekleding" },
