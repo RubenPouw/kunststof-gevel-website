@@ -117,6 +117,8 @@ test("the business account mail uses the offerte route subject and skips shopify
   assert.equal(visible.includes("startlatten"), false);
   assert.equal(visible.includes("zaagresten"), false);
   assert.equal(/geen meerwerk/i.test(visible), false);
+  assert.equal(form.includes("Geen spam"), false);
+  assert.equal(page.includes("Geen spam"), false);
 });
 
 test("a honeypot business request does not need a mail provider", async () => {
