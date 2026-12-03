@@ -25,10 +25,11 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     description: categoryPageSeo.gevelbekleding.description,
     sections: [
       {
-        heading: "Kunststof gevelbekleding kopen",
+        heading: "Rabat, sponning en potdeksel",
         paragraphs: [
+          "Het overzicht van merken, montage en advies staat bij [kunststof gevelbekleding](/) op de homepage.",
           "U kiest een merk, een profiel en een kleur. Rabat, sponning, potdeksel en rondkant dekken de meeste woningen. Steenstrips zijn een aparte familie voor plint en aanbouw.",
-          "Materiaal ligt tussen € 65 en € 120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Inclusief montage rekenen wij een band van € 95 tot € 140 per m² als eerste indicatie. De vaste prijs volgt na foto’s of een opname.",
+          "Materiaal ligt tussen € 65 en € 120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "De levensduur zit op 25 tot 35 jaar. Schilderen vervalt. Af en toe reinigen blijft.",
         ],
       },
@@ -36,7 +37,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
         heading: "Rekenen per gevelvlak",
         paragraphs: [
           "Op het product staat een m²-calculator: breedte, hoogte en openingen. Daar bovenop rekenen wij 10% snijverlies. Het aantal panelen kunt u meteen in de bestelling zetten.",
-          "Hulpstukken (start, hoek, eind) staan onder montage. Zonder die profielen is de gevel niet af.",
+          "Start-, hoek- en eindprofielen bestelt u bij de hulpstukken. Zonder die profielen is de gevel niet af.",
         ],
       },
       {
@@ -57,6 +58,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       { href: "/blog/wat-kost-kunststof-gevelbekleding", label: "Wat kost het per m²" },
       { href: "/blog/keralit-of-vinyplus", label: "Keralit of VinyPlus" },
       { href: "/aansluiting-kozijn-gevel", label: "aansluiting kozijn en gevelbekleding" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/offerte", label: "Offerte aanvragen" },
     ],
   },
@@ -68,6 +70,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       {
         heading: "Dakrand mee met de gevel",
         paragraphs: [
+          "Bij een nieuwe gevel van [kunststof gevelbekleding](/) horen boeidelen in dezelfde kleur.",
           "Een nieuwe gevel met een houten boei die blijft schilferen is half werk. Kunststof boeidelen en hoeken dekken het overstek af en lopen in kleur mee.",
           "Reken hoeken per stuk. De m²-prijs van gevelpanelen geldt niet voor een dakrand. In de offerte nemen wij gevel en dakrand samen op.",
           "Nieuwe kozijnen onder een houten boei pakt u in dezelfde ronde. Lees hoe dakrand en kader in één lijn komen, en vraag gevel, dakrand en kozijnen desgewenst samen aan.",
@@ -78,6 +81,18 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       {
         q: "Kan de dakrand een andere kleur dan de gevel?",
         a: "Ja. Donkere gevel met een lichte boei komt veel voor. Vraag van beide een staal.",
+      },
+      {
+        q: "Wat zijn boeidelen?",
+        a: "Boeidelen zijn de planken langs de dakrand. Dezelfde plank heet ook boeiboord, windveer of dakrandpaneel. Ze beschermen de kopse kant van het dak tegen weer en wind en sluiten vaak aan op de goot. Een houten boei die blijft schilferen vervangt u door een kunststof deel in de kleur van de gevel. De breedte kiest u zo dat het vlak volledig afgedekt is. De maten staan bij de producten op deze pagina.",
+      },
+      {
+        q: "Wat kost het om boeidelen te vervangen?",
+        a: "Het materiaal betaalt u per hele lengte, inclusief btw. De prijs hangt af van de breedte en staat op de productpagina. Profielen, hoeken en schroeven komen er los bij. Wat het plaatsen kost, hangt af van de hoogte van de dakrand, houtherstel, de profielen en of er een steiger nodig is. Die plaatsing rekenen we in een [montage-offerte](/offerte). Herstel eerst rot hout, want een nieuw deel over een zachte ondergrond houdt het vocht vast.",
+      },
+      {
+        q: "Kan ik kunststof boeidelen zelf monteren, of beter laten plaatsen?",
+        a: "Een ervaren klusser kan het zelf, op een gezonde en rechte ondergrond. Houd ventilatie achter het deel en gebruik de hulpprofielen van hetzelfde merk. Zet geen nieuw deel over rot hout. Werkt u op hoogte, bij ingewikkelde hoeken, of moet de goot mee, dan is laten plaatsen meestal veiliger. Vraag in dat geval een [montage-offerte](/offerte) aan. De montagevoorschriften van het merk blijven gelden, ook als u het zelf doet.",
       },
     ],
     links: [
@@ -104,6 +119,10 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       {
         q: "Kan ik Florence buiten gebruiken?",
         a: "Er is een buitenplafondpaneel. Gebruik dat voor een overstek. Een binnenpaneel hoort binnen.",
+      },
+      {
+        q: "Zijn kunststof plafondpanelen geschikt voor de badkamer?",
+        a: "Ja, kunststof plafondpanelen nemen geen vocht op en zijn een gangbare keuze in badkamer, toilet en keuken. Zorg voor goede afzuiging, anders blijft vocht in de ruimte hangen. Zet de panelen op een vlak regelwerk en werk randen en spots netjes af. Plan de spots voordat u de panelen vastzet. Voor de badkamer gebruikt u [binnenpanelen](/plafondpanelen/badkamer). Een overstek vraagt een [buitenplafondpaneel](/plafondpanelen/overstek).",
       },
     ],
     links: [

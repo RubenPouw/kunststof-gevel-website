@@ -47,6 +47,9 @@ export default function KozijnenHubPage() {
               <Link href={categoryPath("kozijnafwerking")} className="text-kg-navy hover:text-kg-navy">
                 Kozijnafwerking
               </Link>
+              <Link href={pageSeo.kozijnAfwerkprofielen.path} className="text-kg-navy hover:text-kg-navy">
+                Afwerkprofielen
+              </Link>
               <Link href={categoryPath("vensterbanken")} className="text-kg-navy hover:text-kg-navy">
                 Vensterbanken
               </Link>

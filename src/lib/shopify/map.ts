@@ -64,7 +64,7 @@ export const PRODUCT_TYPE_TO_CATEGORY: Record<string, CategorySlug> = {
 };
 
 const KNOWN_BRANDS: Brand[] = [
-  { slug: "milin", name: "Milin", summary: "Kunststof gevel- en afwerkproducten van Milin." },
+  { slug: "milin", name: "Milin", summary: "Kunststof afwerkprofielen voor kozijnen van Milin." },
   { slug: "novicell", name: "Novicell", summary: "Houtlook gevelpanelen van Novicell, in fijne en grove nerf." },
   { slug: "heering", name: "Heering", summary: "Kunststof gevelbekleding en profielen van Heering." },
   { slug: "milinboard", name: "Milinboard", summary: "Kunststof vensterbanken en overzetbanken, inclusief eindkappen." },
@@ -192,6 +192,15 @@ export function inferCategory(
   return fromTitle ?? "montage";
 }
 
+/**
+ * Milin staat bij kozijnafwerking. Shopify producttype en tags blijven staan.
+ * Alleen een uitkomst gevelbekleding schuift op.
+ */
+export function categoryForBrand(category: CategorySlug, brandSlug: string | undefined): CategorySlug {
+  if (brandSlug === "milin" && category === "gevelbekleding") return "kozijnafwerking";
+  return category;
+}
+
 /** Stored rows keep their category unless type or title now says dakrand or plafond. */
 export function resolvePublicCategory(
   product: Pick<Product, "category" | "productType" | "name" | "slug" | "brandSlug">,
@@ -199,12 +208,19 @@ export function resolvePublicCategory(
   const blob = `${product.name} ${product.slug.replace(/-/g, " ")} ${product.brandSlug}`;
   const fromType = product.productType ? categoryFromProductType(product.productType) : undefined;
   const fromTitle = categoryFromTitle(blob);
-  if (fromType === "dakranden" || fromType === "plafondpanelen") return fromType;
-  if (fromTitle === "dakranden" || fromTitle === "plafondpanelen") return fromTitle;
-  if (fromType === "vensterbanken" || fromTitle === "vensterbanken") return "vensterbanken";
-  if (isKozijnSheet(blob)) return "hpl-platen";
-  if (fromType) return fromType;
-  return product.category;
+  const resolved =
+    fromType === "dakranden" || fromType === "plafondpanelen"
+      ? fromType
+      : fromTitle === "dakranden" || fromTitle === "plafondpanelen"
+        ? fromTitle
+        : fromType === "vensterbanken" || fromTitle === "vensterbanken"
+          ? "vensterbanken"
+          : isKozijnSheet(blob)
+            ? "hpl-platen"
+            : fromType
+              ? fromType
+              : product.category;
+  return categoryForBrand(resolved, product.brandSlug);
 }
 
 function slugify(value: string) {
@@ -348,7 +364,7 @@ export function mapShopifyProduct(
   if (isExcludedShopifyProduct(product) || isHiddenOnKunststofGevel(product)) return null;
 
   const brand = inferBrand(product);
-  const category = inferCategory(product, collectionHandles);
+  const category = categoryForBrand(inferCategory(product, collectionHandles), brand.slug);
   const profileType = inferProfileType(product.title, product.productType);
   const variants = product.variants.nodes.map((variant, index) => mapVariant(product, variant, index));
   if (!variants.length) return null;

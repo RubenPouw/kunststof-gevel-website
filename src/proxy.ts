@@ -35,7 +35,7 @@ export function proxy(request: NextRequest) {
     [...request.nextUrl.searchParams.keys()].every((key) => key === "merk" || key === "pagina");
   if ((path === "/dakranden" || path === "/boeidelen") && onlyBrand) {
     const url = request.nextUrl.clone();
-    url.pathname = `/boeidelen/${merk}`;
+    url.pathname = merk === "vinyplus" ? "/vinyplus-dakranden" : `/boeidelen/${merk}`;
     url.search = "";
     return NextResponse.redirect(url, 301);
   }

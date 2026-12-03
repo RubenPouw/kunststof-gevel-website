@@ -188,3 +188,49 @@ test("the picker groups lines and labels folie as Milyt, without Default Title",
     );
   }
 });
+
+test("Heering is not a dakrand brand in the sample picker, and stays a gevel brand", () => {
+  const heeringDakrand = product({
+    slug: "dakrandsierprofiel-9mm-inwendig",
+    name: "Dakrandsierprofiel 9mm inwendig",
+    brand: "Heering",
+    brandSlug: "heering",
+    category: "dakranden",
+    profileType: "dakrand",
+  });
+  const keralitDakrand = product({
+    slug: "keralit-dakrandpaneel-250mm",
+    name: "Keralit dakrandpaneel 250 mm",
+    brand: "Keralit",
+    brandSlug: "keralit",
+    category: "dakranden",
+    profileType: "dakrand",
+  });
+  const heeringGevel = product({
+    slug: "heering-potdeksel",
+    name: "Heering potdeksel 177 mm",
+    brand: "Heering",
+    brandSlug: "heering",
+    category: "gevelbekleding",
+    profileType: "potdeksel",
+  });
+  const branded = staalPickerSections(buildStaalTree([heeringDakrand, keralitDakrand, heeringGevel]), {
+    [heeringDakrand.slug]: { id: "heering", label: "Heering" },
+    [keralitDakrand.slug]: { id: "keralit", label: "Keralit" },
+    [heeringGevel.slug]: { id: "heering", label: "Heering" },
+  });
+  const dakrand = branded.find((section) => section.id === "dakrand");
+  const heeringTile = dakrand?.groups.find((group) => group.id.includes("dakrandsierprofiel"));
+  assert.equal(heeringTile?.brandId, "");
+  assert.equal(heeringTile?.brandLabel, "");
+  assert.equal(heeringTile?.title.includes("Heering"), false);
+  assert.equal(
+    dakrand?.groups.find((group) => group.id.includes("keralit"))?.brandId,
+    "keralit",
+  );
+  const gevelHeering = branded
+    .find((section) => section.id === "gevel")
+    ?.groups.find((group) => group.brandId === "heering" || group.title.includes("Heering"));
+  assert.ok(gevelHeering);
+  assert.equal(gevelHeering?.brandId, "heering");
+});

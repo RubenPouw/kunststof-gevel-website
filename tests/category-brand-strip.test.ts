@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { CATEGORY_BRAND_COPY, brandsForCategoryStrip } from "../src/lib/catalog/category-brands.ts";
+import {
+  CATEGORY_BRAND_COPY,
+  brandsForCategoryPage,
+  brandsForCategoryStrip,
+  withoutExcludedCategoryBrand,
+} from "../src/lib/catalog/category-brands.ts";
 import { staticBrands, staticProducts } from "../src/lib/catalog/static.ts";
 import type { Brand, CategorySlug } from "../src/lib/catalog/types.ts";
 
@@ -47,6 +52,28 @@ test("blocked brands, the leftover bucket and a repeated slug stay out", () => {
     tiles.map((item) => item.slug),
     ["keralit", "zierer"],
   );
+});
+
+test("Heering is not a dakranden brand tile or filter, and stays on other categories", () => {
+  const tiles = [
+    brand("heering", "Heering"),
+    brand("keralit", "Keralit"),
+    brand("milexx", "Milexx"),
+    brand("vinyplus", "VinyPlus"),
+  ];
+  assert.deepEqual(
+    brandsForCategoryPage("dakranden", tiles).map((item) => item.slug),
+    ["keralit", "milexx", "vinyplus"],
+  );
+  assert.deepEqual(
+    brandsForCategoryPage("gevelbekleding", tiles).map((item) => item.slug),
+    ["heering", "keralit", "milexx", "vinyplus"],
+  );
+  const cleared = withoutExcludedCategoryBrand("dakranden", { brandSlug: "heering", inStockOnly: true });
+  assert.equal(cleared.brandSlug, undefined);
+  assert.equal(cleared.inStockOnly, true);
+  assert.equal(withoutExcludedCategoryBrand("dakranden", { brandSlug: "keralit" }).brandSlug, "keralit");
+  assert.equal(withoutExcludedCategoryBrand("gevelbekleding", { brandSlug: "heering" }).brandSlug, "heering");
 });
 
 test("steenstrips with one brand still link to that brand page", () => {

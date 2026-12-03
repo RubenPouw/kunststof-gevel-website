@@ -147,3 +147,25 @@ test("linerio and wonderboard urls land on gevelbekleding in one hop", () => {
   }
   assert.equal(lookupRedirect("/gevelbekleding").status, "200");
 });
+
+test("the montage product category redirects to hulpstukken and the offerte page stays", () => {
+  for (const path of ["/montage", "/montage/", "/montage/extra", "/weergave/categorie/montage", "/weergave/categorie/montage/p/2"]) {
+    const row = lookupRedirect(path);
+    assert.equal(row.status, "301", path);
+    assert.equal(row.to, "/hulpstukken", path);
+    const decision = resolveNavigation({
+      host: "www.kunststof-gevel.nl",
+      pathname: path,
+      search: "?merk=keralit&gclid=abcdefghij",
+    });
+    assert.equal(decision.action, "redirect", path);
+    if (decision.action !== "redirect") return;
+    assert.equal(decision.pathname, "/hulpstukken", path);
+    assert.equal(decision.search, "?gclid=abcdefghij", path);
+  }
+  assert.equal(lookupRedirect("/hulpstukken").status, "200");
+  assert.equal(lookupRedirect("/offerte-montage").status, "200");
+  assert.equal(lookupRedirect("/offerte-montage").to, "/offerte-montage");
+  assert.equal(lookupRedirect("/blog/montage-kunststof-gevelbekleding").status, "200");
+  assert.equal(lookupRedirect("/kunststof-kozijnen/kennisbank/montage").status, "200");
+});

@@ -83,8 +83,15 @@ export function normalizePath(pathname: string) {
 }
 
 function dakrandFallback(brand: string | undefined) {
-  if (brand === "keralit" || brand === "vinyplus" || brand === "milexx") return `/boeidelen/${brand}`;
+  // VinyPlus dakranden hebben een eigen canonieke URL. Geen tweede hop via /boeidelen/vinyplus.
+  if (brand === "vinyplus") return "/vinyplus-dakranden";
+  if (brand === "keralit" || brand === "milexx") return `/boeidelen/${brand}`;
   return brand ? `/boeidelen?merk=${brand}` : "/boeidelen";
+}
+
+/** Live WordPress hield deze URL mét slash. Beide vormen zijn dezelfde pagina; de slash strippen we niet. */
+export function keepsTrailingSlash(pathname: string) {
+  return normalizePath(pathname) === "/vinyplus-dakranden";
 }
 
 function brandOf(value: string) {
@@ -120,7 +127,7 @@ export function fallbackTarget(path: string) {
     if (path.includes("plaatmateriaal")) return "/kozijnafwerking";
     if (path.includes("vensterbank")) return "/kunststof-vensterbank";
     if (path.includes("plafond") || path.includes("overstek")) return "/merken/florence";
-    if (path.includes("montage")) return brand ? `/montage?merk=${brand}` : "/montage";
+    if (path.includes("montage")) return "/hulpstukken";
     if (brand) return `/merken/${brand}`;
     return "/gevelbekleding";
   }
@@ -130,6 +137,18 @@ export function fallbackTarget(path: string) {
     return (PUBLIC_BRANDS as readonly string[]).includes(slug) ? `/merken/${slug}` : "/merken";
   }
   if (path.startsWith("/wp-content/")) return "/gevelbekleding";
+  return null;
+}
+
+/**
+ * De productcategorie /montage is van de site. /offerte-montage en de kennisbank blijven.
+ * Subpaden en de gefilterde weergave gaan mee naar de hulpstukken.
+ */
+export function montageCategoryTarget(path: string): string | null {
+  if (path === "/montage" || path.startsWith("/montage/")) return "/hulpstukken";
+  if (path === "/weergave/categorie/montage" || path.startsWith("/weergave/categorie/montage/")) {
+    return "/hulpstukken";
+  }
   return null;
 }
 
@@ -162,6 +181,10 @@ export function lookupRedirect(pathname: string, search = ""): RedirectRow {
     searchInput = searchInput ? `${extra}&${searchInput.replace(/^\?/, "")}` : extra;
   }
   const path = normalizePath(pathInput);
+  const montageGone = montageCategoryTarget(path);
+  if (montageGone) {
+    return { from: path, to: montageGone, status: "301", reason: "categorie-montage-weg" };
+  }
   const retired = retiredKgTarget(path);
   if (retired) {
     return { from: path, to: retired, status: "301", reason: "niet-op-kunststof-gevel" };
@@ -206,7 +229,7 @@ export function resolveNavigation(
   const target = splitTarget(row.to);
   const normalized = normalizePath(input.pathname);
   const apex = hostname === "kunststof-gevel.nl";
-  const slash = input.pathname.length > 1 && input.pathname.endsWith("/");
+  const slash = input.pathname.length > 1 && input.pathname.endsWith("/") && !keepsTrailingSlash(input.pathname);
   const pathChanged = target.pathname !== normalized;
   const carryQuery = row.reason === "categorie-slug" && !target.search;
   if (!apex && !pathChanged && !slash && !target.search) {

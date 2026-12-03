@@ -284,6 +284,11 @@ export function ProductDetail({
             Art. {skuShort} · {product.brand}
           </p>
           <h1 className="display-pdp">{heading ?? product.name}</h1>
+          {product.slug === "vinyplus-rondkantpaneel-150-mm" || product.slug === "vinyplus-rondkantpaneel-150" ? (
+            <p className="text-[15px]">
+              <Link href="/merken/vinyplus">Alle VinyPlus gevelbekleding</Link>
+            </p>
+          ) : null}
 
           <dl className="grid grid-cols-2 gap-x-4 border-y border-kg-lijn py-3 font-mono text-[14px]">
             {specs.map(([label, value]) => (
@@ -520,7 +525,7 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="sticky bottom-0 z-30 -mx-6 mt-10 flex gap-2 border-t border-kg-lijn bg-white px-6 py-3 lg:hidden">
+      <div data-kg-dock="" className="sticky bottom-0 z-30 -mx-6 mt-10 flex gap-2 border-t border-kg-lijn bg-white px-6 py-3 lg:hidden">
         <button
           type="button"
           onClick={() => (canBuy ? onAdd() : router.push("/offerte"))}

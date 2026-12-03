@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { HeroAside } from "@/components/catalog/hero-aside";
+import { RichText } from "@/components/seo/article";
 import { buttonVariants } from "@/components/ui/button";
 import { officialBrandLogo, brandLogoSrc } from "@/lib/catalog/brand-logos";
 import { panelPhotoForBrand } from "@/lib/catalog/hero-aside";
@@ -36,7 +37,9 @@ export function BrandHero({
             {brand.name}
           </p>
           <h1 className="display-plp mt-3">{heading || brand.name}</h1>
-          <p className="mt-4 max-w-lg text-[16px] text-kg-text-2">{intro}</p>
+          <p className="mt-4 max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
+            <RichText text={intro} />
+          </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link href="/#stalen" className={cn(buttonVariants({ variant: "primary" }), "no-underline hover:no-underline")}>
               {brand.name} stalen aanvragen

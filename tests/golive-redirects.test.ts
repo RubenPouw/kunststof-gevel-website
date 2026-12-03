@@ -27,6 +27,7 @@ const STATIC = new Set([
   "/boeidelen",
   "/boeidelen/keralit",
   "/boeidelen/vinyplus",
+  "/vinyplus-dakranden",
   "/boeidelen/milexx",
   "/plafondpanelen/badkamer",
   "/plafondpanelen/overstek",
@@ -34,7 +35,7 @@ const STATIC = new Set([
   "/plafondpanelen",
   "/kozijnafwerking",
   "/vensterbanken",
-  "/montage",
+  "/hulpstukken",
   "/kunststof-kozijnen",
   "/merken",
   "/stalen",
@@ -178,8 +179,8 @@ test("the approved go-live map is one hop onto a real page", () => {
     assert.equal(settled.action, "next", `${row.oud} still moves after ${expected}`);
   }
 
-  assert.equal(counts["301"], 307);
-  assert.equal(counts["200"], 11);
+  assert.equal(counts["301"], 306);
+  assert.equal(counts["200"], 12);
   assert.equal(counts["308"], 1);
   assert.equal(counts.query, 47);
   assert.deepEqual(chains, []);

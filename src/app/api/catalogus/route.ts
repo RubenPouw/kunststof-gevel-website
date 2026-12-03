@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getProductsByBrand, getProductsByCategory, parseListingSearchParams, searchProducts } from "@/lib/catalog";
+import { withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { parseListingPresentation } from "@/lib/catalog/helpers";
 import { productsForLandingSlug } from "@/lib/catalog/landing-products";
 import { CATEGORY_PAGE_SIZE, PAGE_SIZE, prepareListing } from "@/lib/catalog/listing";
@@ -12,15 +13,19 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const basis = parseBasis(url.searchParams.get("basis") ?? "");
   if (!basis) return NextResponse.json({ error: "Onbekende lijst" }, { status: 400 });
-  if (basis.kind === "categorie" && !isCategorySlug(basis.slug)) {
+  if (basis.kind === "categorie" && (!isCategorySlug(basis.slug) || basis.slug === "montage")) {
     return NextResponse.json({ error: "Onbekende lijst" }, { status: 400 });
   }
 
-  const filters = parseListingSearchParams(Object.fromEntries(url.searchParams.entries()));
+  const parsedFilters = parseListingSearchParams(Object.fromEntries(url.searchParams.entries()));
+  const filters =
+    basis.kind === "categorie" && isCategorySlug(basis.slug)
+      ? withoutExcludedCategoryBrand(basis.slug, parsedFilters)
+      : parsedFilters;
   const presentation = parseListingPresentation(url.searchParams);
   const pagina = Number(url.searchParams.get("pagina") || "1");
   const query = url.searchParams.get("q") ?? "";
-  const all =
+  const loaded =
     basis.kind === "zoeken"
       ? await searchProducts(query)
       : basis.kind === "land"
@@ -28,6 +33,8 @@ export async function GET(request: Request) {
         : basis.kind === "categorie" && isCategorySlug(basis.slug)
           ? await getProductsByCategory(basis.slug)
           : await getProductsByBrand(basis.slug);
+  const basisPath = (url.searchParams.get("basis") ?? "").split("?")[0].replace(/\/$/, "");
+  const all = basisPath === "/boeidelen" || basisPath === "/dakranden" ? withoutUnipanel(loaded) : loaded;
   const pageSize = basis.kind === "categorie" || basis.kind === "land" ? CATEGORY_PAGE_SIZE : PAGE_SIZE;
   const view = prepareListing(all, filters, Number.isFinite(pagina) ? pagina : 1, pageSize, presentation.sort);
 

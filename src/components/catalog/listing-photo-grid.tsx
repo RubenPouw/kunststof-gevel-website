@@ -40,8 +40,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
           alt={productAlt(card, swatch?.name)}
           sizes="(min-width: 1280px) 280px, (min-width: 640px) 30vw, 45vw"
           fallback={swatch?.hex}
-          className="aspect-square"
-          imageClassName="p-1"
+          className="kg-card-photo"
         />
       </Link>
       <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.brand}</p>
@@ -76,7 +75,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
   );
 }
 
-/** Square photo cards, same rhythm as the HPL colour wall. */
+/** Photo cards in a 3:2 frame, same rhythm as the HPL colour wall. */
 export function ListingPhotoGrid({ cards }: { cards: ListingCardModel[] }) {
   return (
     <ul className="mt-4 grid list-none grid-cols-2 gap-3 xl:grid-cols-3">

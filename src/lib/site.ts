@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { categoryPath } from "@/data/seo/category-pages";
+import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { FREE_SHIPPING_FROM } from "@/lib/format";
 
 export const site = {
@@ -40,17 +40,26 @@ export const site = {
 /** Document title for the homepage. Absolute, so the root title template does not append the site name again. */
 export const homeTitle = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
 
+/** Zelfde canonical als live WordPress: mét trailing slash. */
+export const homeCanonical = "https://www.kunststof-gevel.nl/";
+
+export const homeDescription =
+  "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.";
+
+export const homeSeoText =
+  "Kunststof gevelbekleding is onderhoudsarm, kleurvast en gaat tientallen jaren mee zonder schilderen. Je vindt hier panelen, profielen en afwerking van Keralit, VinyPlus en Eurotexx, met advies dat past bij jouw gevel. Bekijk het assortiment per merk, of vergelijk Keralit en VinyPlus. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Eerst de kleur zien? Vraag een gratis kleurstaal aan.";
+
 export function homePageMetadata(): Metadata {
   return {
-    alternates: { canonical: "/" },
+    // Next strips a root canonical to the origin without a slash. The tag is in the homepage itself.
     title: { absolute: homeTitle },
+    description: homeDescription,
     openGraph: {
       type: "website",
       locale: "nl_NL",
       siteName: site.name,
       title: { absolute: homeTitle },
-      description: site.description,
-      url: "/",
+      description: homeDescription,
     },
   };
 }
@@ -78,7 +87,6 @@ export const productNav = [
   { href: "/plafondpanelen", label: "Plafondpanelen" },
   { href: categoryPath("dakranden"), label: "Dakranden" },
   { href: categoryPath("hpl-platen"), label: "HPL platen" },
-  { href: "/montage", label: "Bevestiging" },
 ] as const;
 
 /** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
@@ -88,6 +96,7 @@ export const kozijnNav = [
   { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
   { href: "/kunststof-kozijnen/deuren", label: "Deuren" },
   { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
+  { href: pageSeo.kozijnAfwerkprofielen.path, label: "Afwerkprofielen" },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
   { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
 ] as const;
@@ -106,7 +115,6 @@ export const footerColumns = [
       { href: categoryPath("dakranden"), label: "Dakranden" },
       { href: "/plafondpanelen", label: "Plafondpanelen" },
       { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
-      { href: "/montage", label: "Bevestiging" },
       { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/merken", label: "Merken" },
     ],
@@ -133,7 +141,6 @@ export const footerColumns = [
       { href: "/projecten", label: "Montage projecten" },
       { href: "/reviews", label: "Reviews" },
       { href: "/zakelijk", label: "Zakelijk" },
-      { href: "/montage", label: "Montage" },
     ],
   },
 ] as const;
@@ -154,6 +161,18 @@ export function isShopNavActive(pathname: string, href: string) {
   if (pathname === href || pathname.startsWith(`${href}/`)) return true;
   if (href === "/hpl-plaat" && (pathname === "/hpl-platen" || pathname.startsWith("/hpl-platen/"))) return true;
   return false;
+}
+
+/** Visible crumb when a Milin product is an afwerkprofiel under kozijnen. */
+export function milinAfwerkCrumb(product: {
+  brandSlug: string;
+  category: string;
+  productGroup?: string;
+}): { name: string; path: string } | null {
+  if (product.brandSlug !== "milin" || product.category !== "kozijnafwerking" || product.productGroup !== "afwerkprofiel") {
+    return null;
+  }
+  return { name: "Afwerkprofielen", path: pageSeo.kozijnAfwerkprofielen.path };
 }
 
 /** Longest matching href, so a child link wins over its parent. */
@@ -185,20 +204,40 @@ export const businessPoints = [
 
 export const faqs = [
   {
-    q: "Wat kost kunststof gevelbekleding per m²?",
-    a: "Tussen €65 en €120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Rechte gevels zonder veel snijwerk zitten aan de onderkant. Wij rekenen het voor je woning door. Vraag een offerte aan.",
+    q: "Wat kost kunststof gevelbekleding per m², en wat zit in die prijs?",
+    a: "De prijs hangt af van het profiel, de kleur en het merk. Op de [productpagina's](/gevelbekleding) staat de prijs van de hele lengte, inclusief btw. De calculator op die pagina rekent uw gevelvlak om naar het aantal panelen. Startprofielen, hoeken, eindprofielen en schroeven bestelt u er los bij. Montage zit daar niet bij: daarvoor vraagt u een [montage-offerte](/offerte) aan.",
   },
   {
-    q: "Hoe lang gaat kunststof gevelbekleding mee?",
-    a: "25 tot 35 jaar. De panelen zijn bestand tegen vocht, temperatuurwisselingen en verkleuring. Schilderen is niet nodig, af en toe reinigen wel.",
+    q: "Hoe lang gaat kunststof gevelbekleding mee, en welke garantie hoort erbij?",
+    a: "Goede kunststof gevelbekleding gaat doorgaans 25 tot 35 jaar mee. U hoeft de panelen niet te schilderen. Af en toe reinigen blijft wel nodig, zodat aanslag niet intrekt. Op Keralit en VinyPlus geldt volgens de fabrikant meestal 10 jaar fabrieksgarantie, mits u volgens de montagevoorschriften werkt.",
   },
   {
-    q: "Keralit of VinyPlus?",
-    a: "Keralit: stijver paneel, fijnere houtstructuur, hoogste kleurvastheid. VinyPlus: dezelfde garantie, scherpere prijs. Vraag van allebei een staal aan en leg ze naast elkaar.",
+    q: "Wat is het verschil tussen Keralit en VinyPlus?",
+    a: "Beide merken zijn onderhoudsarme kunststof gevelbekleding. Volgens de fabrikant geldt op beide meestal 10 jaar fabrieksgarantie, mits u volgens de montagevoorschriften werkt. Het verschil zit in uitstraling en montage. [Keralit](/keralit-gevelbekleding) heeft meer profielkeuze en gaat horizontaal of verticaal op regelwerk van doorgaans 30 cm. [VinyPlus](/merken/vinyplus) rondkant mag ook diagonaal en heeft volgens de fabrikant 40 cm hart-op-hart. Leg van beide een staal buiten naast de gevel voor u bestelt.",
   },
   {
-    q: "Overzet vensterbank of vaste bank?",
-    a: "Bij een gave oude bank kies je een overzet vensterbank: over de bestaande bank, zonder breekwerk, voor binnen. Is de bank rot, hol of scheef, kies dan een vaste kunststof vensterbank.",
+    q: "Wanneer kies je een overzet vensterbank en wanneer een vaste kunststof vensterbank?",
+    a: "Een overzet vensterbank schuift u binnen over een bestaande bank die nog stevig en vlak is, zonder breekwerk. Is de oude bank rot, hol of sterk scheef, dan kiest u een vaste kunststof vensterbank. De overzetbank is bij ons bedoeld voor binnen. Meet de lengte op drie punten en bestel op de langste maat. Hoe u meet en monteert, staat bij [overzet vensterbank](/kunststof-vensterbank).",
+  },
+  {
+    q: "Is kunststof gevelbekleding onderhoudsvrij, en hoe maak ik het schoon?",
+    a: "Volledig onderhoudsvrij is het niet. Wel is het zeer onderhoudsarm: u hoeft niet te schilderen of te beitsen. Eén tot twee keer per jaar afnemen met lauw water, milde zeep en een zachte borstel is genoeg. Laat een hogedrukreiniger, oplosmiddelen en schuurmiddelen achterwege, want die kunnen de toplaag aantasten. Werk het hele vlak, niet alleen de vlek, zodat geen banen achterblijven.",
+  },
+  {
+    q: "Kan ik kunststof gevelbekleding zelf monteren?",
+    a: "Ja, een handige klusser kan het zelf, mits u de [montage-uitleg](/blog/montage-kunststof-gevelbekleding) van het merk volgt. De kritieke punten zijn een vlak regelwerk, een doorlopende ventilatiespouw en ruimte voor uitzetting. Gebruik de hulpprofielen van hetzelfde merk, want een hoek van een ander systeem past niet. Schroef niet vast in een te krap gat. Wilt u het laten plaatsen, vraag dan een [montage-offerte](/offerte) aan.",
+  },
+  {
+    q: "Isoleert kunststof gevelbekleding?",
+    a: "De panelen zelf isoleren nauwelijks. Ze komen op een regelwerk met een ventilatieruimte, bij Keralit doorgaans 20 mm. U kunt isolatie achter het regelwerk plaatsen. Die ventilatiespouw moet wel open blijven, anders kan vocht niet weg. Het paneel is dus geen isolatieplaat. Reken de gevel en de isolatie apart.",
+  },
+  {
+    q: "Heb ik een vergunning nodig voor kunststof gevelbekleding?",
+    a: "Vaak is het technisch vergunningvrij. Aan de achtergevel, of aan een zijgevel die niet naar de openbare weg kijkt, is het vaak ook ruimtelijk vergunningvrij. Dat is geen automatische ja. Check altijd de Vergunningcheck van het Omgevingsloket, vooral bij de voorgevel, welstand, een monument of een beschermd stads- of dorpsgezicht. De check staat op https://omgevingswet.overheid.nl/checken.",
+  },
+  {
+    q: "Wat zijn de nadelen van kunststof gevelbekleding?",
+    a: "De aanschaf kan hoger uitvallen dan bij hout. Het onderhoud is daarna lager, omdat u niet hoeft te schilderen. Bij diepe schade vervangt u meestal een heel paneel, want schuren en overschilderen werkt niet. Het materiaal zet uit in de zon, vooral in een donkere kleur op een zuidgevel. Uitzetruimte en een goede montage zijn dan essentieel. Het voelt ook niet hetzelfde als echt hout.",
   },
 ] as const;
 

@@ -47,10 +47,11 @@ export type BrandStory = {
 export const brandStories: BrandStory[] = [
   {
     slug: "keralit",
-    metaTitle: "Keralit gevelbekleding",
+    metaTitle: "Keralit assortiment",
+    heading: "Keralit assortiment",
     description:
-      "Keralit kunststof gevelbekleding: stijve panelen, houtstructuur en 10 jaar kleurvastheid. Sponning, potdeksel en hulpstukken uit voorraad.",
-    lead: "Keralit is een stijf gevelpaneel met een fijne houtstructuur. U kiest het als de gevel strak moet blijven en de nerf van dichtbij klopt.",
+      "Keralit assortiment: panelen, dakranden en profielen. Sponning, potdeksel en hulpstukken. De gevelplanken staan op de landingspagina.",
+    lead: "De gevelplanken staan op [Keralit gevelbekleding](/keralit-gevelbekleding). Deze pagina is het bredere assortiment, met dakranden en hulpstukken erbij. Keralit is een stijf paneel met een fijne houtstructuur, voor een gevel die strak moet blijven.",
     sections: [
       {
         heading: "Wanneer Keralit",
@@ -85,15 +86,18 @@ export const brandStories: BrandStory[] = [
   },
   {
     slug: "vinyplus",
-    metaTitle: "VinyPlus gevelbekleding",
+    metaTitle: "VinyPlus gevelbekleding kopen | Panelen en profielen",
+    absoluteTitle: true,
+    heading: "VinyPlus gevelbekleding",
     description:
-      "VinyPlus volschuim gevelpanelen en dakranden. Geborstelde structuur, V-naad en bijpassende aluminium montageprofielen.",
-    lead: "VinyPlus is volschuim bekleding met een geborstelde structuur en een V-naad. De paneelprijs ligt scherper dan bij de stijve systemen, de garantie-orde is dezelfde.",
+      "VinyPlus gevelbekleding: rondkant, rabat, Quattro en Vario. Gratis kleurstaal, 10 jaar fabrieksgarantie, levering in max. 3 werkdagen.",
+    lead: "VinyPlus is kunststof gevelbekleding van volschuim, met een geborstelde structuur en een V-naad. Je kiest uit rondkant 150 mm, rabat 150 mm, Quattro 299 mm en Vario 299 mm, plus de bijpassende aluminium montageprofielen. Rondkant mag horizontaal, verticaal en diagonaal, rabat alleen horizontaal. Producten op voorraad heb je in max. 3 werkdagen in huis. Twijfel je over de kleur, vraag eerst een gratis staal aan. Dakranden in dezelfde kleur staan bij de [VinyPlus boeidelen](/vinyplus-dakranden/).",
     sections: [
       {
         heading: "Wat u aan VinyPlus heeft",
         paragraphs: [
           "De panelen zijn licht, UV-bestendig en gesloten van oppervlak. De V-naad houdt de naad strak bij horizontale montage. Aluminium start-, eind- en hoekprofielen horen bij het systeem, niet bij het paneel zelf.",
+          "VinyPlus is een van de merken [kunststof gevelbekleding](/) in ons assortiment, naast Keralit en Eurotexx.",
           "Rabat en rondkant zijn de profielen die het meest meegaan. Dakranden van VinyPlus sluiten in kleur aan op de gevel, zodat overstek en wand één familie blijven.",
         ],
       },
@@ -113,6 +117,14 @@ export const brandStories: BrandStory[] = [
         q: "Zitten de montageprofielen bij de prijs?",
         a: "Nee. Start-, hoek- en eindprofielen zijn aparte artikelen. De offerte telt ze mee; in de winkelwagen voegt u ze zelf toe.",
       },
+      {
+        q: "Kan VinyPlus ook diagonaal gemonteerd worden?",
+        a: "Ja, VinyPlus rondkant en Shadow mogen horizontaal, verticaal en diagonaal. Rabatdelen mogen alleen horizontaal. Quattro en Vario mogen horizontaal of verticaal. Volg de fabrikant: regelwerk doorgaans 40 cm hart-op-hart, en houd ruimte voor uitzetting in de afwerkprofielen. Een diagonaal vlak vraagt meer zaagwerk, dus tel snijverlies mee. Bestel de hulpprofielen van VinyPlus erbij, niet van een ander merk.",
+      },
+      {
+        q: "Hoe maak ik VinyPlus schoon?",
+        a: "VinyPlus is onderhoudsarm. Schilderen hoeft niet. Eén tot twee keer per jaar afnemen met lauw water, milde zeep en een zachte borstel is genoeg. U kunt ook VinyPlus reiniger gebruiken. Laat een hogedrukreiniger, oplosmiddelen en schuurmiddelen achterwege, want die kunnen de toplaag aantasten. Werk het hele vlak, zodat geen banen achterblijven.",
+      },
     ],
     links: [
       { href: "/blog/montage-kunststof-gevelbekleding", label: "Montage-uitleg" },
@@ -131,6 +143,7 @@ export const brandStories: BrandStory[] = [
         heading: "Potdeksel en rabat",
         paragraphs: [
           "Potdeksel geeft een overlap die lijkt op klassiek hout. Dubbel rabat dekt breder per paneel en is daarmee vlotter te zetten op een lange wand. Beide horen bij dezelfde kleurfamilie, zodat hoeken en dagkanten niet afwijken.",
+          "Eurotexx hoort bij ons assortiment [kunststof gevelbekleding](/), naast Keralit en VinyPlus.",
           "Het tweedelige eindprofiel sluit de zijkant af. Bestel het in de kleur van het paneel, niet in een benaderende RAL van een ander merk.",
         ],
       },
@@ -293,7 +306,7 @@ export const brandStories: BrandStory[] = [
     ],
     links: [
       { href: "/gevelbekleding", label: "Alle gevelbekleding" },
-      { href: "/montage", label: "Accessoires" },
+      { href: "/hulpstukken", label: "Accessoires" },
       { href: "/offerte-montage", label: "Montage door Cavemen" },
       { href: "/staalaanvraag", label: "Kleurstalen aanvragen" },
     ],

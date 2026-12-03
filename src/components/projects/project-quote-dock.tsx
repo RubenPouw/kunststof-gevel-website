@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-/** Zichtbaar zolang het formulier buiten beeld is. Rechts blijft vrij voor de chat. */
+/** Zichtbaar zolang het formulier buiten beeld is. De chat blijft boven deze balk. */
 export function ProjectQuoteDock({ sent }: { sent: boolean }) {
   const [show, setShow] = useState(false);
 
@@ -21,7 +21,7 @@ export function ProjectQuoteDock({ sent }: { sent: boolean }) {
   if (sent || !show) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-lijn bg-white p-3 lg:hidden">
+    <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t border-kg-lijn bg-white p-3 lg:hidden">
       <a href="#offerte" className={cn(buttonVariants({ variant: "primary", size: "lg" }), "w-full lg:w-auto")}>
         Vraag een offerte aan
       </a>

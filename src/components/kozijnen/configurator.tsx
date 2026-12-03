@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { CalculatieRegel } from "@/components/kozijnen/calculatie-regel";
 import { DetailPhotoCard } from "@/components/kozijnen/detail-photo";
 import { KozijnDrawing } from "@/components/kozijnen/drawing";
 import { KozijnOrderSummary } from "@/components/kozijnen/order-summary";
@@ -47,10 +48,12 @@ export function KozijnConfigurator({
   layout,
   pricesActive,
   checkoutActive = false,
+  calculaties = 0,
 }: {
   layout: Layout;
   pricesActive: boolean;
   checkoutActive?: boolean;
+  calculaties?: number;
 }) {
   const init = useRef<string | null>(null);
   const focusRef = useRef<HTMLOListElement>(null);
@@ -384,12 +387,13 @@ export function KozijnConfigurator({
             cartNote={shownCartNote}
             onAdd={addToCart}
             onQuote={openQuote}
+            calculaties={calculaties}
           />
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-kg-signal bg-kg-navy text-kg-kalk print:hidden lg:hidden">
-        <div className={cn("flex items-end justify-between gap-3 px-4 py-3", checkoutActive && "pr-24")}>
+      <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-kg-signal bg-kg-navy text-kg-kalk print:hidden lg:hidden">
+        <div className="flex items-end justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             <p className="font-mono text-[13px]">
               {config.width} × {config.height} mm
@@ -398,6 +402,7 @@ export function KozijnConfigurator({
             <p className="font-mono text-[16px]">
               <PriceLine pricesActive={pricesActive} price={shownPrice} />
             </p>
+            <CalculatieRegel count={calculaties} onDark />
             {checkoutActive ? (
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <button
@@ -426,7 +431,15 @@ export function KozijnConfigurator({
         </div>
         {sheetOpen ? (
           <div id="kozijn-tekening" className="max-h-[70vh] overflow-y-auto border-t border-kg-lijn bg-kg-kalk px-5 py-5 text-kg-navy">
-            <Preview layout={layout} config={config} pricesActive={pricesActive} price={price} basketNote={basketNote} prefix={`${layout.slug}-mobiel`} />
+            <Preview
+              layout={layout}
+              config={config}
+              pricesActive={pricesActive}
+              price={price}
+              basketNote={basketNote}
+              prefix={`${layout.slug}-mobiel`}
+              calculaties={calculaties}
+            />
           </div>
         ) : null}
       </div>
@@ -448,6 +461,7 @@ function Preview({
   cartNote = null,
   onAdd,
   onQuote,
+  calculaties = 0,
 }: {
   layout: Layout;
   config: KozijnConfig;
@@ -461,6 +475,7 @@ function Preview({
   cartNote?: string | null;
   onAdd?: () => void;
   onQuote?: () => void;
+  calculaties?: number;
 }) {
   const quoteOnly = checkoutActive && price && !("totalExcl" in price);
   return (
@@ -472,6 +487,7 @@ function Preview({
       <div className="mt-5 font-mono text-[18px] text-kg-navy">
         <PriceLine pricesActive={pricesActive} price={price} />
       </div>
+      <CalculatieRegel count={calculaties} />
       {checkoutActive ? <p className="mt-2 font-mono text-[13px] text-kg-text-2">Levertijd {PROFILE.leadTimeWeeks} weken</p> : null}
       {checkoutActive ? (
         <div className="mt-4 grid gap-2">

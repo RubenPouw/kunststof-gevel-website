@@ -33,9 +33,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     pageSeo.plafondOverstek.path,
     pageSeo.rabatdelen.path,
     categoryPath("kozijnafwerking"),
+    pageSeo.kozijnAfwerkprofielen.path,
     categoryPath("vensterbanken"),
     "/kunststof-kozijnen",
-    categoryPath("montage"),
     "/merken",
     "/staalaanvraag",
     "/offerte",
@@ -75,7 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...paths.map((path) => ({
-      url: `${base}${path || "/"}`,
+      url: `${base}${path === pageSeo.boeiVinyplus.path ? `${path}/` : path || "/"}`,
       lastModified: contentDate,
     })),
     ...[...brands.values()].map((brand) => ({

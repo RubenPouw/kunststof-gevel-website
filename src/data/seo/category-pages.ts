@@ -35,7 +35,7 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
     title: "Kunststof boeidelen en dakranden kopen | Keralit, VinyPlus, Milexx",
     h1: "Kunststof boeidelen en dakranden",
     description:
-      "Kunststof dakranden, boeidelen en hoeken in kleur bij de gevel. Milexx, VinyPlus en bijpassende aansluitprofielen.",
+      "Kunststof boeidelen en dakranden van Keralit, VinyPlus en Milexx. Zelfde kleur als je gevel. Gratis kleurstaal, levering in max. 3 werkdagen.",
     previousSlugs: ["dakranden"],
   },
   plafondpanelen: {
@@ -57,10 +57,10 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
   vensterbanken: {
     id: "vensterbanken",
     slug: "kunststof-vensterbank",
-    title: "Overzet vensterbank binnen | Kunststof vensterbank",
-    h1: "Kunststof overzet vensterbank voor binnen",
+    title: "Kunststof vensterbank | Overzet vensterbank voor binnen",
+    h1: "Kunststof vensterbank en overzet vensterbank voor binnen",
     description:
-      "Overzet vensterbank voor binnen: schuif je over de bestaande bank, zonder sloop. Met eindkappen. Levering in max. 3 werkdagen.",
+      "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
     previousSlugs: ["vensterbanken"],
     direct: true,
   },
@@ -91,6 +91,12 @@ export const pageSeo = {
     path: "/kunststof-kozijnen",
     title: "Kunststof kozijnen op maat | Prijs direct berekenen",
     h1: "Kunststof kozijnen op maat",
+  },
+  kozijnAfwerkprofielen: {
+    path: "/kozijnafwerking/afwerkprofielen",
+    title: "Afwerkprofielen voor kozijnen",
+    h1: "Afwerkprofielen",
+    description: "Kunststof afwerkprofielen voor de afwerking rond het kozijn.",
   },
   keralit: {
     path: "/keralit-gevelbekleding",
@@ -125,9 +131,9 @@ export const pageSeo = {
     brand: "keralit",
   },
   boeiVinyplus: {
-    path: "/boeidelen/vinyplus",
-    title: "VinyPlus boeidelen en dakranden",
-    h1: "VinyPlus boeidelen",
+    path: "/vinyplus-dakranden",
+    title: "Vinyplus Dakranden | Kunststof-gevel.nl",
+    h1: "VinyPlus dakranden en boeidelen",
     description: "VinyPlus dakrandpanelen. De breedte kiest u met het filter.",
     brand: "vinyplus",
   },
@@ -141,6 +147,12 @@ export const pageSeo = {
 } as const;
 
 export const boeiBrandSlugs = ["keralit", "vinyplus", "milexx"] as const;
+
+/** Zelfde document als /vinyplus-dakranden, canonical zoals live WordPress: mét slash. */
+export const VINYPLUS_DAKRAND_CANONICAL = "https://www.kunststof-gevel.nl/vinyplus-dakranden/";
+
+export const boeidelenIntro =
+  "Kunststof boeidelen zijn de planken langs de dakrand, ook wel boeiboord, windveer of dakrandpaneel genoemd. Ze beschermen de kopse kant van het dak tegen weer en wind en sluiten vaak aan op de goot. Je kiest hier kunststof boeidelen van Keralit, VinyPlus en Milexx, in dezelfde kleur als je gevel. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.";
 
 export function categoryPath(id: CategorySlug) {
   return `/${categoryPageSeo[id].slug}`;
