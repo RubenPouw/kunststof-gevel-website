@@ -24,6 +24,8 @@ import {
   sizeIssues,
   stepAllowsNext,
   type KozijnFlowVariant,
+  type LimitIssue,
+  type SaleBlock,
 } from "@/lib/kozijnen/flow-ui";
 import { inputMaxWidth, limitIntro } from "@/lib/kozijnen/limits/check";
 import { layoutPath, layoutsIn, type Layout } from "@/lib/kozijnen/layouts";
@@ -36,23 +38,38 @@ import {
   applyLaminatedDefault,
   colorLabel,
   defaultConfig,
+  activeRalPlaces,
   flowForStep,
   hasConfigParams,
+  missingRalPlaces,
   parseConfig,
+  ralTextOf,
   resumeVisible,
   serializeConfig,
   sizeInRange,
   type KozijnConfig,
   type StepId,
 } from "@/lib/kozijnen/model";
-import { summaryLines } from "@/lib/kozijnen/text";
+import { RAL_REQUEST_NOTE, summaryLines } from "@/lib/kozijnen/text";
 import { site } from "@/lib/site";
 import { browserConsent, trackBrowserEvent } from "@/lib/tracking/browser";
 import { cn } from "@/lib/utils";
 
 type PriceResponse =
-  | { pricesActive: false }
+  | { pricesActive: false; blocks?: SaleBlock[] }
   | { pricesActive: true; lines: { id: string; label: string; amountExcl: number }[]; totalExcl: number; totalIncl: number };
+
+function readBlocks(value: unknown): SaleBlock[] {
+  if (!Array.isArray(value)) return [];
+  const blocks: SaleBlock[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as { id?: unknown; label?: unknown };
+    if (typeof row.id !== "string" || !row.id || row.id === "kleur.ral") continue;
+    blocks.push({ id: row.id, label: typeof row.label === "string" ? row.label.slice(0, 80) : "" });
+  }
+  return blocks;
+}
 
 const choiceGrid = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
 
@@ -89,6 +106,7 @@ export function KozijnConfigurator({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [variant, setVariant] = useState<KozijnFlowVariant>(variantProp ?? KOZIJN_FLOW_VARIANT);
   const [comboDenied, setComboDenied] = useState(false);
+  const [blocks, setBlocks] = useState<SaleBlock[]>([]);
 
   useEffect(() => {
     if (init.current === layout.slug) return;
@@ -142,6 +160,7 @@ export function KozijnConfigurator({
       setPrice({ pricesActive: false });
       setPriceFor(query);
       setComboDenied(false);
+      setBlocks([]);
       return;
     }
     const controller = new AbortController();
@@ -152,21 +171,24 @@ export function KozijnConfigurator({
       signal: controller.signal,
     })
       .then(async (response) => {
-        if (!response.ok) return { body: { pricesActive: false } as PriceResponse, denied: false };
+        if (!response.ok) return { body: { pricesActive: false } as PriceResponse, denied: false, blocks: [] as SaleBlock[] };
         const body = (await response.json()) as PriceResponse;
-        return { body, denied: !body.pricesActive };
+        const blocks = body.pricesActive ? [] : readBlocks(body.blocks);
+        return { body, denied: blocks.length > 0, blocks };
       })
       .then((result) => {
         if (controller.signal.aborted) return;
         setPrice(result.body);
         setPriceFor(query);
         setComboDenied(result.denied);
+        setBlocks(result.blocks);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
         setPrice({ pricesActive: false });
         setPriceFor(query);
         setComboDenied(false);
+        setBlocks([]);
       });
     return () => controller.abort();
   }, [config, layout, pricesActive]);
@@ -209,15 +231,17 @@ export function KozijnConfigurator({
   const flow = flowForStep(config.step);
   const inRange = sizeInRange(layout, config.width, config.height);
   const maatIssues = sizeIssues(layout, config.width, config.height);
-  const combo = combinationIssue(pricesActive, inRange, comboDenied);
+  const combo = combinationIssue(pricesActive, inRange, comboDenied, { blocks, config, layout });
+  const ralMissing = missingRalPlaces(layout, config);
   const sizeOk = stepAllowsNext(config.step, layout, config);
-  const canNext = sizeOk && !combo;
+  const canNext = sizeOk && !combo && ralMissing.length === 0;
   const lines = useMemo(() => summaryLines(config), [config]);
   const pdfHref = `/api/kozijnen/pdf?layout=${encodeURIComponent(layout.slug)}&${serializeConfig(config)}`;
   const share = `${site.origin}${layoutPath(layout)}?${serializeConfig(config)}`;
   const shownPrice = pricesActive ? price : { pricesActive: false as const };
   const priceQuery = serializeConfig(config);
   const priceReady = Boolean(checkoutActive && inRange && price && "totalExcl" in price && priceFor === priceQuery);
+  const quoteInstead = Boolean(checkoutActive && inRange && priceFor === priceQuery && price && !("totalExcl" in price));
   const configKey = kozijnConfigQuery(config);
   const shownAdded = added && cartNoteFor === configKey;
   const shownCartNote = cartNoteFor === configKey ? cartNote : null;
@@ -240,10 +264,11 @@ export function KozijnConfigurator({
     setConfig((current) => applyLaminatedDefault({ ...current, ...partial }, layout));
   }
 
-  function go(next: StepId) {
+  function go(next: StepId, force = false) {
     const forward = flowIndex(next) > flowIndex(config.step);
-    if (forward && !stepAllowsNext(config.step, layout, config)) return;
-    if (forward && combo && next !== "overzicht") return;
+    if (!force && forward && !stepAllowsNext(config.step, layout, config)) return;
+    if (!force && forward && combo && next !== "overzicht") return;
+    if (!force && forward && ralMissing.length > 0 && next !== "overzicht") return;
     if (next !== FLOW[0].steps[0]) setAskResume(false);
     patch({ step: next });
     queueMicrotask(() => focusRef.current?.scrollIntoView({ block: "start" }));
@@ -305,12 +330,26 @@ export function KozijnConfigurator({
     );
   }
 
+  function jump(next: StepId) {
+    go(next, true);
+  }
+
   function StepNav() {
     const prev = adjacentFlow(config.step, -1);
     const next = adjacentFlow(config.step, 1);
     if (!prev && !next) return null;
     return (
-      <div className="mt-8 flex flex-wrap gap-3">
+      <>
+        {next && ralMissing.length > 0 && flow.id !== "kleur" ? (
+          <p className="mt-6 text-[15px] text-kg-navy">
+            Vul een RAL-code in.{" "}
+            <button type="button" className="font-bold underline underline-offset-[3px]" onClick={() => jump("kleur")}>
+              Ga naar stap 5 (Kleur)
+            </button>
+          </p>
+        ) : null}
+        {next ? <ComboNotice issue={combo} id="kozijn-combinatie" onJump={jump} /> : null}
+        <div className="mt-8 flex flex-wrap gap-3">
         {prev ? (
           <button type="button" className={buttonVariants({ variant: "secondary" })} onClick={() => go(prev.steps[0])}>
             Vorige
@@ -321,7 +360,8 @@ export function KozijnConfigurator({
             Volgende
           </button>
         ) : null}
-      </div>
+        </div>
+      </>
     );
   }
 
@@ -350,31 +390,20 @@ export function KozijnConfigurator({
           <SillStep config={config} onChange={patch} />
           <HardwareStep config={config} onChange={patch} />
           <ExtraStep layout={layout} config={config} onChange={patch} />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
         </div>
       );
     }
-    if (id === "kleur") {
-      return (
-        <div className="space-y-6">
-          <ColorStep layout={layout} config={config} onChange={patch} />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
-        </div>
-      );
-    }
+    if (id === "kleur") return <ColorStep layout={layout} config={config} onChange={patch} />;
     if (id === "glas") return <GlassStep config={config} onChange={patch} />;
     if (id === "ventilatie") {
       return (
-        <div className="space-y-6">
-          <VentStep
-            config={config}
-            onChange={(partial) => {
-              patch(partial);
-              if (next) go(next.steps[0]);
-            }}
-          />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
-        </div>
+        <VentStep
+          config={config}
+          onChange={(partial) => {
+            patch(partial);
+            if (next) go(next.steps[0]);
+          }}
+        />
       );
     }
     if (id === "overzicht") {
@@ -390,7 +419,8 @@ export function KozijnConfigurator({
           priceReady={priceReady}
           added={shownAdded}
           cartNote={shownCartNote}
-          combo={combo?.message ?? ""}
+          combo={combo}
+          onJump={jump}
           onQuote={onQuote}
           onAdd={addToCart}
           onCheckout={checkoutNow}
@@ -519,7 +549,9 @@ export function KozijnConfigurator({
             onAdd={addToCart}
             onCheckout={checkoutNow}
             onQuote={openQuote}
-            combo={combo?.message ?? ""}
+            combo={combo}
+            onJump={jump}
+            quoteInstead={quoteInstead}
             calculaties={calculaties}
           />
         </aside>
@@ -538,7 +570,15 @@ export function KozijnConfigurator({
             <p className="font-mono text-[15px]">
               <PriceLine pricesActive={pricesActive} price={shownPrice} />
             </p>
-            {checkoutActive ? (
+            <RalRequestNote layout={layout} config={config} light />
+            {checkoutActive && quoteInstead ? (
+              <div className="mt-1">
+                <button type="button" onClick={openQuote} className="text-[13px] font-bold text-kg-signal underline underline-offset-[3px]">
+                  Offerte aanvragen
+                </button>
+              </div>
+            ) : null}
+            {checkoutActive && !quoteInstead ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <button type="button" disabled={!priceReady} onClick={addToCart} className={buttonVariants({ variant: "signal", size: "sm" })}>
                   {shownAdded ? "Toegevoegd" : "In winkelwagen"}
@@ -578,6 +618,28 @@ export function KozijnConfigurator({
   );
 }
 
+function ComboNotice({
+  issue,
+  id,
+  onJump,
+}: {
+  issue: LimitIssue | null;
+  id?: string;
+  onJump?: (step: StepId) => void;
+}) {
+  if (!issue) return null;
+  return (
+    <LimitAlert
+      id={id}
+      messages={[issue.message]}
+      actions={(issue.links ?? []).map((link) => ({
+        label: link.label,
+        onClick: () => onJump?.(link.stepId),
+      }))}
+    />
+  );
+}
+
 function Preview({
   layout,
   config,
@@ -592,7 +654,9 @@ function Preview({
   onAdd,
   onCheckout,
   onQuote,
-  combo = "",
+  combo = null,
+  onJump,
+  quoteInstead = false,
   calculaties = 0,
 }: {
   layout: Layout;
@@ -608,7 +672,9 @@ function Preview({
   onAdd?: () => void;
   onCheckout?: () => void;
   onQuote?: () => void;
-  combo?: string;
+  combo?: LimitIssue | null;
+  onJump?: (step: StepId) => void;
+  quoteInstead?: boolean;
   calculaties?: number;
 }) {
   const quoteOnly = checkoutActive && price && !("totalExcl" in price);
@@ -621,20 +687,29 @@ function Preview({
       <div className="mt-5 border-t-4 border-kg-signal pt-3 font-mono text-[18px] text-kg-navy">
         <PriceLine pricesActive={pricesActive} price={price} />
       </div>
+      <RalRequestNote layout={layout} config={config} />
       <CalculatieRegel count={calculaties} />
-      {combo ? <LimitAlert messages={[combo]} /> : null}
+      <ComboNotice issue={combo} onJump={onJump} />
       {checkoutActive ? <p className="mt-2 font-mono text-[13px] text-kg-navy">Levertijd {PROFILE.leadTimeWeeks} weken</p> : null}
       {checkoutActive ? (
         <div className="mt-4 grid gap-2">
-          <button type="button" disabled={!priceReady} onClick={onAdd} className={buttonVariants({ variant: "primary", block: true })}>
-            {added ? "Toegevoegd" : "In winkelwagen"}
-          </button>
-          <button type="button" disabled={!priceReady} onClick={onCheckout} className={buttonVariants({ variant: "signal", block: true })}>
-            Afrekenen
-          </button>
-          <button type="button" onClick={onQuote} className={buttonVariants({ variant: "secondary", block: true })}>
-            Vrijblijvende offerte
-          </button>
+          {quoteInstead ? (
+            <button type="button" onClick={onQuote} className={buttonVariants({ variant: "primary", block: true })}>
+              Offerte aanvragen
+            </button>
+          ) : (
+            <>
+              <button type="button" disabled={!priceReady} onClick={onAdd} className={buttonVariants({ variant: "primary", block: true })}>
+                {added ? "Toegevoegd" : "In winkelwagen"}
+              </button>
+              <button type="button" disabled={!priceReady} onClick={onCheckout} className={buttonVariants({ variant: "signal", block: true })}>
+                Afrekenen
+              </button>
+              <button type="button" onClick={onQuote} className={buttonVariants({ variant: "secondary", block: true })}>
+                Vrijblijvende offerte
+              </button>
+            </>
+          )}
           {cartNote ? (
             <p className="text-[14px]">
               {cartNote}{" "}
@@ -655,6 +730,11 @@ function Preview({
 function profileCardName(layout: Layout) {
   if (layout.group === "schuifpuien") return publicProfileName(layout.slug);
   return PROFILE.systemName;
+}
+
+function RalRequestNote({ layout, config, light = false }: { layout: Layout; config: KozijnConfig; light?: boolean }) {
+  if (!activeRalPlaces(layout, config).length) return null;
+  return <p className={cn("mt-2 text-[14px] leading-snug", light ? "text-kg-kalk" : "text-kg-navy")}>{RAL_REQUEST_NOTE}</p>;
 }
 
 function PriceLine({ pricesActive, price }: { pricesActive: boolean; price: PriceResponse | null }) {
@@ -746,12 +826,17 @@ function flowSummary(id: string, layout: Layout, config: KozijnConfig) {
 }
 
 function colorSummary(layout: Layout, config: KozijnConfig) {
+  const places = activeRalPlaces(layout, config);
+  if (places.length) {
+    return places
+      .map((place) => {
+        const code = config.ralCodes[place.key].trim();
+        return code ? `${place.label}: ${code}` : place.label;
+      })
+      .join(", ");
+  }
   const sash = layout.panes.some((pane) => pane.kind !== "vast");
   const ids = [config.frameOut, config.frameIn, ...(sash ? [config.sashOut, config.sashIn] : [])];
-  if (ids.includes("ral")) {
-    const code = config.ralCode.trim();
-    return code ? `RAL naar keuze, op aanvraag (${code})` : "RAL naar keuze, op aanvraag";
-  }
   const names = [...new Set(ids.map((id) => colorLabel(id)))];
   if (names.length === 1) return names[0] ?? "";
   return `${colorLabel(config.frameOut)} buiten, ${colorLabel(config.frameIn)} binnen`;
@@ -1019,28 +1104,37 @@ function ColorStep({
           <ColorSwatches label="Vleugel binnen" value={config.sashIn} onPick={(sashIn) => onChange({ sashIn: sashIn as KozijnConfig["sashIn"] })} />
         </>
       ) : null}
-      {ralOpen(layout, config) ? (
-        <label className="block max-w-md text-[15px]">
-          RAL-code
-          <input
-            value={config.ralCode}
-            maxLength={24}
-            autoComplete="off"
-            placeholder="Bijvoorbeeld 7016"
-            className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-4 font-mono text-[18px]"
-            onChange={(event) => onChange({ ralCode: event.target.value.replace(/[^0-9A-Za-z -]/g, "").slice(0, 24) })}
-          />
-          <span className="mt-2 block text-[14px] leading-snug text-kg-navy">Op aanvraag. De code komt op de offerte, het bedrag niet.</span>
-        </label>
-      ) : null}
+      {activeRalPlaces(layout, config).map((place) => {
+        const code = config.ralCodes[place.key];
+        const missing = !code.trim();
+        const hintId = `kozijn-ral-${place.key}`;
+        return (
+          <label key={place.key} className="block max-w-md text-[15px]">
+            RAL-code, {place.label}
+            <input
+              value={code}
+              maxLength={60}
+              autoComplete="off"
+              placeholder="Bijvoorbeeld 7016"
+              aria-invalid={missing}
+              aria-describedby={missing ? hintId : undefined}
+              className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-4 font-mono text-[18px]"
+              onChange={(event) =>
+                onChange({
+                  ralCodes: { ...config.ralCodes, [place.key]: ralTextOf(event.target.value) },
+                })
+              }
+            />
+            {missing ? (
+              <span id={hintId} className="mt-2 block text-[14px] leading-snug text-kg-navy">
+                Vul een RAL-code in
+              </span>
+            ) : null}
+          </label>
+        );
+      })}
     </div>
   );
-}
-
-function ralOpen(layout: Layout, config: KozijnConfig) {
-  const ids = [config.frameOut, config.frameIn];
-  if (layout.panes.some((pane) => pane.kind !== "vast")) ids.push(config.sashOut, config.sashIn);
-  return ids.includes("ral");
 }
 
 function ColorSwatches({ label, value, onPick }: { label: string; value: string; onPick: (id: string) => void }) {
@@ -1257,6 +1351,7 @@ function Overview({
   added,
   cartNote,
   combo,
+  onJump,
   onQuote,
   onAdd,
   onCheckout,
@@ -1272,7 +1367,8 @@ function Overview({
   priceReady: boolean;
   added: boolean;
   cartNote: string | null;
-  combo: string;
+  combo: LimitIssue | null;
+  onJump: (step: StepId) => void;
   onQuote: (form: FormData) => void;
   onAdd: () => void;
   onCheckout: () => void;
@@ -1294,9 +1390,12 @@ function Overview({
           <VatPrice incl={price.totalIncl} excl={price.totalExcl} />
         </p>
       ) : (
-        <p className="text-[16px] leading-normal">Vrijblijvende offerte aanvragen. Er staat geen bedrag op deze samenstelling.</p>
+        <div className="space-y-2">
+          <p className="text-[16px] leading-normal">Vrijblijvende offerte aanvragen. Er staat geen bedrag op deze samenstelling.</p>
+          {lines.some((line) => line.label === "RAL kleur") ? <p className="text-[15px] leading-normal">{RAL_REQUEST_NOTE}</p> : null}
+        </div>
       )}
-      {combo ? <LimitAlert messages={[combo]} /> : null}
+      <ComboNotice issue={combo} onJump={onJump} />
       {price?.pricesActive ? (
         <div className="flex flex-wrap gap-3">
           <button type="button" className={buttonVariants()} disabled={!priceReady} onClick={onAdd}>

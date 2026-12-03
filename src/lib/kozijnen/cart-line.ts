@@ -1,6 +1,6 @@
 import { PROFILE, publicProfileName } from "./config";
 import { getLayoutBySlug } from "./layouts";
-import { colorLabel, panesFor, parseConfig, serializeConfig, type KozijnConfig } from "./model";
+import { parseConfig, serializeConfig, type KozijnConfig } from "./model";
 import { summaryLines } from "./text";
 
 /** Sleutel zonder de open stap, zodat dezelfde samenstelling één winkelwagenregel blijft. */
@@ -85,14 +85,14 @@ export function kozijnCartLine(config: KozijnConfig, totalExcl: number) {
 }
 
 function colourPhrase(config: KozijnConfig) {
-  const frameOut = colorLabel(config.frameOut);
-  const frameIn = colorLabel(config.frameIn);
+  const lines = summaryLines(config);
+  const value = (label: string) => lines.find((line) => line.label === label)?.value ?? "";
+  const frameOut = value("Kozijn buiten");
+  const frameIn = value("Kozijn binnen");
   const frame = frameOut === frameIn ? frameOut : `buiten ${frameOut}, binnen ${frameIn}`;
-  const layout = getLayoutBySlug(config.layout);
-  const hasSash = layout ? panesFor(layout, config).some((pane) => pane.kind !== "vast") : false;
-  if (!hasSash) return frame;
-  const sashOut = colorLabel(config.sashOut);
-  const sashIn = colorLabel(config.sashIn);
+  const sashOut = value("Vleugel buiten");
+  const sashIn = value("Vleugel binnen");
+  if (!sashOut && !sashIn) return frame;
   if (sashOut === frameOut && sashIn === frameIn) return frame;
   const sash = sashOut === sashIn ? sashOut : `buiten ${sashOut}, binnen ${sashIn}`;
   return `${frame}, vleugel ${sash}`;

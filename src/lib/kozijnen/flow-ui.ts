@@ -1,6 +1,7 @@
+import { colorById, LAMINATED } from "./config";
 import { dimensionMessages } from "./limits/check";
 import type { Layout } from "./layouts";
-import { FLOW, flowForStep, type KozijnConfig, type StepId } from "./model";
+import { FLOW, flowForStep, panesFor, type KozijnConfig, type StepId } from "./model";
 
 export type KozijnFlowVariant = "wizard" | "accordion";
 
@@ -28,9 +29,33 @@ export function adjacentFlow(step: StepId, direction: 1 | -1) {
 
 export type LimitField = "breedte" | "hoogte" | "combinatie";
 
+export type CombinationLink = {
+  stepId: StepId;
+  label: string;
+};
+
 export type LimitIssue = {
   field: LimitField;
   message: string;
+  links?: CombinationLink[];
+};
+
+/** Reden uit de prijs-API. Alleen een id en een korte naam, geen bedrag. */
+export type SaleBlock = {
+  id: string;
+  label: string;
+};
+
+type CombinationPart = {
+  choice: string;
+  place: string;
+  stepNumber: number;
+  stepTitle: string;
+  stepId: StepId | null;
+};
+
+type CombinationConflict = {
+  parts: CombinationPart[];
 };
 
 /** Maatmeldingen, gekoppeld aan het veld waar ze horen. */
@@ -55,13 +80,148 @@ export function issuesForField(issues: LimitIssue[], field: LimitField) {
 
 /**
  * De prijsengine weigert een samenstelling die wel binnen de maten valt.
- * Dat is geen maatfout. De klant kan die combinatie niet afrekenen.
+ * Dat is geen maatfout. De melding noemt de keuzes en de stap waar ze staan.
+ * Zonder redenen blijft de algemene zin staan.
  */
-export function combinationIssue(pricesOn: boolean, inRange: boolean, priceDenied: boolean): LimitIssue | null {
+export function combinationIssue(
+  pricesOn: boolean,
+  inRange: boolean,
+  priceDenied: boolean,
+  detail?: { blocks: SaleBlock[]; config: KozijnConfig; layout: Layout },
+): LimitIssue | null {
   if (!pricesOn || !inRange || !priceDenied) return null;
+  if (!detail || detail.blocks.length === 0) return null;
+  const conflicts = conflictsFromBlocks(detail.blocks, detail.config, detail.layout);
+  if (!conflicts.length) return null;
+  const described = describeCombination(conflicts);
+  if (!described.message) return null;
+  return { field: "combinatie", message: described.message, links: described.links };
+}
+
+function conflictsFromBlocks(blocks: SaleBlock[], config: KozijnConfig, layout: Layout) {
+  return blocks.flatMap((block) => conflictsForBlock(block, config, layout));
+}
+
+function conflictsForBlock(block: SaleBlock, config: KozijnConfig, layout: Layout): CombinationConflict[] {
+  switch (block.id) {
+    case "kleur.ral":
+      return [];
+    case "kleur.vleugel":
+      return sashConflicts(config, layout);
+    case "kleur.ontbreekt":
+      return [frameConflict(config)];
+    case "glas.gelaagd.extra":
+      return [{ parts: [flowPart("glas", LAMINATED.find((item) => item.id === "beide")?.label ?? "Gelaagd aan beide kanten")] }];
+    case "dorpel.laag":
+      return [{ parts: [flowPart("eigenschappen", "Lage dorpel")] }];
+    case "aanslag":
+      return [{ parts: [flowPart("eigenschappen", "Met aanslag")] }];
+    case "hor.inzet":
+      return [{ parts: [flowPart("eigenschappen", "Inzethor")] }];
+    case "hor.plisse":
+      return [{ parts: [flowPart("eigenschappen", "Plisséhor")] }];
+    case "indeling":
+      return [{ parts: [flowPart("vakvulling", layout.title)] }];
+    default:
+      return [{ parts: [{ choice: block.label.trim() || "Deze keuze", place: "", stepNumber: 0, stepTitle: "", stepId: null }] }];
+  }
+}
+
+function sashConflicts(config: KozijnConfig, layout: Layout): CombinationConflict[] {
+  if (!hasSash(layout, config)) return [{ parts: [flowPart("kleur", "Afwijkende vleugelkleur")] }];
+  const conflicts: CombinationConflict[] = [];
+  if (config.sashOut !== config.frameOut) {
+    conflicts.push({
+      parts: [
+        flowPart("kleur", colorById(config.sashOut).name, "Vleugel buiten"),
+        flowPart("kleur", colorById(config.frameOut).name, "Kozijn buiten"),
+      ],
+    });
+  }
+  if (config.sashIn !== config.frameIn) {
+    conflicts.push({
+      parts: [
+        flowPart("kleur", colorById(config.sashIn).name, "Vleugel binnen"),
+        flowPart("kleur", colorById(config.frameIn).name, "Kozijn binnen"),
+      ],
+    });
+  }
+  if (!conflicts.length) return [{ parts: [flowPart("kleur", "Afwijkende vleugelkleur")] }];
+  return conflicts;
+}
+
+function frameConflict(config: KozijnConfig): CombinationConflict {
+  const outside = colorById(config.frameOut).name;
+  const inside = colorById(config.frameIn).name;
+  if (config.frameOut === config.frameIn) {
+    return { parts: [flowPart("kleur", outside, "Kozijn buiten en Kozijn binnen")] };
+  }
   return {
-    field: "combinatie",
-    message: "Deze combinatie is niet mogelijk in de webshop. Kies een andere optie, of vraag een offerte aan.",
+    parts: [flowPart("kleur", outside, "Kozijn buiten"), flowPart("kleur", inside, "Kozijn binnen")],
+  };
+}
+
+function hasSash(layout: Layout, config: KozijnConfig) {
+  return panesFor(layout, config).some((pane) => pane.kind !== "vast");
+}
+
+function flowPart(flowId: string, choice: string, place = ""): CombinationPart {
+  const index = FLOW.findIndex((item) => item.id === flowId);
+  const item = FLOW[index] ?? FLOW[0];
+  return {
+    choice,
+    place,
+    stepNumber: index + 1,
+    stepTitle: item.label,
+    stepId: item.steps[0],
+  };
+}
+
+function choicePhrase(part: CombinationPart) {
+  return part.place ? `${part.choice} (${part.place})` : part.choice;
+}
+
+function stepPhrase(part: CombinationPart) {
+  return `stap ${part.stepNumber} (${part.stepTitle})`;
+}
+
+function conflictSentence(conflict: CombinationConflict) {
+  const parts = conflict.parts.filter((part) => part.choice);
+  const first = parts[0];
+  if (!first) return "";
+  if (parts.length === 1) {
+    const where = first.stepNumber > 0 ? ` in ${stepPhrase(first)}` : "";
+    return `${choicePhrase(first)}${where} kan niet in de webshop.`;
+  }
+  const rest = parts.slice(1);
+  const sameStep = first.stepNumber > 0 && rest.every((part) => part.stepNumber === first.stepNumber && part.stepTitle === first.stepTitle);
+  if (sameStep) {
+    return `${choicePhrase(first)} kan niet samen met ${rest.map(choicePhrase).join(" en ")} uit ${stepPhrase(first)}.`;
+  }
+  const others = rest
+    .map((part) => (part.stepNumber > 0 ? `${choicePhrase(part)} uit ${stepPhrase(part)}` : choicePhrase(part)))
+    .join(" en ");
+  const lead = first.stepNumber > 0 ? `${choicePhrase(first)} in ${stepPhrase(first)}` : choicePhrase(first);
+  return `${lead} kan niet samen met ${others}.`;
+}
+
+function describeCombination(conflicts: CombinationConflict[]) {
+  const sentences = conflicts.map(conflictSentence).filter(Boolean);
+  const steps = new Map<StepId, CombinationPart>();
+  for (const part of conflicts.flatMap((conflict) => conflict.parts)) {
+    if (!part.stepId || part.stepNumber <= 0 || steps.has(part.stepId)) continue;
+    steps.set(part.stepId, part);
+  }
+  const ordered = [...steps.values()].sort((a, b) => a.stepNumber - b.stepNumber);
+  const close =
+    ordered.length === 0
+      ? "Kies een andere optie, of vraag een offerte aan."
+      : ordered.length === 1
+        ? `Kies een andere optie of pas ${stepPhrase(ordered[0])} aan, of vraag een offerte aan.`
+        : "Pas die stappen aan, of vraag een offerte aan.";
+  return {
+    message: [...sentences, close].join(" "),
+    links: ordered.map((part) => ({ stepId: part.stepId as StepId, label: `Ga naar ${stepPhrase(part)}` })),
   };
 }
 

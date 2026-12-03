@@ -224,7 +224,7 @@ export type PriceLine = {
 };
 
 export type PriceResult =
-  | { pricesActive: false }
+  | { pricesActive: false; ralOnRequest?: boolean }
   | { pricesActive: true; lines: PriceLine[]; totalExcl: number; totalIncl: number };
 
 const VAT = 1.21;
@@ -235,7 +235,9 @@ export function pricesFlagActive(env: NodeJS.ProcessEnv = process.env) {
 
 /** Wat de browser mag zien: het eindbedrag, zonder opbouw of inkoop. */
 export function publicPrice(result: PriceResult) {
-  if (!result.pricesActive) return { pricesActive: false as const };
+  if (!result.pricesActive) {
+    return result.ralOnRequest ? { pricesActive: false as const, ralOnRequest: true as const } : { pricesActive: false as const };
+  }
   return { pricesActive: true as const, totalExcl: result.totalExcl, totalIncl: result.totalIncl };
 }
 
@@ -260,9 +262,14 @@ function priced(input: PriceInput, book: PriceBook, includeWithheld: boolean): P
   if (purchase == null) return { pricesActive: false };
   const lines: PriceLine[] = [{ id: "basis", label: "Basis", amountExcl: round2(purchase * factorFor(book.marginPercent)) }];
   let total = purchase * factorFor(book.marginPercent);
+  let ralOnRequest = false;
   for (const id of input.optionIds) {
     const option = book.options.find((item) => item.id === id);
     if (!option || option.amount == null) return { pricesActive: false };
+    if (option.id === "kleur.ral" && option.withheld && !includeWithheld) {
+      ralOnRequest = true;
+      continue;
+    }
     if (option.withheld && !includeWithheld) return { pricesActive: false };
     const extra = extraPurchase(option, input, purchase);
     if (extra == null) return { pricesActive: false };
@@ -270,6 +277,7 @@ function priced(input: PriceInput, book: PriceBook, includeWithheld: boolean): P
     total += selling;
     lines.push({ id, label: option.label, amountExcl: round2(selling) });
   }
+  if (ralOnRequest) return { pricesActive: false, ralOnRequest: true };
   const totalExcl = round2(total);
   return {
     pricesActive: true,
@@ -389,6 +397,33 @@ function factorFor(marginPercent: number) {
 
 function round2(value: number) {
   return Math.round(value * 100) / 100;
+}
+
+export type SaleBlock = {
+  id: string;
+  /** Korte interne naam. Geen bedrag. */
+  label: string;
+};
+
+/**
+ * Waarom de webshop geen bedrag geeft. Een type zonder formule, of een optie
+ * zonder bedrag of met een ingehouden bedrag. Geen euro's in het resultaat.
+ */
+export function saleBlocks(input: PriceInput, book: PriceBook = priceBook): SaleBlock[] {
+  const blocks: SaleBlock[] = [];
+  const seen = new Set<string>();
+  function add(id: string, label: string) {
+    if (seen.has(id)) return;
+    seen.add(id);
+    blocks.push({ id, label });
+  }
+  if (unitPurchase(input, book) == null) add("indeling", "Type");
+  for (const id of input.optionIds) {
+    const option = book.options.find((item) => item.id === id);
+    if (id === "kleur.ral") continue;
+    if (!option || option.amount == null || option.withheld) add(option?.id ?? id, option?.label ?? id);
+  }
+  return blocks;
 }
 
 export function optionIdsFor(config: {
