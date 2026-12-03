@@ -9,6 +9,7 @@ export function KozijnDrawing({
   prefix,
   fit = false,
   plain = false,
+  fitHeight = "6.5rem",
 }: {
   layout: Layout;
   config: KozijnConfig;
@@ -18,6 +19,7 @@ export function KozijnDrawing({
   fit?: boolean;
   /** Keuzekaart: alleen het kozijn, zonder maatlijnen. */
   plain?: boolean;
+  fitHeight?: string;
 }) {
   const box = drawingBox(config, plain);
   const svg = workingDrawingSvg(layout, config, prefix ?? layout.slug, plain);
@@ -28,7 +30,7 @@ export function KozijnDrawing({
         className={fit ? "mx-auto max-w-full" : "w-full"}
         style={
           fit
-            ? { height: "10.5rem", width: `min(100%, calc(10.5rem * ${box.width} / ${box.height}))` }
+            ? { height: fitHeight, width: `min(100%, calc(${fitHeight} * ${box.width} / ${box.height}))` }
             : { aspectRatio: `${Math.round(box.width)} / ${Math.round(box.height)}` }
         }
         dangerouslySetInnerHTML={{ __html: svg }}

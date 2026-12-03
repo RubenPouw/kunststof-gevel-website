@@ -15,7 +15,7 @@ export function DetailPhotoCard({
   onPick?: () => void;
 }) {
   const title = label ?? photo.title;
-  const frame = "aspect-[4/3] w-full overflow-hidden bg-kg-kalk bevel-16";
+  const frame = "h-24 w-full overflow-hidden bg-white";
   const body = (
     <>
       {photo.src ? (
@@ -27,7 +27,7 @@ export function DetailPhotoCard({
             height={photo.height}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
           />
         </span>
       ) : (
@@ -40,7 +40,7 @@ export function DetailPhotoCard({
       {onPick ? <span className="block px-4 pt-3 pb-4 font-mono text-[12px]">{active ? "Gekozen" : "Kies"}</span> : <span className="block h-4" />}
     </>
   );
-  const className = cn("block w-full border-2 bg-white text-left", active ? "border-kg-navy bg-kg-kalk" : "border-kg-lijn");
+  const className = cn("block w-full border-2 border-kg-navy text-left text-kg-navy", active ? "bg-kg-signal" : "bg-white");
   if (!onPick) {
     return <figure className={cn(className, "m-0")}>{body}</figure>;
   }
