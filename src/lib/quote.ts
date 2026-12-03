@@ -39,6 +39,16 @@ export type QuoteEstimate = {
   montage: boolean;
 };
 
+/** Zelfde materiaalband als de categorie- en blogtekst, excl. btw. */
+export const materialIndicationPerM2 = { low: 65, high: 120 } as const;
+
+/**
+ * Montage-indicatie zoals de site die sinds de prijstekst voert.
+ * De oude band 95-140 per m² inclusief montage wordt niet meer getoond.
+ */
+export const montageIndicationCopy =
+  "Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.";
+
 export type QuoteResult =
   | { ok: true; reference: string; estimate: QuoteEstimate }
   | { ok: false; error: string };
@@ -70,8 +80,9 @@ export function validateQuote(input: QuoteInput): string | null {
 }
 
 export function estimateRange(areaM2: number, montage = true): QuoteEstimate {
-  const lowRate = montage ? 95 : 65;
-  const highRate = montage ? 140 : 120;
+  // 95 en 140 blijven alleen in deze berekening. De pagina's tonen ze niet.
+  const lowRate = montage ? 95 : materialIndicationPerM2.low;
+  const highRate = montage ? 140 : materialIndicationPerM2.high;
   return {
     area: areaM2,
     montage,

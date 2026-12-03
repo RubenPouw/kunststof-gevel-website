@@ -126,7 +126,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       },
       {
         q: "Wat kost Keralit per m² of per meter?",
-        a: "De prijs hangt af van het profiel, zoals sponningdeel 143, 167 of 190 mm of potdeksel 177 mm. Je betaalt bij ons per hele lengte, inclusief btw. Het actuele bedrag staat op de [productpagina](/keralit-gevelbekleding), en de calculator rekent je gevel om naar planken. Tel regelwerk, schroeven en afwerkprofielen mee. Die zijn aparte artikelen. Laat je het plaatsen, vraag dan een [montage-offerte](/offerte) aan.",
+        a: "De prijs hangt af van het profiel, zoals sponningdeel 143, 167 of 190 mm of potdeksel 177 mm. Je betaalt bij ons per hele lengte, inclusief btw. Het actuele bedrag staat op de [productpagina](/keralit-gevelbekleding), en de calculator rekent je gevel om naar planken. Tel regelwerk, schroeven en afwerkprofielen mee. Die zijn aparte artikelen. Laat je het plaatsen, vraag dan een [montage-offerte](/projecten#offerte) aan.",
       },
       {
         q: "Welke Keralit kleuren zijn er?",

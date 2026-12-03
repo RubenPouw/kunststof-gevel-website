@@ -4,6 +4,7 @@ import Link from "next/link";
 import { RememberLead } from "@/components/account/remember-lead";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
+import { montageIndicationCopy } from "@/lib/quote";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ export default async function OfferteBedanktPage({
         email={email}
         summary={
           area > 0
-            ? `${area} m² · ${montage ? "inclusief montage" : "materiaal"}`
+            ? `${area} m² · ${montage ? "met montage" : "materiaal"}`
             : "Offerteaanvraag"
         }
       />
@@ -48,13 +49,16 @@ export default async function OfferteBedanktPage({
           Referentie <span className="font-semibold text-kg-ink">{reference}</span>.
           We reageren op werkdagen binnen 24 uur op {email || site.email}.
         </p>
-        {area > 0 ? (
+        {area > 0 && montage ? (
+          <p className="mt-4 bg-kg-kalk px-4 py-3 text-[14px] text-kg-navy">{montageIndicationCopy}</p>
+        ) : null}
+        {area > 0 && !montage && low > 0 && high > 0 ? (
           <p className="mt-4 bg-kg-offwhite px-4 py-3 text-[14px]">
-            Indicatie {montage ? "inclusief montage" : "voor materiaal"} voor {area} m²:{" "}
-            <strong className="font-heading text-[22px] font-bold">
-              {formatPrice(low)} – {formatPrice(high)}
-            </strong>
-            . Dit is geen offerte; de vaste prijs volgt na opname.
+            Indicatie voor materiaal voor {area} m²:{" "}
+            <strong className="font-mono text-[22px] font-medium">
+              {formatPrice(low)} tot {formatPrice(high)}
+            </strong>{" "}
+            excl. btw. Dit is geen offerte. De vaste prijs volgt na opname.
           </p>
         ) : null}
         <div className="mt-8 flex flex-wrap gap-3">

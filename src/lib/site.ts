@@ -206,7 +206,7 @@ export const businessPoints = [
 export const faqs = [
   {
     q: "Wat kost kunststof gevelbekleding per m², en wat zit in die prijs?",
-    a: "De prijs hangt af van het profiel, de kleur en het merk. Op de [productpagina's](/gevelbekleding) staat de prijs van de hele lengte, inclusief btw. De calculator op die pagina rekent uw gevelvlak om naar het aantal panelen. Startprofielen, hoeken, eindprofielen en schroeven bestelt u er los bij. Montage zit daar niet bij: daarvoor vraagt u een [montage-offerte](/offerte) aan.",
+    a: "De prijs hangt af van het profiel, de kleur en het merk. Op de [productpagina's](/gevelbekleding) staat de prijs van de hele lengte, inclusief btw. De calculator op die pagina rekent uw gevelvlak om naar het aantal panelen. Startprofielen, hoeken, eindprofielen en schroeven bestelt u er los bij. Montage zit daar niet bij: daarvoor vraagt u een [montage-offerte](/projecten#offerte) aan.",
   },
   {
     q: "Hoe lang gaat kunststof gevelbekleding mee, en welke garantie hoort erbij?",
@@ -226,7 +226,7 @@ export const faqs = [
   },
   {
     q: "Kan ik kunststof gevelbekleding zelf monteren?",
-    a: "Ja, een handige klusser kan het zelf, mits u de [montage-uitleg](/blog/montage-kunststof-gevelbekleding) van het merk volgt. De kritieke punten zijn een vlak regelwerk, een doorlopende ventilatiespouw en ruimte voor uitzetting. Gebruik de hulpprofielen van hetzelfde merk, want een hoek van een ander systeem past niet. Schroef niet vast in een te krap gat. Wilt u het laten plaatsen, vraag dan een [montage-offerte](/offerte) aan.",
+    a: "Ja, een handige klusser kan het zelf, mits u de [montage-uitleg](/blog/montage-kunststof-gevelbekleding) van het merk volgt. De kritieke punten zijn een vlak regelwerk, een doorlopende ventilatiespouw en ruimte voor uitzetting. Gebruik de hulpprofielen van hetzelfde merk, want een hoek van een ander systeem past niet. Schroef niet vast in een te krap gat. Wilt u het laten plaatsen, vraag dan een [montage-offerte](/projecten#offerte) aan.",
   },
   {
     q: "Isoleert kunststof gevelbekleding?",

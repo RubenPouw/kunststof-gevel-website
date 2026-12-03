@@ -1,5 +1,10 @@
+import Link from "next/link";
+
 import { QuoteForm } from "@/components/quote-form";
-import { montageQuoteNote, type MontageQuoteDraft } from "@/lib/montage-quote";
+import { buttonVariants } from "@/components/ui/button";
+import { MATERIAL_QUOTE_PATH, montageQuoteNote, type MontageQuoteDraft } from "@/lib/montage-quote";
+import { montageIndicationCopy } from "@/lib/quote";
+import { cn } from "@/lib/utils";
 
 export function MontageQuoteCard({
   idPrefix,
@@ -26,13 +31,19 @@ export function MontageQuoteCard({
           {heading}
         </Heading>
         <p className="mt-3 max-w-xl text-[16px] leading-normal text-kg-text-2">
-          Onze vakmensen (Cavemen) monteren gevelbekleding en kozijnen. U kunt het vinkje uitzetten als u alleen materiaal wilt.
+          Onze vakmensen (Cavemen) monteren gevelbekleding en kozijnen. {montageIndicationCopy}
         </p>
+        <p className="mt-4 text-[15px] font-semibold">Liever alleen materiaal?</p>
+        <Link
+          href={MATERIAL_QUOTE_PATH}
+          className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "mt-3 inline-flex")}
+        >
+          Naar de materiaal-offerte
+        </Link>
         <div className="mt-8">
           {ready ? (
             <QuoteForm
               idPrefix={idPrefix}
-              defaultMontage
               plain
               montageExtras
               initialArea={draft?.areaM2 ?? ""}

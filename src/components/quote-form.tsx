@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { submitQuote, type QuoteActionState } from "@/app/offerte/actions";
 import { buttonVariants } from "@/components/ui/button";
 import { useLeadDefaults } from "@/lib/account";
 import { formatPrice } from "@/lib/format";
-import { FRAME_REMOVAL_OPTIONS, MONTAGE_PARTS, type MontagePart } from "@/lib/montage-quote";
+import { FRAME_REMOVAL_OPTIONS, MONTAGE_PARTS, MONTAGE_REQUEST_PATH, type MontagePart } from "@/lib/montage-quote";
 import { photoError } from "@/lib/quote-photos";
 import { estimateRange, quoteProfiles } from "@/lib/quote";
 import { site } from "@/lib/site";
@@ -19,7 +20,6 @@ const initialState: QuoteActionState = { error: null };
 
 export function QuoteForm({
   idPrefix = "quote",
-  defaultMontage = true,
   plain = false,
   initialArea = "",
   initialMessage = "",
@@ -28,14 +28,12 @@ export function QuoteForm({
   montageExtras = false,
 }: {
   idPrefix?: string;
-  /** Montage staat aan. De bezoeker kan het uitvinken. */
-  defaultMontage?: boolean;
   /** Zonder eigen kader, als het formulier al in een kaart staat. */
   plain?: boolean;
   initialArea?: string;
   initialMessage?: string;
   initialParts?: readonly MontagePart[];
-  /** Vaste indicatie uit de winkelwagen. Vervangt de bandbreedte. */
+  /** Vaste indicatie uit de winkelwagen. Vervangt de algemene montagezin. */
   indicativeNote?: string;
   /** Foto's en de keuze waar het om gaat. Alleen op de montage-offerte. */
   montageExtras?: boolean;
@@ -43,10 +41,9 @@ export function QuoteForm({
   const defaults = useLeadDefaults();
   return (
     <QuoteFields
-      key={`${idPrefix}-${defaults.email || "gast"}-${defaultMontage ? "montage" : "materiaal"}-${initialArea}-${initialMessage.length}-${initialParts.join(",")}`}
+      key={`${idPrefix}-${defaults.email || "gast"}-${montageExtras ? "montage" : "materiaal"}-${initialArea}-${initialMessage.length}-${initialParts.join(",")}`}
       defaults={defaults}
       idPrefix={idPrefix}
-      defaultMontage={defaultMontage}
       plain={plain}
       initialArea={initialArea}
       initialMessage={initialMessage}
@@ -60,7 +57,6 @@ export function QuoteForm({
 function QuoteFields({
   defaults,
   idPrefix,
-  defaultMontage,
   plain,
   initialArea,
   initialMessage,
@@ -70,7 +66,6 @@ function QuoteFields({
 }: {
   defaults: { name: string; email: string; phone: string };
   idPrefix: string;
-  defaultMontage: boolean;
   plain: boolean;
   initialArea: string;
   initialMessage: string;
@@ -84,7 +79,6 @@ function QuoteFields({
   const [phone, setPhone] = useState(defaults.phone);
   const [areaM2, setAreaM2] = useState(initialArea);
   const [message, setMessage] = useState(initialMessage);
-  const [montage, setMontage] = useState(defaultMontage);
   const [parts, setParts] = useState<MontagePart[]>([...initialParts]);
   const [colour, setColour] = useState("");
   const [frameCount, setFrameCount] = useState("");
@@ -97,13 +91,9 @@ function QuoteFields({
   const fieldId = (name: string) => `${idPrefix}-${name}`;
 
   const area = Number(areaM2.replace(",", "."));
-  const liveEstimate = Number.isFinite(area) && area >= 1 ? estimateRange(area, montage) : null;
+  const liveEstimate =
+    !montageExtras && Number.isFinite(area) && area >= 1 ? estimateRange(area, false) : null;
   const kozijnenOn = parts.includes("Kozijnen");
-  const montageHint = montageExtras
-    ? "Geldt voor gevel en kozijnen, en voor de dakrand als die chip aan staat. Uitvinken als u alleen materiaal wilt."
-    : indicativeNote
-      ? "Uitvinken als u alleen materiaal wilt."
-      : "Uitvinken als u alleen materiaal wilt. De bandbreedte past mee.";
 
   function writeInputFiles(next: File[]) {
     const input = photoInput.current;
@@ -155,6 +145,7 @@ function QuoteFields({
       }}
     >
       {montageExtras ? <input type="hidden" name="montageExtras" value="1" /> : null}
+      <input type="hidden" name="wantsMontage" value={montageExtras ? "ja" : "nee"} />
       {parts.map((part) => (
         <input key={part} type="hidden" name="parts" value={part} />
       ))}
@@ -251,7 +242,6 @@ function QuoteFields({
             </fieldset>
           </div>
         ) : null}
-        {montageExtras ? <MontageCheck id={fieldId("montage")} montage={montage} onChange={setMontage} hint={montageHint} label="Montage door Cavemen" /> : null}
         <Field label="Profiel" htmlFor={fieldId("profile")}>
           <select id={fieldId("profile")} name="profile" defaultValue="Nog niet zeker" className={fieldClass}>
             {quoteProfiles.map((option) => (
@@ -315,9 +305,7 @@ function QuoteFields({
               </div>
             ) : null}
           </>
-        ) : (
-          <MontageCheck id={fieldId("montage")} montage={montage} onChange={setMontage} hint={montageHint} label="Inclusief montage in de offerte" />
-        )}
+        ) : null}
         <div className="sm:col-span-2">
           <Field label={montageExtras ? "Notities" : "Toelichting (optioneel)"} htmlFor={fieldId("message")}>
             <textarea
@@ -429,8 +417,8 @@ function QuoteFields({
         <p className="mt-5 bg-kg-kalk px-4 py-3 text-[14px] text-kg-navy">{indicativeNote}</p>
       ) : liveEstimate ? (
         <p className="mt-5 bg-kg-offwhite px-4 py-3 text-[14px]">
-          Indicatie {liveEstimate.montage ? "inclusief montage" : "materiaal"}:{" "}
-          <strong className="font-heading text-[22px] font-bold">
+          Indicatie materiaal, excl. btw:{" "}
+          <strong className="font-mono text-[22px] font-medium">
             {formatPrice(liveEstimate.low)} tot {formatPrice(liveEstimate.high)}
           </strong>
         </p>
@@ -462,41 +450,14 @@ function QuoteFields({
           ) : null}
         </p>
       </div>
+      {montageExtras ? null : (
+        <p className="mt-4 text-[14px]">
+          <Link href={MONTAGE_REQUEST_PATH} className="font-medium underline underline-offset-4">
+            Liever met montage? Vraag een montage-offerte aan
+          </Link>
+        </p>
+      )}
     </form>
-  );
-}
-
-function MontageCheck({
-  id,
-  montage,
-  onChange,
-  hint,
-  label,
-}: {
-  id: string;
-  montage: boolean;
-  onChange: (value: boolean) => void;
-  hint: string;
-  label: string;
-}) {
-  return (
-    <div className="sm:col-span-2">
-      <label className="flex items-start gap-3 text-[15px]" htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
-          name="wantsMontage"
-          value="ja"
-          checked={montage}
-          onChange={(event) => onChange(event.target.checked)}
-          className="mt-1 size-4 accent-[var(--kg-navy)]"
-        />
-        <span>
-          {label}
-          <span className="mt-1 block text-[13px] text-[var(--color-text-muted)]">{hint}</span>
-        </span>
-      </label>
-    </div>
   );
 }
 

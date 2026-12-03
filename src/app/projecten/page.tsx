@@ -25,12 +25,12 @@ const steps = [
   {
     n: "02",
     title: "Offerte",
-    text: "U ontvangt een offerte voor materiaal, en voor montage als u dat aanvinkt. Prijzen incl. btw. Wij doen ons best binnen 24 uur te reageren.",
+    text: "U ontvangt een offerte voor de montage. Alleen materiaal vraagt u aan via de materiaal-offerte. Wij doen ons best binnen 24 uur te reageren.",
   },
   {
     n: "03",
     title: "Montage",
-    text: "Cavemen plaatst de bekleding. Zelf monteren blijft mogelijk. U zet het vinkje uit als u alleen materiaal wilt.",
+    text: "Cavemen plaatst de bekleding. Alleen materiaal vraagt u apart aan.",
   },
 ] as const;
 
@@ -77,7 +77,7 @@ export default function ProjectenPage() {
               Vraag de montage aan bij het werk dat u ziet.
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-kg-text-2">
-              Stuur de situatie door. Wij rekenen materiaal en montage door. De projecten hieronder komen uit het eigen
+              Stuur de situatie door. Dit formulier is de offerte met montage. De projecten hieronder komen uit het eigen
               archief.
             </p>
           </div>
