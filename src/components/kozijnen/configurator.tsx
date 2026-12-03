@@ -8,6 +8,7 @@ import { ChoiceSketch, type ChoiceSketchKind } from "@/components/kozijnen/choic
 import { DetailPhotoCard } from "@/components/kozijnen/detail-photo";
 import { KozijnDrawing } from "@/components/kozijnen/drawing";
 import { LimitAlert } from "@/components/kozijnen/limit-alert";
+import { InfoTip, TipHeading, TipLegend } from "@/components/kozijnen/info-tip";
 import { KozijnOrderSummary } from "@/components/kozijnen/order-summary";
 import { DETAIL_PHOTOS } from "@/lib/kozijnen/detail-photos";
 import { buttonVariants } from "@/components/ui/button";
@@ -758,6 +759,10 @@ function ProfileStep({
 }) {
   const name = profileCardName(layout);
   return (
+    <div>
+    <TipHeading tip="profiel" className="mb-4">
+      Profiel
+    </TipHeading>
     <button
       type="button"
       aria-pressed="true"
@@ -773,6 +778,7 @@ function ProfileStep({
         <PriceLine pricesActive={pricesActive} price={price} />
       </span>
     </button>
+    </div>
   );
 }
 
@@ -891,7 +897,8 @@ function SizeStep({
   const heightMessages = issuesForField(issues, "hoogte").map((issue) => issue.message);
   return (
     <div>
-      <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">{limitIntro(box, layout.panes)}</p>
+      <TipHeading tip="maat">Buitenwerkse maat</TipHeading>
+      <p className="mt-2 max-w-2xl text-[16px] leading-normal text-kg-navy">{limitIntro(box, layout.panes)}</p>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <div>
           <Field
@@ -981,6 +988,7 @@ function TypeStep({
   const quiet = !layout.chooseSide && !layout.chooseDirection && !layout.chooseActive && layout.fillings.length === 0 && !opens;
   return (
     <div className="space-y-8">
+      <TipHeading tip="indeling">Indeling</TipHeading>
       <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">{publicProfileName(layout.slug)}.</p>
       <div className={choiceGrid}>
         {siblings.map((item) => {
@@ -1014,7 +1022,9 @@ function TypeStep({
       {layout.group === "ramen" && opens ? <p className="text-[16px] leading-normal text-kg-navy">Dit raam draait naar binnen.</p> : null}
       {layout.chooseSide ? (
         <fieldset>
-          <legend className="text-[17px] font-medium">Scharnierzijde, van buiten</legend>
+          <TipLegend tip="scharnier" className="text-[17px] font-medium">
+            Scharnierzijde, van buiten
+          </TipLegend>
           <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-navy">De scharnieren zitten aan de kant die u kiest.</p>
           <div className={cn(choiceGrid, "mt-4")}>
             <ChoiceTile label="Links" note="Scharnieren aan de linkerkant, van buiten gezien." active={config.side === "links"} onPick={() => onChange({ side: "links" })} />
@@ -1024,7 +1034,9 @@ function TypeStep({
       ) : null}
       {layout.chooseDirection ? (
         <fieldset>
-          <legend className="text-[17px] font-medium">Draairichting, van buiten gezien</legend>
+          <TipLegend tip="draairichting" className="text-[17px] font-medium">
+            Draairichting, van buiten gezien
+          </TipLegend>
           <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-navy">Bij een deur kiest u of de vleugel naar binnen of naar buiten draait.</p>
           <div className={cn(choiceGrid, "mt-4")}>
             <ChoiceTile label="Naar binnen" note="De vleugel draait naar de kamer." active={config.direction === "binnen"} onPick={() => onChange({ direction: "binnen" })} />
@@ -1034,7 +1046,15 @@ function TypeStep({
       ) : null}
       {layout.chooseActive ? (
         <fieldset>
-          <legend className="text-[17px] font-medium">{layout.group === "schuifpuien" ? "Schuivend deel" : "Loopdeur"}</legend>
+          {layout.group === "schuifpuien" ? (
+            <TipLegend tip="schuifdeel" className="text-[17px] font-medium">
+              Schuivend deel
+            </TipLegend>
+          ) : (
+            <TipLegend tip="loopdeur" className="text-[17px] font-medium">
+              Loopdeur
+            </TipLegend>
+          )}
           <div className={cn(choiceGrid, "mt-4")}>
             <ChoiceTile
               label="Links"
@@ -1053,7 +1073,9 @@ function TypeStep({
       ) : null}
       {layout.fillings.length ? (
         <fieldset>
-          <legend className="text-[17px] font-medium">Vulling</legend>
+          <TipLegend tip="vulling" className="text-[17px] font-medium">
+            Vulling
+          </TipLegend>
           <div className={cn(choiceGrid, "mt-4")}>
             {layout.fillings.map((id) => (
               <ChoiceTile
@@ -1074,7 +1096,9 @@ function TypeStep({
 function CornerStep({ config, onChange }: { config: KozijnConfig; onChange: (partial: Partial<KozijnConfig>) => void }) {
   return (
     <fieldset>
-      <legend className="text-[17px] font-bold">Hoekuitvoering</legend>
+      <TipLegend tip="hoek" className="text-[17px] font-bold">
+        Hoekuitvoering
+      </TipLegend>
       <div className={cn(choiceGrid, "mt-3")}>
         <ChoiceTile label="Verstek" note="De naad loopt schuin over de hoek." art="verstek" active={config.corner === "verstek"} onPick={() => onChange({ corner: "verstek" })} />
         <ChoiceTile label="HVL" note="De profielen komen haaks samen. De naad staat recht." art="hvl" active={config.corner === "hvl"} onPick={() => onChange({ corner: "hvl" })} />
@@ -1095,7 +1119,10 @@ function ColorStep({
   const sash = layout.panes.some((pane) => pane.kind !== "vast");
   return (
     <div className="space-y-6">
-      <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
+      <div className="flex items-start gap-2">
+        <InfoTip tip="kleur" className="mt-0.5" />
+        <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
+      </div>
       <ColorSwatches label="Kozijn buiten" value={config.frameOut} onPick={(frameOut) => onChange({ frameOut: frameOut as KozijnConfig["frameOut"] })} />
       <ColorSwatches label="Kozijn binnen" value={config.frameIn} onPick={(frameIn) => onChange({ frameIn: frameIn as KozijnConfig["frameIn"] })} />
       {sash ? (
@@ -1108,10 +1135,15 @@ function ColorStep({
         const code = config.ralCodes[place.key];
         const missing = !code.trim();
         const hintId = `kozijn-ral-${place.key}`;
+        const fieldId = `kozijn-ral-veld-${place.key}`;
         return (
-          <label key={place.key} className="block max-w-md text-[15px]">
-            RAL-code, {place.label}
+          <div key={place.key} className="block max-w-md text-[15px]">
+            <span className="flex items-center gap-1.5">
+              <label htmlFor={fieldId}>RAL-code, {place.label}</label>
+              <InfoTip tip="ral" />
+            </span>
             <input
+              id={fieldId}
               value={code}
               maxLength={60}
               autoComplete="off"
@@ -1130,7 +1162,7 @@ function ColorStep({
                 Vul een RAL-code in
               </span>
             ) : null}
-          </label>
+          </div>
         );
       })}
     </div>
@@ -1179,7 +1211,9 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
   return (
     <div className="space-y-12">
       <fieldset>
-        <legend className="text-[17px] font-medium">Isolatie</legend>
+        <TipLegend tip="glas" className="text-[17px] font-medium">
+          Isolatie
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-4")}>
           <DetailPhotoCard photo={DETAIL_PHOTOS.hrpp} label="HR++" note="Dubbel isolatieglas." active={config.glass === "hrpp"} onPick={() => onChange({ glass: "hrpp" })} />
           <DetailPhotoCard
@@ -1192,7 +1226,9 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-medium">Afstandhouder</legend>
+        <TipLegend tip="afstandhouder" className="text-[17px] font-medium">
+          Afstandhouder
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-4")}>
           <ChoiceTile label="Standaard" note="Aluminium of grijs, de gewone afstandhouder." active={config.spacer === "standaard"} onPick={() => onChange({ spacer: "standaard" })} />
           <DetailPhotoCard
@@ -1204,7 +1240,9 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-medium">Onderkant van het glas</legend>
+        <TipLegend tip="laag-glas" className="text-[17px] font-medium">
+          Onderkant van het glas
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-4")}>
           {LOW_GLASS.map((item) => (
             <ChoiceTile
@@ -1218,7 +1256,9 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-medium">Gelaagd</legend>
+        <TipLegend tip="gelaagd" className="text-[17px] font-medium">
+          Gelaagd
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-4")}>
           {LAMINATED.map((item) => (
             <ChoiceTile
@@ -1241,7 +1281,9 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
 function VentStep({ config, onChange }: { config: KozijnConfig; onChange: (partial: Partial<KozijnConfig>) => void }) {
   return (
     <fieldset>
-      <legend className="sr-only">Ventilatie</legend>
+      <TipLegend tip="ventilatie" className="mb-3 text-[17px] font-medium">
+        Ventilatie
+      </TipLegend>
       <div className={choiceGrid}>
         <ChoiceTile label="Geen rooster" note="Het kader blijft dicht aan de bovenkant." active={config.vent === "geen"} onPick={() => onChange({ vent: "geen" })} />
         <DetailPhotoCard
@@ -1261,14 +1303,18 @@ function SillStep({ config, onChange }: { config: KozijnConfig; onChange: (parti
   return (
     <div className="space-y-8">
       <fieldset>
-        <legend className="text-[17px] font-bold">Aansluiting</legend>
+        <TipLegend tip="aansluiting" className="text-[17px] font-bold">
+          Aansluiting
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-3")}>
           <ChoiceTile label="Stomp" note="Het kader sluit zonder aanslag." art="stomp" active={config.rebate === "stomp"} onPick={() => onChange({ rebate: "stomp" })} />
           <ChoiceTile label="Met aanslag" note="Het kader heeft een aanslag." art="aanslag" active={config.rebate === "aanslag"} onPick={() => onChange({ rebate: "aanslag" })} />
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-bold">Onderdorpel</legend>
+        <TipLegend tip="dorpel" className="text-[17px] font-bold">
+          Onderdorpel
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-3")}>
           <ChoiceTile label="Doorlopend kunststof" note="Onderdorpel in hetzelfde profiel." art="dorpel-doorlopend" active={config.sill === "doorlopend"} onPick={() => onChange({ sill: "doorlopend" })} />
           <ChoiceTile label="Lage dorpel" note="Een lagere dorpel. De uitvoering volgt in de offerte." art="dorpel-laag" active={config.sill === "laag"} onPick={() => onChange({ sill: "laag" })} />
@@ -1282,7 +1328,9 @@ function HardwareStep({ config, onChange }: { config: KozijnConfig; onChange: (p
   return (
     <div className="space-y-8">
       <fieldset>
-        <legend className="text-[17px] font-bold">Hang- en sluitwerk</legend>
+        <TipLegend tip="beslag" className="text-[17px] font-bold">
+          Hang- en sluitwerk
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-3")}>
           <ChoiceTile label="Zwaarder beslag" note="Dit vragen we standaard aan." art="beslag-zwaar" active={config.hardware === "zwaar"} onPick={() => onChange({ hardware: "zwaar" })} />
           <ChoiceTile label="Basis" note="Het lichtere hang- en sluitwerk." art="beslag-basis" active={config.hardware === "basis"} onPick={() => onChange({ hardware: "basis" })} />
@@ -1292,7 +1340,9 @@ function HardwareStep({ config, onChange }: { config: KozijnConfig; onChange: (p
         We vragen het zwaardere beslag aan. Een keurmerk zetten we er pas bij als de leverancier dat voor dit profiel bevestigt.
       </p>
       <fieldset>
-        <legend className="text-[17px] font-bold">Kruk</legend>
+        <TipLegend tip="kruk" className="text-[17px] font-bold">
+          Kruk
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-3")}>
           <ChoiceTile label="Standaard" note="De gewone kruk, zonder slot." art="kruk" active={config.handle === "standaard"} onPick={() => onChange({ handle: "standaard" })} />
           <ChoiceTile label="Afsluitbaar" note="De kruk kan op slot." art="kruk-slot" active={config.handle === "afsluitbaar"} onPick={() => onChange({ handle: "afsluitbaar" })} />
@@ -1324,7 +1374,9 @@ function ExtraStep({
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="text-[17px] font-bold">Hor</legend>
+        <TipLegend tip="hor" className="text-[17px] font-bold">
+          Hor
+        </TipLegend>
         <div className={cn(choiceGrid, "mt-3")}>
           <ChoiceTile label="Geen hor" note="Geen hor bij dit kozijn." art="hor-geen" active={config.screen === "geen"} onPick={() => onChange({ screen: "geen" })} />
           <ChoiceTile label="Inzethor" note="Vraagt u mee in de offerte." art="hor-inzet" active={config.screen === "inzet"} onPick={() => onChange({ screen: "inzet" })} />
