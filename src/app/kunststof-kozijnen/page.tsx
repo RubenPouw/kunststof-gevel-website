@@ -5,18 +5,34 @@ import { KozijnFaqs, KozijnLinks } from "@/components/kozijnen/links";
 import { buttonVariants } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { categoryPath, pageSeo } from "@/data/seo/category-pages";
-import { hubCopy } from "@/lib/kozijnen/content";
+import { hubCopy, hubProfileImage } from "@/lib/kozijnen/content";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { GROUPS, allLayouts, layoutPath } from "@/lib/kozijnen/layouts";
 import { defaultConfig } from "@/lib/kozijnen/model";
-import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo/schema";
+import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd } from "@/lib/seo/schema";
 
 export const revalidate = 3600;
 
+const title = pageSeo.kozijnen.title;
+const description = hubCopy.description;
+const path = pageSeo.kozijnen.path;
+
 export const metadata = {
-  title: { absolute: pageSeo.kozijnen.title },
-  description: hubCopy.description,
-  alternates: { canonical: pageSeo.kozijnen.path },
+  title: { absolute: title },
+  description,
+  alternates: { canonical: path },
+  openGraph: {
+    title,
+    description,
+    url: path,
+    images: [{ url: hubProfileImage.src, alt: hubProfileImage.alt }],
+  },
+  twitter: {
+    card: "summary_large_image" as const,
+    title,
+    description,
+    images: [hubProfileImage.src],
+  },
 };
 
 export default function KozijnenHubPage() {
@@ -28,6 +44,13 @@ export default function KozijnenHubPage() {
           { name: "Kunststof kozijnen", path: "/kunststof-kozijnen" },
         ])}
       />
+      <JsonLd
+        data={webPageJsonLd({
+          name: pageSeo.kozijnen.h1,
+          description,
+          path,
+        })}
+      />
       <JsonLd data={faqJsonLd(hubCopy.faqs)} />
       <header className="bg-white">
         <div className="container-kg grid items-start gap-6 py-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(200px,280px)] lg:gap-x-10 lg:py-8">
@@ -36,7 +59,7 @@ export default function KozijnenHubPage() {
               <Link href="/" className="text-kg-navy underline underline-offset-[3px] hover:text-kg-navy">
                 Home
               </Link>
-              {" / Kozijnen"}
+              {" / Kunststof kozijnen"}
             </p>
             <nav aria-label="Kozijnen" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[15px] font-medium">
               {GROUPS.map((group) => (
@@ -56,24 +79,20 @@ export default function KozijnenHubPage() {
             </nav>
             <p className="kicker mt-5">{PROFILE.name}</p>
             <h1 className="display-plp mt-2 max-w-3xl">{pageSeo.kozijnen.h1}</h1>
-            <p className="mt-3 max-w-2xl text-[17px] leading-normal text-kg-text-2">
-              Ramen en deuren in één profiel. U stelt het kozijn samen op buitenwerkse maat. De prijs staat bij de samenstelling, inclusief btw.
-            </p>
+            <p className="mt-3 max-w-2xl text-[17px] leading-normal text-kg-text-2">{hubCopy.lead}</p>
           </div>
           <div className="bevel-16 border border-kg-lijn bg-white p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <img
-              src="/kozijnen/doorsnede.webp"
-              alt="Doorsnede van een kunststof kozijn"
+              src={hubProfileImage.src}
+              alt={hubProfileImage.alt}
               width={800}
               height={800}
               className="mx-auto h-auto max-h-[200px] w-full object-contain lg:max-h-[240px]"
             />
           </div>
           <div className="kg-soft-card max-w-2xl p-5 lg:col-start-1 lg:row-start-2">
-            <h2 className="text-[22px] font-bold tracking-[-0.03em]">Prijs</h2>
-            <p className="mt-3 text-[16px] leading-normal text-kg-text-2">
-              De prijs in de configurator is inclusief btw. De schakelaar bovenaan zet hem op excl. btw. De aanvraag eindigt in een vrijblijvende offerte. Levertijd 4 weken.
-            </p>
+            <h2 className="text-[22px] font-bold tracking-[-0.03em]">{hubCopy.priceHeading}</h2>
+            <p className="mt-3 text-[16px] leading-normal text-kg-text-2">{hubCopy.price}</p>
             <p className="mt-4 flex flex-wrap gap-3">
               {GROUPS.map((group) => (
                 <Link key={group.id} href={group.href} className={buttonVariants({ size: "sm" })}>
@@ -117,7 +136,7 @@ export default function KozijnenHubPage() {
       <section className="bg-white">
         <div className="container-kg py-14">
           <p className="font-mono text-[13px] text-kg-text-2">Kies een indeling</p>
-          <h2 className="mt-2 text-[28px] font-bold tracking-[-0.03em]">Indelingen</h2>
+          <h2 className="mt-2 text-[28px] font-bold tracking-[-0.03em]">{hubCopy.layoutsHeading}</h2>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {allLayouts().map((layout) => (
               <li key={layout.slug}>
@@ -150,7 +169,7 @@ export default function KozijnenHubPage() {
                     {paragraph}
                   </p>
                 ))}
-                {section.heading === "Samen met de gevel" ? (
+                {section.heading === "Kunststof kozijnen samen met de gevel" ? (
                   <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[15px]">
                     <li>
                       <Link href="/gevel-en-kozijnen-renoveren" className="text-kg-signal">

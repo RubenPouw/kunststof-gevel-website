@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { categoryStories, categoryMetadata, categoryViewMetadata } from "../src/data/seo/categories.ts";
 import { categoryPageSeo, categoryPath, categoryRedirectTarget, pageSeo } from "../src/data/seo/category-pages.ts";
 import { getLandingStory } from "../src/data/seo/landings.ts";
-import { categoryMetadata, categoryViewMetadata } from "../src/data/seo/categories.ts";
 import { lookupRedirect } from "../src/lib/seo/redirects.ts";
 import { absoluteUrl, breadcrumbJsonLd, collectionPageJsonLd } from "../src/lib/seo/schema.ts";
 
@@ -120,4 +120,12 @@ test("approved category and legacy redirects land in one hop", () => {
   assert.equal(categoryPageSeo.dakranden.h1, "Kunststof boeidelen en dakranden");
   assert.equal(categoryPageSeo.gevelbekleding.h1, "Gevelbekleding");
   assert.equal(categoryPageSeo.kozijnafwerking.title, "Kozijnafwerking en dagkantafwerking van kunststof");
+  assert.equal(pageSeo.kozijnen.title, "Kunststof kozijnen op maat | Prijs direct berekenen");
+  assert.equal(pageSeo.kozijnen.h1, "Kunststof kozijnen op maat");
+  assert.equal(pageSeo.kozijnen.path, "/kunststof-kozijnen");
+  for (const story of Object.values(categoryStories)) {
+    for (const link of story.links) {
+      if (link.href === "/kunststof-kozijnen") assert.equal(link.label, "Kunststof kozijnen", story.slug);
+    }
+  }
 });

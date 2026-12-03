@@ -38,7 +38,7 @@ export const showroomLinks = [
   { href: "/hpl-plaat", label: "HPL platen" },
   { href: "/sandwichpanelen", label: "Sandwichpanelen" },
   { href: "/kunststof-vensterbank", label: "Vensterbanken" },
-  { href: "/kunststof-kozijnen", label: "Kozijnen" },
+  { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
   { href: "/staalaanvraag", label: "Gratis kleurstalen" },
   { href: "/projecten", label: "Projecten" },
   { href: "/offerte", label: "Offerte" },

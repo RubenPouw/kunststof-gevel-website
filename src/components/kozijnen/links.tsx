@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { RichText } from "@/components/seo/article";
+
 const LINKS = [
   { href: "/gevelbekleding", label: "Gevelbekleding", note: "Panelen in dezelfde kleurlijn" },
   { href: "/boeidelen", label: "Dakranden", note: "Boei, hoek en daktrim" },
@@ -36,7 +38,9 @@ export function KozijnFaqs({ faqs }: { faqs: { q: string; a: string }[] }) {
       {faqs.map((faq) => (
         <div key={faq.q} className="kg-soft-card p-4 text-kg-navy">
           <dt className="font-medium">{faq.q}</dt>
-          <dd className="mt-2 text-[15px] leading-normal text-kg-text-2">{faq.a}</dd>
+          <dd className="mt-2 text-[15px] leading-normal text-kg-text-2 [&_a]:underline [&_a]:underline-offset-[3px]">
+            <RichText text={faq.a} />
+          </dd>
         </div>
       ))}
     </dl>

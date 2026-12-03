@@ -4,27 +4,37 @@ import type { KozijnGroup, Layout } from "./layouts";
 export type CopyBlock = { heading: string; paragraphs: string[] };
 export type CopyFaq = { q: string; a: string };
 
+/** Doorsnede op de hub, ook als sociale afbeelding. */
+export const hubProfileImage = {
+  src: "/kozijnen/doorsnede.webp",
+  alt: "Doorsnede van het profiel van onze kunststof kozijnen",
+} as const;
+
 export const hubCopy = {
   title: "Kunststof kozijnen op maat",
   description:
-    `Kunststof ramen en deuren in ${PROFILE.name}. Een 2-delige schuifpui is een ${SLIDING_NAME}. Zelf samenstellen en een vrijblijvende offerte aanvragen, zonder account.`,
-  lead: `Ramen en deuren: ${PROFILE.name}. Een 2-delige schuifpui: ${SLIDING_NAME}. Een 4-delige pui rekenen we in de offerte. U stelt het kozijn samen op buitenwerkse maat. De prijs staat bij de samenstelling, inclusief btw. De configurator eindigt in een vrijblijvende offerte.`,
+    "Kunststof kozijnen op maat: ramen, deuren en schuifpuien. U ziet de prijs incl. btw in de configurator en vraagt een vrijblijvende offerte aan.",
+  lead: "Kunststof kozijnen stelt u zelf samen op buitenwerkse maat. Ramen en deuren zitten in één profiel. De prijs ziet u bij de samenstelling, inclusief btw.",
+  priceHeading: "Prijs van kunststof kozijnen",
+  price:
+    "De prijs hangt af van de maat, de indeling, het glas, de kleur en de opties. U ziet die prijs in de configurator, inclusief btw. De schakelaar bovenaan zet hem op excl. btw. Een prijs per m² staat niet op deze pagina, omdat dezelfde buitenwerkse maat met een andere indeling of ander glas een ander bedrag is. U vraagt een vrijblijvende offerte aan. Direct afrekenen kan nog niet. Levertijd 4 weken.",
+  layoutsHeading: "Indelingen voor kunststof kozijnen",
   sections: [
     {
-      heading: "Waarom één profiel",
+      heading: "Profiel van onze kunststof kozijnen",
       paragraphs: [
-        `Ramen en deuren delen één kader: ${PROFILE.name}. ${profileSpecSentence()} Een 2-delige schuifpui is een ander systeem, de ${SLIDING_NAME}. Een 4-delige pui vragen we als offerte aan.`,
+        `Kunststof kozijnen delen één kader: ${PROFILE.name}. ${profileSpecSentence()} Een 2-delige schuifpui is een ander systeem, de ${SLIDING_NAME}. Een 4-delige pui vragen we als offerte aan.`,
       ],
     },
     {
-      heading: "Samen met de gevel",
+      heading: "Kunststof kozijnen samen met de gevel",
       paragraphs: [
         "Antraciet op het kozijn en antraciet op de gevel zijn niet vanzelf dezelfde folie. Bestel een kleurstaal van de gevelbekleding en leg die naast de kozijnkleur in de aanvraag. Dakrand en vensterbank lopen in dezelfde lijn mee.",
         "Het kozijn, de bank en de gevel hoeven niet in één winkelwagen. Ze kunnen wel in één gesprek, met dezelfde kleur als vertrekpunt. Montage door Cavemen kan voor de gevel en de kozijnen, in één offerte.",
       ],
     },
     {
-      heading: "Van maat tot offerte",
+      heading: "Kunststof kozijnen samenstellen: van maat tot offerte",
       paragraphs: [
         "U vult de buitenwerkse breedte en hoogte in. De configurator zegt meteen of die maat gemaakt kan worden. Een grotere maat bestelt u niet online. Neem contact op voor grotere maten.",
         "Daarna profiel, vakvulling, eigenschappen, kleur, glas en ventilatie. De tekening schaalt mee. De link in de adresbalk is te delen. Een account is niet nodig.",
@@ -33,20 +43,32 @@ export const hubCopy = {
   ] as CopyBlock[],
   faqs: [
     {
-      q: "Kan ik een kozijn direct betalen?",
-      a: "Nog niet. De checkout via een Shopify-conceptbestelling is voorbereid en staat uit. U vraagt een vrijblijvende offerte aan.",
+      q: "Kan ik kunststof kozijnen direct betalen?",
+      a: "Nog niet. Direct afrekenen staat uit. U vraagt een vrijblijvende offerte aan.",
     },
     {
-      q: "Welke indelingen zitten erin?",
+      q: "Welke indelingen hebben jullie kunststof kozijnen?",
       a: "Vaste ramen, draairamen, draaikiepramen en combinaties. Schuifpuien in twee of vier delen. Achterdeuren en tuindeuren, enkel en dubbel.",
     },
     {
-      q: "Meten jullie in?",
+      q: "Meten jullie kunststof kozijnen in?",
       a: "U meet zelf met de meetinstructie. Wij maken het kozijn op maat en leveren het. Montage door Cavemen kan, alleen of samen met de gevel. Zelf plaatsen blijft mogelijk.",
     },
     {
-      q: "Staat er hang- en sluitwerk op?",
+      q: "Zit er hang- en sluitwerk op de kunststof kozijnen?",
       a: "Ja. We vragen standaard het zwaardere beslag aan. Een keurmerk zetten we er pas bij als de leverancier dat voor dit profiel bevestigt.",
+    },
+    {
+      q: "Wat kosten kunststof kozijnen?",
+      a: "De prijs hangt af van de maat, de indeling, het glas, de kleur en de opties. U ziet die in de configurator, inclusief btw. Een prijs per m² staat niet op deze pagina, omdat dezelfde buitenwerkse maat met een andere indeling of ander glas een ander bedrag is. De aanvraag is een vrijblijvende offerte.",
+    },
+    {
+      q: "Kan ik kunststof kozijnen online bestellen?",
+      a: "U stelt het kozijn online samen en vraagt een vrijblijvende offerte aan. Direct afrekenen kan nog niet. Een grotere maat dan de configurator toelaat, bestelt u niet online. Neem dan contact op.",
+    },
+    {
+      q: "Krijg ik subsidie op kunststof kozijnen?",
+      a: "Dat vraagt u zelf aan. Wij regelen de subsidie niet. De specificatie van het kozijn leveren we mee zodra die vaststaat. De ISDE is de landelijke subsidie voor isolatie. Glas en soms kozijnen kunnen daaronder vallen. De voorwaarden wijzigt het Rijk. We noemen hier geen bedrag. Lees [Subsidie en isolatie](/kunststof-kozijnen/kennisbank/subsidie-en-isolatie).",
     },
   ] as CopyFaq[],
 };
