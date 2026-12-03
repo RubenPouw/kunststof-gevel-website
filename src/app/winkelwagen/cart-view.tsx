@@ -16,6 +16,7 @@ import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { deliveryIndication } from "@/lib/lead-time";
 import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { kozijnCartDetails } from "@/lib/kozijnen/cart-line";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { montageOverviewLabel } from "@/lib/montage-choice";
 import { site } from "@/lib/site";
@@ -112,7 +113,7 @@ export function CartView({
                   return (
                     <li
                       key={line.variantSku}
-                      className="grid items-center gap-3 border-b border-kg-lijn py-4 sm:grid-cols-[2fr_0.7fr_0.9fr_1.4fr]"
+                      className="grid items-start gap-3 border-b border-kg-lijn py-4 sm:grid-cols-[2fr_0.7fr_0.9fr_1.4fr]"
                     >
                       <div className="flex items-center gap-3">
                         <ProductPhoto
@@ -130,12 +131,22 @@ export function CartView({
                               <ColourName value={resolved.colorName} />
                             </p>
                           ) : null}
-                          <p className="font-mono text-[13px] text-kg-text-2">
+                          <p className="font-mono text-[13px] text-kg-navy">
                             {resolved.skuLabel}
                             {resolved.length && resolved.kind === "product"
                               ? ` · ${formatLengthMm(resolved.length)}`
                               : ""}
                           </p>
+                          {resolved.kind === "kozijn" && line.kozijnLayout && line.kozijnQuery ? (
+                            <ul className="mt-2 space-y-0.5 text-[13px] leading-snug text-kg-navy">
+                              {kozijnCartDetails(line.kozijnLayout, line.kozijnQuery).map((detail) => (
+                                <li key={detail.label}>
+                                  <span className="font-mono text-[12px]">{detail.label}: </span>
+                                  {detail.value}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => remove(line.variantSku)}

@@ -93,7 +93,7 @@ services:
       - key: KOZIJNEN_PRIJZEN_ACTIEF
         value: "true"
       - key: KOZIJNEN_CHECKOUT_ACTIEF
-        value: "false"
+        value: "true"
   - type: cron
     name: kunststofgevel-catalogus-controle
     runtime: node
