@@ -71,7 +71,8 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   assert.equal(block.includes("aria-pressed={true}"), false);
   assert.match(cart, /montageOverviewLabel\(montageKeuze\)/);
   assert.match(cart, /Naar bestellen/);
-  assert.match(cart, /Offerte aanvragen incl\. montage/);
+  assert.equal(cart.includes("Offerte aanvragen incl. montage"), false);
+  assert.equal(cart.includes("#montage-aanvraag"), false);
   assert.match(cart, /Alleen materialen bestellen/);
   assert.equal(cart.includes("Offerte montage aanvragen"), false);
   assert.equal(cart.includes("Levertijd bevestigen we na bestelling"), false);

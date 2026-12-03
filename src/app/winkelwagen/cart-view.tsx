@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
@@ -64,18 +64,6 @@ export function CartView({
   const net = subtotal - volume.discountExcl + shipping;
   const vat = inclVat(net) - net;
   const totalIncl = inclVat(net);
-
-  function openMontageRequest(event: MouseEvent<HTMLAnchorElement>) {
-    const target = document.getElementById("montage-aanvraag");
-    if (!target) return;
-    event.preventDefault();
-    const chrome = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kg-chrome")) || 0;
-    const top = target.getBoundingClientRect().top + window.scrollY - chrome - 12;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    window.setTimeout(() => {
-      document.getElementById("montage-naam")?.focus();
-    }, 250);
-  }
 
   return (
     <div className="container-kg py-10">
@@ -300,18 +288,7 @@ export function CartView({
               keer leveren, en dat voordeel geven we aan u door.
             </p>
           ) : null}
-          {montageQuote ? (
-            <a
-              href="#montage-aanvraag"
-              onClick={openMontageRequest}
-              className={cn(
-                buttonVariants({ variant: "signal", block: true }),
-                "mt-5 no-underline hover:no-underline",
-              )}
-            >
-              Offerte aanvragen incl. montage
-            </a>
-          ) : (
+          {montageQuote ? null : (
             <Link
               href={checkoutHref}
               className={cn(
@@ -325,7 +302,11 @@ export function CartView({
           )}
           <Link
             href="/offerte"
-            className={cn(buttonVariants({ variant: "outline", block: true }), "mt-2 no-underline hover:no-underline")}
+            className={cn(
+              buttonVariants({ variant: "outline", block: true }),
+              montageQuote ? "mt-5" : "mt-2",
+              "no-underline hover:no-underline",
+            )}
           >
             Bewaar als offerte
           </Link>
