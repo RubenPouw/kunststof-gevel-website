@@ -128,7 +128,6 @@ export const footerColumns = [
       { href: "/offerte", label: "Offerte" },
       { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
       { href: "/staalaanvraag", label: "Kleurstalen" },
-      { href: "/staalaanvraag", label: "Staalaanvraag" },
       { href: "/blog", label: "Kennis" },
       { href: "/kunststof-kozijnen/kennisbank", label: "Kozijnen kennisbank" },
       { href: "/account", label: "Account" },
