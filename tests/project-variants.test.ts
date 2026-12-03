@@ -23,6 +23,9 @@ test("projecten is the indexable montage landing, without preview routes", () =>
 
   assert.match(panel, /MontageQuoteCard/);
   assert.match(panel, /id="offerte"/);
+  assert.match(page, /ProjectThumbGrid/);
+  assert.match(page, /h-36/);
+  assert.match(carousel, /h-\[148px\]/);
   assert.match(carousel, /aria-roledescription="carousel"/);
   assert.match(carousel, /Vorige projectfoto/);
   assert.match(carousel, /Volgende projectfoto/);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { smtpPayload } from "../src/lib/mail.ts";
@@ -12,6 +13,30 @@ test("foto's blijven binnen aantal, type en grootte", () => {
     photoError(Array.from({ length: 6 }, (_, index) => ({ name: `${index}.jpg`, type: "image/jpeg", size: 10 }))) ?? "",
     /5/,
   );
+});
+
+test("heic zonder mime-type en image/heif blijven geldig", () => {
+  assert.equal(photoError([{ name: "situatie.heic", type: "", size: 400 }]), null);
+  assert.equal(photoError([{ name: "situatie.heic", type: "image/heif", size: 400 }]), null);
+  assert.match(photoError([{ name: "plan.pdf", type: "application/pdf", size: 20 }]) ?? "", /jpg, png, heic of webp/);
+});
+
+test("de montage-upload is een dropzone en de proxy laat 5 x 10 MB door", () => {
+  const form = readFileSync(new URL("../src/components/quote-form.tsx", import.meta.url), "utf8");
+  const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
+  assert.match(form, /data-upload="dropzone"/);
+  assert.match(form, /Foto&apos;s kiezen/);
+  assert.match(form, /of sleep ze hierheen/);
+  assert.match(form, /className="sr-only"/);
+  assert.match(form, /Verwijderen/);
+  assert.match(form, /bg-kg-orange-300/);
+  assert.equal(form.includes("\u2014") || form.includes("\u2013"), false);
+  assert.match(config, /proxyClientMaxBodySize:\s*"60mb"/);
+  assert.match(config, /bodySizeLimit:\s*"60mb"/);
+  assert.match(page, /ProjectThumbGrid/);
+  assert.match(page, /lg:grid-rows-\[auto_minmax\(168px,1fr\)_auto\]/);
+  assert.equal(page.includes("\u2014") || page.includes("\u2013"), false);
 });
 
 test("de smtp-mail hangt de foto aan de tekst", () => {
