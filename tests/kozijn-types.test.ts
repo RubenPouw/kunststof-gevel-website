@@ -110,16 +110,17 @@ test("live kozijnafwerking titles land on the finer types", () => {
   assert.equal(kozijnTypeLabels.reiniging, "Reiniging en onderhoud");
 });
 
-test("sandwichpanelen and the PVC plaat leave kozijnafwerking for HPL platen", () => {
+test("sandwichpanelen leave kozijnafwerking, and the PVC plaat stays with HPL platen", () => {
   for (const row of LIVE.filter((item) => item.type === "hpl-platen")) {
+    const expected = row.slug.startsWith("sandwichpaneel") ? "sandwichpanelen" : "hpl-platen";
     assert.equal(
       inferCategory({
         handle: row.slug,
         title: row.name,
         productType: "Kozijnafwerking",
-        tags: [],
+        tags: ["cat-full:kozijnafwerking-kozijnvulling-sandwichpanelen"],
       }),
-      "hpl-platen",
+      expected,
       row.slug,
     );
     assert.equal(
@@ -130,7 +131,7 @@ test("sandwichpanelen and the PVC plaat leave kozijnafwerking for HPL platen", (
         slug: row.slug,
         brandSlug: "milin",
       }),
-      "hpl-platen",
+      expected,
       row.slug,
     );
   }

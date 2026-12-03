@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/keralit-gevelbekleding",
     "/zierer-steenstrips",
     categoryPath("hpl-platen"),
+    categoryPath("sandwichpanelen"),
     categoryPath("dakranden"),
     pageSeo.boeiKeralit.path,
     pageSeo.boeiVinyplus.path,

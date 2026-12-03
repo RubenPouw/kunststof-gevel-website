@@ -8,6 +8,7 @@ export const categorySlugs = [
   "vensterbanken",
   "montage",
   "hpl-platen",
+  "sandwichpanelen",
 ] as const;
 
 export type CategorySlug = (typeof categorySlugs)[number];

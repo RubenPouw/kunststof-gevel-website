@@ -254,7 +254,7 @@ test("milin leaves gevelbekleding for kozijnafwerking without a shopify write", 
       slug: "sandwichpaneel-hpl-hpl-3050-x-1150-x-24-mm",
       brandSlug: "milin",
     }),
-    "hpl-platen",
+    "sandwichpanelen",
   );
   const mapped = mapShopifyProduct(
     shop({
