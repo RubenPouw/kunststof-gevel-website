@@ -391,6 +391,32 @@ function round2(value: number) {
   return Math.round(value * 100) / 100;
 }
 
+export type SaleBlock = {
+  id: string;
+  /** Korte interne naam. Geen bedrag. */
+  label: string;
+};
+
+/**
+ * Waarom de webshop geen bedrag geeft. Een type zonder formule, of een optie
+ * zonder bedrag of met een ingehouden bedrag. Geen euro's in het resultaat.
+ */
+export function saleBlocks(input: PriceInput, book: PriceBook = priceBook): SaleBlock[] {
+  const blocks: SaleBlock[] = [];
+  const seen = new Set<string>();
+  function add(id: string, label: string) {
+    if (seen.has(id)) return;
+    seen.add(id);
+    blocks.push({ id, label });
+  }
+  if (unitPurchase(input, book) == null) add("indeling", "Type");
+  for (const id of input.optionIds) {
+    const option = book.options.find((item) => item.id === id);
+    if (!option || option.amount == null || option.withheld) add(option?.id ?? id, option?.label ?? id);
+  }
+  return blocks;
+}
+
 export function optionIdsFor(config: {
   layout: string;
   glass: string;

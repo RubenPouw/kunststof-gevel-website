@@ -8,7 +8,7 @@ import { PROFILE, SIZE_LIMITS, SLIDING_NAME, publicProfileName } from "../src/li
 import { getLayoutBySlug } from "../src/lib/kozijnen/layouts.ts";
 import { FLOW, STEPS, configFromUnknown, defaultConfig, defaultLaminated, flowForStep, parseConfig, resumeVisible, serializeConfig, sizeInRange } from "../src/lib/kozijnen/model.ts";
 import { buildPdf, quotePdfLines } from "../src/lib/kozijnen/pdf.ts";
-import { calculatePrice, internalPrice, optionIdsFor, optionNet, priceBook, pricesFlagActive, publicPrice, type PriceBook, type PriceInput } from "../src/lib/kozijnen/prices.ts";
+import { calculatePrice, internalPrice, optionIdsFor, optionNet, priceBook, pricesFlagActive, publicPrice, saleBlocks, type PriceBook, type PriceInput } from "../src/lib/kozijnen/prices.ts";
 import { shopPriceNote } from "../src/lib/kozijnen/quote.ts";
 import { CLAIMS, SUPPLIER } from "../src/lib/kozijnen/supplier.ts";
 import { lookupRedirect } from "../src/lib/seo/redirects.ts";
@@ -399,6 +399,17 @@ test("reference option surcharges sell at the measured extra times the markup", 
   assert.equal(colour({ handle: "afsluitbaar" }).includes("kruk.afsluitbaar"), true);
   assert.equal((optionNet("kleur.antraciet.buiten", ref) ?? 0) + (optionNet("kleur.antraciet.binnen", ref) ?? 0), 90);
   assert.equal(optionNet("beslag.zwaar", ref), 0);
+
+  assert.deepEqual(saleBlocks(ref), []);
+  assert.deepEqual(saleBlocks({ ...ref, optionIds: ["kleur.ral", "beslag.zwaar"] }), [{ id: "kleur.ral", label: "RAL naar keuze" }]);
+  assert.deepEqual(
+    saleBlocks({ ...ref, optionIds: ["dorpel.laag", "aanslag", "hor.inzet"] }).map((block) => block.id),
+    ["dorpel.laag", "aanslag", "hor.inzet"],
+  );
+  assert.equal(saleBlocks(plain("achterdeur", 1000, 2200, [{ kind: "deur", flex: 1 }])).some((block) => block.id === "indeling"), true);
+  const withheld = JSON.stringify(saleBlocks({ ...ref, optionIds: ["kleur.ral"] }));
+  assert.equal(withheld.includes("70"), false);
+  assert.equal(/€|amount|totalExcl/i.test(withheld), false);
 });
 
 test("draft order checkout does not call Shopify while the flags are off", async () => {

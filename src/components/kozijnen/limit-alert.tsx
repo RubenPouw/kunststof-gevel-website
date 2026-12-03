@@ -1,4 +1,12 @@
-export function LimitAlert({ messages, id }: { messages: string[]; id?: string }) {
+export function LimitAlert({
+  messages,
+  id,
+  actions = [],
+}: {
+  messages: string[];
+  id?: string;
+  actions?: { label: string; onClick: () => void }[];
+}) {
   const text = messages.map((message) => message.trim()).filter(Boolean);
   if (!text.length) return null;
   return (
@@ -17,6 +25,20 @@ export function LimitAlert({ messages, id }: { messages: string[]; id?: string }
         {text.map((message) => (
           <p key={message}>{message}</p>
         ))}
+        {actions.length ? (
+          <div className="mt-2 flex flex-col items-start gap-1">
+            {actions.map((action) => (
+              <button
+                key={action.label}
+                type="button"
+                onClick={action.onClick}
+                className="min-h-11 text-left font-bold underline underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kg-navy"
+              >
+                {action.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

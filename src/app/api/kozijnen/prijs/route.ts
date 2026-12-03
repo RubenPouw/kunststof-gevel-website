@@ -2,7 +2,7 @@ import { registreerKozijnCalculatie } from "@/lib/kozijnen/calculaties-opslag";
 import { getLayoutBySlug } from "@/lib/kozijnen/layouts";
 import { parseConfig, sizeInRange, sizeMessage } from "@/lib/kozijnen/model";
 import { pricesFlagActive, publicPrice } from "@/lib/kozijnen/prices";
-import { priceLayoutConfig } from "@/lib/kozijnen/quote-price";
+import { blocksForLayout, priceLayoutConfig } from "@/lib/kozijnen/quote-price";
 import { clientIp, rateLimitKozijn } from "@/lib/kozijnen/rate-limit";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     return Response.json({ pricesActive: false, error: sizeMessage(layout, config.width, config.height) }, { status: 400 });
   }
   const priced = publicPrice(priceLayoutConfig(layout, config, true));
-  if (!priced.pricesActive) return Response.json(priced);
+  if (!priced.pricesActive) return Response.json({ ...priced, blocks: blocksForLayout(layout, config) });
   let setCookie: string | null = null;
   try {
     setCookie = await registreerKozijnCalculatie(request);

@@ -110,6 +110,21 @@ test("the price api rejects a too-large frame and prices a valid one", async () 
     assert.equal(priced.pricesActive, true);
     assert.equal(typeof priced.totalExcl, "number");
 
+    const ral = await POST(
+      new Request("http://local/api/kozijnen/prijs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113.13" },
+        body: JSON.stringify({ layout: "draaikiepraam", query: "b=1000&h=1200&vi=ral&stap=kleur" }),
+      }),
+    );
+    assert.equal(ral.status, 200);
+    const refusedCombo = (await ral.json()) as { pricesActive: boolean; blocks?: { id: string; label: string }[] };
+    assert.equal(refusedCombo.pricesActive, false);
+    assert.deepEqual(refusedCombo.blocks, [{ id: "kleur.ral", label: "RAL naar keuze" }]);
+    const raw = JSON.stringify(refusedCombo);
+    assert.equal(raw.includes("70"), false);
+    assert.equal(/€|totalExcl|totalIncl|amountExcl/.test(raw), false);
+
     const tooSmall = await POST(
       new Request("http://local/api/kozijnen/prijs", {
         method: "POST",

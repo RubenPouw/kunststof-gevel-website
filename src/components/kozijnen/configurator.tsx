@@ -24,6 +24,8 @@ import {
   sizeIssues,
   stepAllowsNext,
   type KozijnFlowVariant,
+  type LimitIssue,
+  type SaleBlock,
 } from "@/lib/kozijnen/flow-ui";
 import { inputMaxWidth, limitIntro } from "@/lib/kozijnen/limits/check";
 import { layoutPath, layoutsIn, type Layout } from "@/lib/kozijnen/layouts";
@@ -51,8 +53,20 @@ import { browserConsent, trackBrowserEvent } from "@/lib/tracking/browser";
 import { cn } from "@/lib/utils";
 
 type PriceResponse =
-  | { pricesActive: false }
+  | { pricesActive: false; blocks?: SaleBlock[] }
   | { pricesActive: true; lines: { id: string; label: string; amountExcl: number }[]; totalExcl: number; totalIncl: number };
+
+function readBlocks(value: unknown): SaleBlock[] {
+  if (!Array.isArray(value)) return [];
+  const blocks: SaleBlock[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as { id?: unknown; label?: unknown };
+    if (typeof row.id !== "string" || !row.id) continue;
+    blocks.push({ id: row.id, label: typeof row.label === "string" ? row.label.slice(0, 80) : "" });
+  }
+  return blocks;
+}
 
 const choiceGrid = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
 
@@ -89,6 +103,7 @@ export function KozijnConfigurator({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [variant, setVariant] = useState<KozijnFlowVariant>(variantProp ?? KOZIJN_FLOW_VARIANT);
   const [comboDenied, setComboDenied] = useState(false);
+  const [blocks, setBlocks] = useState<SaleBlock[]>([]);
 
   useEffect(() => {
     if (init.current === layout.slug) return;
@@ -142,6 +157,7 @@ export function KozijnConfigurator({
       setPrice({ pricesActive: false });
       setPriceFor(query);
       setComboDenied(false);
+      setBlocks([]);
       return;
     }
     const controller = new AbortController();
@@ -152,21 +168,23 @@ export function KozijnConfigurator({
       signal: controller.signal,
     })
       .then(async (response) => {
-        if (!response.ok) return { body: { pricesActive: false } as PriceResponse, denied: false };
+        if (!response.ok) return { body: { pricesActive: false } as PriceResponse, denied: false, blocks: [] as SaleBlock[] };
         const body = (await response.json()) as PriceResponse;
-        return { body, denied: !body.pricesActive };
+        return { body, denied: !body.pricesActive, blocks: body.pricesActive ? [] : readBlocks(body.blocks) };
       })
       .then((result) => {
         if (controller.signal.aborted) return;
         setPrice(result.body);
         setPriceFor(query);
         setComboDenied(result.denied);
+        setBlocks(result.blocks);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
         setPrice({ pricesActive: false });
         setPriceFor(query);
         setComboDenied(false);
+        setBlocks([]);
       });
     return () => controller.abort();
   }, [config, layout, pricesActive]);
@@ -209,7 +227,7 @@ export function KozijnConfigurator({
   const flow = flowForStep(config.step);
   const inRange = sizeInRange(layout, config.width, config.height);
   const maatIssues = sizeIssues(layout, config.width, config.height);
-  const combo = combinationIssue(pricesActive, inRange, comboDenied);
+  const combo = combinationIssue(pricesActive, inRange, comboDenied, { blocks, config, layout });
   const sizeOk = stepAllowsNext(config.step, layout, config);
   const canNext = sizeOk && !combo;
   const lines = useMemo(() => summaryLines(config), [config]);
@@ -240,10 +258,10 @@ export function KozijnConfigurator({
     setConfig((current) => applyLaminatedDefault({ ...current, ...partial }, layout));
   }
 
-  function go(next: StepId) {
+  function go(next: StepId, force = false) {
     const forward = flowIndex(next) > flowIndex(config.step);
-    if (forward && !stepAllowsNext(config.step, layout, config)) return;
-    if (forward && combo && next !== "overzicht") return;
+    if (!force && forward && !stepAllowsNext(config.step, layout, config)) return;
+    if (!force && forward && combo && next !== "overzicht") return;
     if (next !== FLOW[0].steps[0]) setAskResume(false);
     patch({ step: next });
     queueMicrotask(() => focusRef.current?.scrollIntoView({ block: "start" }));
@@ -305,12 +323,18 @@ export function KozijnConfigurator({
     );
   }
 
+  function jump(next: StepId) {
+    go(next, true);
+  }
+
   function StepNav() {
     const prev = adjacentFlow(config.step, -1);
     const next = adjacentFlow(config.step, 1);
     if (!prev && !next) return null;
     return (
-      <div className="mt-8 flex flex-wrap gap-3">
+      <>
+        {next ? <ComboNotice issue={combo} id="kozijn-combinatie" onJump={jump} /> : null}
+        <div className="mt-8 flex flex-wrap gap-3">
         {prev ? (
           <button type="button" className={buttonVariants({ variant: "secondary" })} onClick={() => go(prev.steps[0])}>
             Vorige
@@ -321,7 +345,8 @@ export function KozijnConfigurator({
             Volgende
           </button>
         ) : null}
-      </div>
+        </div>
+      </>
     );
   }
 
@@ -350,31 +375,20 @@ export function KozijnConfigurator({
           <SillStep config={config} onChange={patch} />
           <HardwareStep config={config} onChange={patch} />
           <ExtraStep layout={layout} config={config} onChange={patch} />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
         </div>
       );
     }
-    if (id === "kleur") {
-      return (
-        <div className="space-y-6">
-          <ColorStep layout={layout} config={config} onChange={patch} />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
-        </div>
-      );
-    }
+    if (id === "kleur") return <ColorStep layout={layout} config={config} onChange={patch} />;
     if (id === "glas") return <GlassStep config={config} onChange={patch} />;
     if (id === "ventilatie") {
       return (
-        <div className="space-y-6">
-          <VentStep
-            config={config}
-            onChange={(partial) => {
-              patch(partial);
-              if (next) go(next.steps[0]);
-            }}
-          />
-          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
-        </div>
+        <VentStep
+          config={config}
+          onChange={(partial) => {
+            patch(partial);
+            if (next) go(next.steps[0]);
+          }}
+        />
       );
     }
     if (id === "overzicht") {
@@ -390,7 +404,8 @@ export function KozijnConfigurator({
           priceReady={priceReady}
           added={shownAdded}
           cartNote={shownCartNote}
-          combo={combo?.message ?? ""}
+          combo={combo}
+          onJump={jump}
           onQuote={onQuote}
           onAdd={addToCart}
           onCheckout={checkoutNow}
@@ -519,7 +534,8 @@ export function KozijnConfigurator({
             onAdd={addToCart}
             onCheckout={checkoutNow}
             onQuote={openQuote}
-            combo={combo?.message ?? ""}
+            combo={combo}
+            onJump={jump}
             calculaties={calculaties}
           />
         </aside>
@@ -578,6 +594,28 @@ export function KozijnConfigurator({
   );
 }
 
+function ComboNotice({
+  issue,
+  id,
+  onJump,
+}: {
+  issue: LimitIssue | null;
+  id?: string;
+  onJump?: (step: StepId) => void;
+}) {
+  if (!issue) return null;
+  return (
+    <LimitAlert
+      id={id}
+      messages={[issue.message]}
+      actions={(issue.links ?? []).map((link) => ({
+        label: link.label,
+        onClick: () => onJump?.(link.stepId),
+      }))}
+    />
+  );
+}
+
 function Preview({
   layout,
   config,
@@ -592,7 +630,8 @@ function Preview({
   onAdd,
   onCheckout,
   onQuote,
-  combo = "",
+  combo = null,
+  onJump,
   calculaties = 0,
 }: {
   layout: Layout;
@@ -608,7 +647,8 @@ function Preview({
   onAdd?: () => void;
   onCheckout?: () => void;
   onQuote?: () => void;
-  combo?: string;
+  combo?: LimitIssue | null;
+  onJump?: (step: StepId) => void;
   calculaties?: number;
 }) {
   const quoteOnly = checkoutActive && price && !("totalExcl" in price);
@@ -622,7 +662,7 @@ function Preview({
         <PriceLine pricesActive={pricesActive} price={price} />
       </div>
       <CalculatieRegel count={calculaties} />
-      {combo ? <LimitAlert messages={[combo]} /> : null}
+      <ComboNotice issue={combo} onJump={onJump} />
       {checkoutActive ? <p className="mt-2 font-mono text-[13px] text-kg-navy">Levertijd {PROFILE.leadTimeWeeks} weken</p> : null}
       {checkoutActive ? (
         <div className="mt-4 grid gap-2">
@@ -1257,6 +1297,7 @@ function Overview({
   added,
   cartNote,
   combo,
+  onJump,
   onQuote,
   onAdd,
   onCheckout,
@@ -1272,7 +1313,8 @@ function Overview({
   priceReady: boolean;
   added: boolean;
   cartNote: string | null;
-  combo: string;
+  combo: LimitIssue | null;
+  onJump: (step: StepId) => void;
   onQuote: (form: FormData) => void;
   onAdd: () => void;
   onCheckout: () => void;
@@ -1296,7 +1338,7 @@ function Overview({
       ) : (
         <p className="text-[16px] leading-normal">Vrijblijvende offerte aanvragen. Er staat geen bedrag op deze samenstelling.</p>
       )}
-      {combo ? <LimitAlert messages={[combo]} /> : null}
+      <ComboNotice issue={combo} onJump={onJump} />
       {price?.pricesActive ? (
         <div className="flex flex-wrap gap-3">
           <button type="button" className={buttonVariants()} disabled={!priceReady} onClick={onAdd}>

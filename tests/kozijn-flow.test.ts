@@ -215,6 +215,56 @@ test("accordion keeps every step name and marks the open one", async () => {
   await view.unmount();
 });
 
+test("a refused combination names every cause and the step it sits in", () => {
+  const raam = layout();
+  const base = defaultConfig(raam);
+  const ral = combinationIssue(true, true, true, {
+    blocks: [{ id: "kleur.ral", label: "RAL naar keuze" }],
+    config: { ...base, sashIn: "ral" },
+    layout: raam,
+  });
+  assert.match(ral?.message ?? "", /RAL naar keuze, op aanvraag \(Vleugel binnen\) in stap 5 \(Kleur\) kan niet in de webshop\./);
+  assert.equal(/samen met/.test(ral?.message ?? ""), false);
+  assert.match(ral?.message ?? "", /Kies een andere optie of pas stap 5 \(Kleur\) aan, of vraag een offerte aan\./);
+  assert.equal(ral?.message?.includes("—"), false);
+  assert.equal((ral?.message ?? "").includes("030"), false);
+  assert.deepEqual(ral?.links, [{ stepId: "kleur", label: "Ga naar stap 5 (Kleur)" }]);
+
+  const sash = combinationIssue(true, true, true, {
+    blocks: [{ id: "kleur.vleugel", label: "Afwijkende vleugelkleur" }],
+    config: { ...base, sashOut: "7016" },
+    layout: raam,
+  });
+  assert.match(sash?.message ?? "", /Antraciet \(Vleugel buiten\) kan niet samen met Glad wit \(Kozijn buiten\) uit stap 5 \(Kleur\)/);
+
+  const frame = combinationIssue(true, true, true, {
+    blocks: [{ id: "kleur.ontbreekt", label: "Kleur op aanvraag" }],
+    config: { ...base, frameOut: "9005" },
+    layout: raam,
+  });
+  assert.match(frame?.message ?? "", /Zwart \(Kozijn buiten\) kan niet samen met Glad wit \(Kozijn binnen\) uit stap 5 \(Kleur\)/);
+
+  const both = combinationIssue(true, true, true, {
+    blocks: [
+      { id: "kleur.ral", label: "RAL naar keuze" },
+      { id: "dorpel.laag", label: "Lage dorpel" },
+    ],
+    config: { ...base, sashIn: "ral", sill: "laag" },
+    layout: raam,
+  });
+  assert.match(both?.message ?? "", /RAL naar keuze, op aanvraag \(Vleugel binnen\) in stap 5 \(Kleur\)/);
+  assert.match(both?.message ?? "", /Lage dorpel in stap 4 \(Eigenschappen\)/);
+  assert.match(both?.message ?? "", /Pas die stappen aan, of vraag een offerte aan\./);
+  assert.deepEqual(
+    both?.links?.map((link) => link.label),
+    ["Ga naar stap 4 (Eigenschappen)", "Ga naar stap 5 (Kleur)"],
+  );
+  assert.equal(both?.links?.[0]?.stepId, "hoek");
+
+  assert.equal(combinationIssue(true, true, true)?.links, undefined);
+  assert.match(combinationIssue(true, true, true)?.message ?? "", /Deze combinatie is niet mogelijk/);
+});
+
 test("an unsellable combination blocks Volgende with the yellow notice", async () => {
   resetPage();
   const previous = globalThis.fetch;
@@ -229,6 +279,50 @@ test("an unsellable combination blocks Volgende with the yellow notice", async (
     assert.match(notice, /niet mogelijk/);
     assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
     assert.equal((buttonNamed(view.host, "In winkelwagen") as HTMLButtonElement).disabled, true);
+    await view.unmount();
+  } finally {
+    globalThis.fetch = previous;
+  }
+});
+
+test("the notice names RAL on the inner sash and jumps to Kleur without clearing the choice", async () => {
+  resetPage();
+  window.history.replaceState(
+    null,
+    "",
+    "/kunststof-kozijnen/ramen/draaikiepraam?b=1000&h=1200&stap=ventilatie&vi=ral&vb=9016&kb=9016&ki=9016",
+  );
+  const previous = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    Response.json({ pricesActive: false, blocks: [{ id: "kleur.ral", label: "RAL naar keuze" }] })) as typeof fetch;
+  try {
+    const view = await render(
+      createElement(CartProvider, null, createElement(KozijnConfigurator, { layout: layout(), pricesActive: true, checkoutActive: true })),
+    );
+    await settle();
+    await settle();
+    assert.equal(view.host.querySelector("[data-flow]")?.getAttribute("data-flow"), "ventilatie");
+    const notice = view.host.querySelector("#kozijn-combinatie");
+    assert.ok(notice);
+    assert.match(notice.textContent ?? "", /RAL naar keuze, op aanvraag \(Vleugel binnen\)/);
+    assert.match(notice.textContent ?? "", /stap 5 \(Kleur\)/);
+    assert.equal(/samen met/.test(notice.textContent ?? ""), false);
+    assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
+    const jump = buttonNamed(view.host, "Ga naar stap 5 (Kleur)");
+    assert.ok(jump);
+    await act(async () => {
+      click(jump);
+    });
+    await settle();
+    assert.equal(view.host.querySelector("[data-flow]")?.getAttribute("data-flow"), "kleur");
+    const field = (legend: string) =>
+      [...view.host.querySelectorAll("fieldset")].find((item) => item.querySelector("legend")?.textContent?.trim() === legend);
+    assert.equal(field("Vleugel binnen")?.querySelector("[data-color-swatch='ral']")?.getAttribute("aria-pressed"), "true");
+    assert.equal(field("Vleugel buiten")?.querySelector("[data-color-swatch='9016']")?.getAttribute("aria-pressed"), "true");
+    const params = new URLSearchParams(window.location.search);
+    assert.equal(params.get("b"), "1000");
+    assert.equal(params.get("vi"), "ral");
+    assert.equal(params.get("stap"), "kleur");
     await view.unmount();
   } finally {
     globalThis.fetch = previous;
