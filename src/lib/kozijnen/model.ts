@@ -28,6 +28,17 @@ export type Hardware = "basis" | "zwaar";
 export type Handle = "standaard" | "afsluitbaar";
 export type Screen = "geen" | "inzet" | "plisse";
 
+export type RalPlace = "kb" | "ki" | "vb" | "vi";
+
+export type RalCodes = Record<RalPlace, string>;
+
+export const RAL_PLACES: { key: RalPlace; label: string; color: "frameOut" | "frameIn" | "sashOut" | "sashIn" }[] = [
+  { key: "kb", label: "Kozijn buiten", color: "frameOut" },
+  { key: "ki", label: "Kozijn binnen", color: "frameIn" },
+  { key: "vb", label: "Vleugel buiten", color: "sashOut" },
+  { key: "vi", label: "Vleugel binnen", color: "sashIn" },
+];
+
 export type StepId =
   | "maten"
   | "profiel"
@@ -148,7 +159,8 @@ export type KozijnConfig = {
   laminatedTouched: boolean;
   vent: Vent;
   spacer: Spacer;
-  ralCode: string;
+  /** Vrije tekst per vlak. Alleen een vlak op RAL naar keuze gebruikt zijn code. */
+  ralCodes: RalCodes;
   sill: Sill;
   rebate: Rebate;
   hardware: Hardware;
@@ -187,9 +199,42 @@ function colorOf(value: string | null, fallback: ColorId): ColorId {
   return fallback;
 }
 
-function ralCodeOf(value: string | null) {
+/** Vrije tekst. Alleen stuurtekens vallen weg, zodat een code als "RAL 7016" of "NCS S 0500-N" blijft staan. */
+export function ralTextOf(value: string | null) {
   if (!value) return "";
-  return value.replace(/[^0-9A-Za-z -]/g, "").trim().slice(0, 24);
+  return value.replace(/[\u0000-\u001F\u007F]/g, "").slice(0, 60);
+}
+
+export function emptyRalCodes(): RalCodes {
+  return { kb: "", ki: "", vb: "", vi: "" };
+}
+
+function ralCodesFrom(params: URLSearchParams): RalCodes {
+  const shared = ralTextOf(params.get("ralcode"));
+  const codes = emptyRalCodes();
+  for (const place of RAL_PLACES) {
+    const own = params.get(`ral${place.key}`);
+    codes[place.key] = ralTextOf(own == null ? shared : own || shared);
+  }
+  return codes;
+}
+
+function sharedRalCode(config: KozijnConfig) {
+  const codes = RAL_PLACES.filter((place) => config[place.color] === "ral").map((place) => config.ralCodes[place.key].trim());
+  if (!codes.length || codes.some((code) => code !== codes[0])) return "";
+  return codes[0] ?? "";
+}
+
+export function activeRalPlaces(layout: Layout, config: KozijnConfig) {
+  const sash = panesFor(layout, config).some((pane) => pane.kind !== "vast");
+  return RAL_PLACES.filter((place) => {
+    if ((place.key === "vb" || place.key === "vi") && !sash) return false;
+    return config[place.color] === "ral";
+  });
+}
+
+export function missingRalPlaces(layout: Layout, config: KozijnConfig) {
+  return activeRalPlaces(layout, config).filter((place) => !config.ralCodes[place.key].trim());
 }
 
 function intOf(value: string | null, fallback: number) {
@@ -225,7 +270,7 @@ export function defaultConfig(layout: Layout): KozijnConfig {
     laminatedTouched: false,
     vent: "geen",
     spacer: "standaard",
-    ralCode: "",
+    ralCodes: emptyRalCodes(),
     sill: layout.group === "ramen" ? "doorlopend" : "laag",
     rebate: "stomp",
     hardware: "zwaar",
@@ -272,7 +317,7 @@ export function parseConfig(params: URLSearchParams, layout: Layout): KozijnConf
     laminatedTouched,
     vent: oneOf(params.get("vent"), VENTS, base.vent),
     spacer: oneOf(params.get("afstand"), SPACERS, base.spacer),
-    ralCode: ralCodeOf(params.get("ralcode")),
+    ralCodes: ralCodesFrom(params),
     sill: oneOf(params.get("dorpel"), SILLS, base.sill),
     rebate: oneOf(params.get("aanslag"), REBATES, base.rebate),
     hardware: oneOf(params.get("beslag"), HARDWARE, base.hardware),
@@ -310,7 +355,12 @@ export function serializeConfig(config: KozijnConfig) {
   if (config.laminatedTouched) params.set("gelvast", "1");
   params.set("vent", config.vent);
   params.set("afstand", config.spacer);
-  if (config.ralCode) params.set("ralcode", config.ralCode);
+  const shared = sharedRalCode(config);
+  if (shared) params.set("ralcode", shared);
+  for (const place of RAL_PLACES) {
+    const code = config.ralCodes[place.key].trim();
+    if (config[place.color] === "ral" && code) params.set(`ral${place.key}`, code);
+  }
   params.set("dorpel", config.sill);
   params.set("aanslag", config.rebate);
   params.set("beslag", config.hardware);

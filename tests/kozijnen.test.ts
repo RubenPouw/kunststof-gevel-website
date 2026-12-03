@@ -227,7 +227,8 @@ test("RAL keeps the window a quote while the other Fillout options round-trip", 
   config.spacer = "zwart";
   config.handleColor = "zwart";
   config.frameOut = "ral";
-  config.ralCode = "RAL 7016";
+  config.sashIn = "ral";
+  config.ralCodes = { ...config.ralCodes, kb: "RAL 7016", vi: "NCS S 0500-N" };
   const ids = optionIdsFor({ ...config, hasSash: true });
   for (const id of ["ventilatie.duco", "afstandhouder.zwart", "kruk.zwart", "kleur.ral"]) {
     assert.equal(ids.includes(id), true, id);
@@ -251,13 +252,17 @@ test("RAL keeps the window a quote while the other Fillout options round-trip", 
   assert.match(text, /Duco-klep/);
   assert.match(text, /zwart, warm edge/);
   assert.equal(/roede/i.test(text), false);
-  assert.match(text, /RAL naar keuze, op aanvraag \(RAL 7016\)/);
+  assert.match(text, /Kozijn buiten: RAL naar keuze, op aanvraag \(RAL 7016\)/);
+  assert.match(text, /Vleugel binnen: RAL naar keuze, op aanvraag \(NCS S 0500-N\)/);
+  assert.match(text, /RAL kleur: op aanvraag, de meerprijs volgt op de offerte/);
   assert.equal(text.includes("€"), false);
   const again = parseConfig(new URLSearchParams(serializeConfig(config)), layout);
   assert.equal(again.vent, "duco");
   assert.equal(again.spacer, "zwart");
   assert.equal(again.handleColor, "zwart");
-  assert.equal(again.ralCode, "RAL 7016");
+  assert.equal(again.ralCodes.kb, "RAL 7016");
+  assert.equal(again.ralCodes.vi, "NCS S 0500-N");
+  assert.equal(serializeConfig(again).includes("ralcode"), false);
   assert.equal(serializeConfig(again).includes("roede"), false);
   const layoutForNote = getLayoutBySlug("draaikiepraam");
   assert.ok(layoutForNote);
@@ -333,7 +338,8 @@ test("reference option surcharges sell at the measured extra times the markup", 
 
   const ral = calculatePrice({ ...ref, optionIds: ["kleur.ral"] }, priceBook, true);
   assert.equal(ral.pricesActive, false);
-  assert.deepEqual(publicPrice(ral), { pricesActive: false });
+  assert.equal(ral.pricesActive === false && ral.ralOnRequest, true);
+  assert.deepEqual(publicPrice(ral), { pricesActive: false, ralOnRequest: true });
   assert.equal(optionNet("kleur.ral", ref), 70.44);
   const ralPercent = priceBook.options.find((option) => option.id === "kleur.ral")?.amount ?? 0;
   assert.ok(Math.abs(ralPercent - 27.6) < 0.2);
@@ -401,7 +407,7 @@ test("reference option surcharges sell at the measured extra times the markup", 
   assert.equal(optionNet("beslag.zwaar", ref), 0);
 
   assert.deepEqual(saleBlocks(ref), []);
-  assert.deepEqual(saleBlocks({ ...ref, optionIds: ["kleur.ral", "beslag.zwaar"] }), [{ id: "kleur.ral", label: "RAL naar keuze" }]);
+  assert.deepEqual(saleBlocks({ ...ref, optionIds: ["kleur.ral", "beslag.zwaar"] }), []);
   assert.deepEqual(
     saleBlocks({ ...ref, optionIds: ["dorpel.laag", "aanslag", "hor.inzet"] }).map((block) => block.id),
     ["dorpel.laag", "aanslag", "hor.inzet"],

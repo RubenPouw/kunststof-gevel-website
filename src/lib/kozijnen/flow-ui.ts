@@ -46,8 +46,6 @@ export type SaleBlock = {
   label: string;
 };
 
-const GENERIC_COMBINATION = "Deze combinatie is niet mogelijk in de webshop. Kies een andere optie, of vraag een offerte aan.";
-
 type CombinationPart = {
   choice: string;
   place: string;
@@ -92,11 +90,11 @@ export function combinationIssue(
   detail?: { blocks: SaleBlock[]; config: KozijnConfig; layout: Layout },
 ): LimitIssue | null {
   if (!pricesOn || !inRange || !priceDenied) return null;
-  if (!detail || detail.blocks.length === 0) {
-    return { field: "combinatie", message: GENERIC_COMBINATION };
-  }
-  const described = describeCombination(conflictsFromBlocks(detail.blocks, detail.config, detail.layout));
-  if (!described.message) return { field: "combinatie", message: GENERIC_COMBINATION };
+  if (!detail || detail.blocks.length === 0) return null;
+  const conflicts = conflictsFromBlocks(detail.blocks, detail.config, detail.layout);
+  if (!conflicts.length) return null;
+  const described = describeCombination(conflicts);
+  if (!described.message) return null;
   return { field: "combinatie", message: described.message, links: described.links };
 }
 
@@ -107,7 +105,7 @@ function conflictsFromBlocks(blocks: SaleBlock[], config: KozijnConfig, layout: 
 function conflictsForBlock(block: SaleBlock, config: KozijnConfig, layout: Layout): CombinationConflict[] {
   switch (block.id) {
     case "kleur.ral":
-      return [ralConflict(config, layout)];
+      return [];
     case "kleur.vleugel":
       return sashConflicts(config, layout);
     case "kleur.ontbreekt":
@@ -127,11 +125,6 @@ function conflictsForBlock(block: SaleBlock, config: KozijnConfig, layout: Layou
     default:
       return [{ parts: [{ choice: block.label.trim() || "Deze keuze", place: "", stepNumber: 0, stepTitle: "", stepId: null }] }];
   }
-}
-
-function ralConflict(config: KozijnConfig, layout: Layout): CombinationConflict {
-  const hits = colorSurfaces(config, layout).filter((row) => row.id === "ral");
-  return { parts: [flowPart("kleur", colorById("ral").name, joinPlaces(hits.map((row) => row.place)))] };
 }
 
 function sashConflicts(config: KozijnConfig, layout: Layout): CombinationConflict[] {
@@ -168,17 +161,6 @@ function frameConflict(config: KozijnConfig): CombinationConflict {
   };
 }
 
-function colorSurfaces(config: KozijnConfig, layout: Layout) {
-  const rows: { id: string; place: string }[] = [
-    { id: config.frameOut, place: "Kozijn buiten" },
-    { id: config.frameIn, place: "Kozijn binnen" },
-  ];
-  if (hasSash(layout, config)) {
-    rows.push({ id: config.sashOut, place: "Vleugel buiten" }, { id: config.sashIn, place: "Vleugel binnen" });
-  }
-  return rows;
-}
-
 function hasSash(layout: Layout, config: KozijnConfig) {
   return panesFor(layout, config).some((pane) => pane.kind !== "vast");
 }
@@ -193,12 +175,6 @@ function flowPart(flowId: string, choice: string, place = ""): CombinationPart {
     stepTitle: item.label,
     stepId: item.steps[0],
   };
-}
-
-function joinPlaces(places: string[]) {
-  if (places.length <= 1) return places[0] ?? "";
-  if (places.length === 2) return `${places[0]} en ${places[1]}`;
-  return `${places.slice(0, -1).join(", ")} en ${places[places.length - 1]}`;
 }
 
 function choicePhrase(part: CombinationPart) {

@@ -118,9 +118,10 @@ test("the price api rejects a too-large frame and prices a valid one", async () 
       }),
     );
     assert.equal(ral.status, 200);
-    const refusedCombo = (await ral.json()) as { pricesActive: boolean; blocks?: { id: string; label: string }[] };
+    const refusedCombo = (await ral.json()) as { pricesActive: boolean; ralOnRequest?: boolean; blocks?: { id: string }[] };
     assert.equal(refusedCombo.pricesActive, false);
-    assert.deepEqual(refusedCombo.blocks, [{ id: "kleur.ral", label: "RAL naar keuze" }]);
+    assert.equal(refusedCombo.ralOnRequest, true);
+    assert.equal((refusedCombo.blocks ?? []).some((block) => block.id === "kleur.ral"), false);
     const raw = JSON.stringify(refusedCombo);
     assert.equal(raw.includes("70"), false);
     assert.equal(/€|totalExcl|totalIncl|amountExcl/.test(raw), false);

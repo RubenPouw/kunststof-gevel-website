@@ -1,6 +1,6 @@
 import { GLASS_TYPES, LAMINATED, LOW_GLASS, publicProfileName } from "./config";
 import { getLayoutBySlug } from "./layouts";
-import { colorLabel, panesFor, sizeInRange, type KozijnConfig } from "./model";
+import { activeRalPlaces, colorLabel, panesFor, sizeInRange, type KozijnConfig, type RalPlace } from "./model";
 import { openingPhrase } from "./opening";
 
 const DIRECTION: Record<string, string> = {
@@ -42,6 +42,8 @@ const SCREEN: Record<string, string> = { geen: "geen hor", inzet: "inzethor", pl
 
 export type SummaryLine = { label: string; value: string };
 
+export const RAL_REQUEST_NOTE = "RAL kleur is op aanvraag. De meerprijs volgt op de offerte.";
+
 export function summaryLines(config: KozijnConfig): SummaryLine[] {
   const layout = getLayoutBySlug(config.layout);
   const title = layout?.title ?? config.layout;
@@ -62,14 +64,17 @@ export function summaryLines(config: KozijnConfig): SummaryLine[] {
   if (layout?.chooseActive) lines.push({ label: "Actief deel", value: SIDE[config.active] });
   if (layout && layout.fillings.length) lines.push({ label: "Vulling", value: FILLING[config.filling] });
   lines.push(
-    { label: "Kozijn buiten", value: paint(config.frameOut, config) },
-    { label: "Kozijn binnen", value: paint(config.frameIn, config) },
+    { label: "Kozijn buiten", value: paint(config.frameOut, config, "kb") },
+    { label: "Kozijn binnen", value: paint(config.frameIn, config, "ki") },
   );
   if (layout && panesFor(layout, config).some((pane) => pane.kind !== "vast")) {
     lines.push(
-      { label: "Vleugel buiten", value: paint(config.sashOut, config) },
-      { label: "Vleugel binnen", value: paint(config.sashIn, config) },
+      { label: "Vleugel buiten", value: paint(config.sashOut, config, "vb") },
+      { label: "Vleugel binnen", value: paint(config.sashIn, config, "vi") },
     );
+  }
+  if (layout && activeRalPlaces(layout, config).length) {
+    lines.push({ label: "RAL kleur", value: "op aanvraag, de meerprijs volgt op de offerte" });
   }
   lines.push(
     { label: "Glas", value: glass },
@@ -88,9 +93,9 @@ export function summaryLines(config: KozijnConfig): SummaryLine[] {
   return lines;
 }
 
-function paint(id: string, config: KozijnConfig) {
+function paint(id: string, config: KozijnConfig, place: RalPlace) {
   if (id !== "ral") return colorLabel(id);
-  const code = config.ralCode.trim();
+  const code = config.ralCodes[place].trim();
   return code ? `RAL naar keuze, op aanvraag (${code})` : "RAL naar keuze, op aanvraag";
 }
 
