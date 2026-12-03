@@ -57,7 +57,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     description:
       "Keralit gevelbekleding (kunststof Keralit): sponning 143, 167, 190 mm en potdeksel 177 mm, plus profielen. Gratis kleurstaal, op voorraad in max. 3 werkdagen.",
     intro:
-      "Keralit gevelbekleding, ook gezocht als kunststof Keralit, bestel je bij ons als Keralit planken van 600 cm, met de prijs direct bij elk paneel. Kies uit vier modellen: sponning 143, 167 of 190 mm en potdeksel 177 mm, in tientallen kleuren. Alle montageprofielen, schroeven en reiniger bestel je in dezelfde order. Vraag eerst gratis een kleurstaal aan. Op voorraad heb je het binnen max. 3 werkdagen in huis. Liever inclusief montage door ons? Vraag een offerte aan.",
+      "Keralit gevelbekleding, ook gezocht als kunststof Keralit, bestel je bij ons als Keralit planken van 600 cm, met de prijs direct bij elk paneel. Kies uit vier modellen: sponning 143, 167 of 190 mm en potdeksel 177 mm, in tientallen kleuren. Alle montageprofielen, schroeven en reiniger bestel je in dezelfde order. Vraag eerst gratis een kleurstaal aan. Op voorraad heb je het binnen max. 3 werkdagen in huis. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
     sampleHref: "/staalaanvraag?groep=gevel",
     sections: [
       {

@@ -152,7 +152,7 @@ export const boeiBrandSlugs = ["keralit", "vinyplus", "milexx"] as const;
 export const VINYPLUS_DAKRAND_CANONICAL = "https://www.kunststof-gevel.nl/vinyplus-dakranden/";
 
 export const boeidelenIntro =
-  "Kunststof boeidelen zijn de planken langs de dakrand, ook wel boeiboord, windveer of dakrandpaneel genoemd. Ze beschermen de kopse kant van het dak tegen weer en wind en sluiten vaak aan op de goot. Je kiest hier kunststof boeidelen van Keralit, VinyPlus en Milexx, in dezelfde kleur als je gevel. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage doen we door ons, na een offerte op maat.";
+  "Kunststof boeidelen zijn de planken langs de dakrand, ook wel boeiboord, windveer of dakrandpaneel genoemd. Ze beschermen de kopse kant van het dak tegen weer en wind en sluiten vaak aan op de goot. Je kiest hier kunststof boeidelen van Keralit, VinyPlus en Milexx, in dezelfde kleur als je gevel. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.";
 
 export function categoryPath(id: CategorySlug) {
   return `/${categoryPageSeo[id].slug}`;

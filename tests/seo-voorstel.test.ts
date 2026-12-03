@@ -109,7 +109,7 @@ test("boeidelen intro and meta lead with the term and unipanel leaves the grid",
   assert.equal(categoryPageSeo.dakranden.h1, "Kunststof boeidelen en dakranden");
   assert.match(categoryPageSeo.dakranden.description, /^Kunststof boeidelen/);
   assert.match(boeidelenIntro, /^Kunststof boeidelen zijn de planken/);
-  assert.match(boeidelenIntro, /circa €200 per m²|Montage doen we door ons/);
+  assert.match(boeidelenIntro, /Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat\./);
   assert.equal(/\bunipanel\b/i.test(boeidelenIntro), false);
   const products = [
     { brandSlug: "unipanel", name: "Unipanel bouwpaneel 610x16mm" },
