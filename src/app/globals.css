@@ -283,6 +283,23 @@
   border: 1px solid var(--color-border);
 }
 
+/* Floating chat launcher. Same signaalgeel as the action buttons, with a light shadow so it stays distinct from flat yellow buttons in the page. */
+.kg-chat-fab {
+  box-shadow: 0 2px 8px rgb(27 40 56 / 0.22);
+}
+
+.kg-chat-fab:hover {
+  background-color: var(--kg-orange-hover);
+}
+
+.kg-chat-fab:focus-visible {
+  outline: 2px solid var(--kg-navy);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--kg-kalk),
+    0 2px 8px rgb(27 40 56 / 0.22);
+}
+
 /* Listing soft cards. Approved exception to radius 0 and no shadow. */
 @utility kg-soft-card {
   border-radius: 10px;
