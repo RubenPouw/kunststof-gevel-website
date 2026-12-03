@@ -280,7 +280,7 @@ export function AppointmentForm({
           {pending ? "Verzenden…" : "Aanvraag versturen"}
         </button>
         <p className="text-[13px] text-kg-text-2">
-          Je hoort van ons. Geen spam. We gebruiken je gegevens alleen voor deze aanvraag.{" "}
+          Je hoort van ons. We gebruiken je gegevens alleen voor deze aanvraag.{" "}
           <Link href="/privacy">Privacy</Link>.
         </p>
       </div>

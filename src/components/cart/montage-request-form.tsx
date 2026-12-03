@@ -185,7 +185,7 @@ function RequestFields({
       <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary", block: true }))}>
         {pending ? "Verzenden…" : "Aanvraag versturen"}
       </button>
-      <p className="text-[13px] leading-snug text-kg-text-2">Geen spam. We gebruiken uw gegevens alleen voor deze aanvraag.</p>
+      <p className="text-[13px] leading-snug text-kg-text-2">We gebruiken uw gegevens alleen voor deze aanvraag.</p>
     </form>
   );
 }
