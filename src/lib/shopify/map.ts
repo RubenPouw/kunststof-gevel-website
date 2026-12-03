@@ -20,7 +20,7 @@ import type {
   ProductVariant,
   Spec,
 } from "@/lib/catalog/types";
-import { isKozijnSheet } from "@/lib/catalog/kozijn-types";
+import { isKozijnSheet, isSandwichPanelText } from "@/lib/catalog/kozijn-types";
 import { categorySlugs } from "@/lib/catalog/types";
 
 import type { ShopifyImage, ShopifyProduct, ShopifyVariant } from "./types";
@@ -38,6 +38,7 @@ export const CATEGORY_COLLECTION_HANDLES: Record<CategorySlug, string[]> = {
   vensterbanken: ["vensterbanken", "vensterbank"],
   montage: ["montage", "kunststof-profielen", "kunststof-profiel"],
   "hpl-platen": ["hpl-platen", "hpl-plaat", "hpl platen"],
+  sandwichpanelen: ["sandwichpanelen"],
 };
 
 export const PRODUCT_TYPE_TO_CATEGORY: Record<string, CategorySlug> = {
@@ -144,6 +145,7 @@ export function categoryFromCollectionHandle(handle: string): CategorySlug | und
 
 export function categoryFromTitle(title: string): CategorySlug | undefined {
   const t = title.toLowerCase();
+  if (isSandwichPanelText(t)) return "sandwichpanelen";
   if (isHplSheetText(t)) return "hpl-platen";
   if (isKozijnSheet(t)) return "hpl-platen";
   if (/(vensterbank|overzetbank|overzetvensterbank)/.test(t)) return "vensterbanken";
@@ -171,6 +173,7 @@ export function inferCategory(
   collectionHandles: string[] = [],
 ): CategorySlug {
   const blob = `${product.title} ${product.handle.replace(/-/g, " ")}`;
+  if (isSandwichPanelText(blob)) return "sandwichpanelen";
   const fromType = categoryFromProductType(product.productType);
   const fromTitle = categoryFromTitle(blob);
   if (fromType === "dakranden" || fromType === "plafondpanelen") return fromType;
@@ -206,6 +209,7 @@ export function resolvePublicCategory(
   product: Pick<Product, "category" | "productType" | "name" | "slug" | "brandSlug">,
 ): CategorySlug {
   const blob = `${product.name} ${product.slug.replace(/-/g, " ")} ${product.brandSlug}`;
+  if (isSandwichPanelText(blob)) return "sandwichpanelen";
   const fromType = product.productType ? categoryFromProductType(product.productType) : undefined;
   const fromTitle = categoryFromTitle(blob);
   const resolved =

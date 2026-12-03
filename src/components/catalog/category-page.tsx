@@ -23,6 +23,7 @@ export function CategoryPage({
   presentation = DEFAULT_PRESENTATION,
   showStockChip = false,
   photoGrid = false,
+  cardsOnly = false,
   sheetCalculator = false,
   emptyMessage,
   sampleHref,
@@ -44,6 +45,8 @@ export function CategoryPage({
   showStockChip?: boolean;
   /** HPL shows colour photos in a grid. Other categories keep the list. */
   photoGrid?: boolean;
+  /** Product cards in a grid, without the filter sidebar or a second list. */
+  cardsOnly?: boolean;
   sheetCalculator?: boolean;
   emptyMessage?: React.ReactNode;
   sampleHref?: string;
@@ -89,6 +92,7 @@ export function CategoryPage({
         sort={presentation.sort}
         showStockChip={showStockChip}
         photoGrid={photoGrid}
+        cardsOnly={cardsOnly}
         emptyMessage={emptyMessage}
       />
     </div>

@@ -42,6 +42,7 @@ export function ProductListing({
   sort: initialSort = DEFAULT_PRESENTATION.sort,
   showStockChip = false,
   photoGrid = false,
+  cardsOnly = false,
   emptyMessage,
 }: {
   cards: ListingCardModel[];
@@ -58,6 +59,8 @@ export function ProductListing({
   showStockChip?: boolean;
   /** Square photo cards instead of the list or the wide raster card. HPL only. */
   photoGrid?: boolean;
+  /** Product cards in a grid, without the filter sidebar or the list view. */
+  cardsOnly?: boolean;
   emptyMessage?: React.ReactNode;
 }) {
   const [cards, setCards] = useState(initialCards);
@@ -176,7 +179,8 @@ export function ProductListing({
   const nextHref = listingPageHref(basePath, filters, nextPagina, presentation);
   const prevHref = originPage > 1 ? listingPageHref(basePath, filters, originPage - 1, presentation) : null;
   const showFilters =
-    showStockChip ||
+    !cardsOnly &&
+    (showStockChip ||
     facets.places.length > 0 ||
     facets.groups.length > 1 ||
     facets.kozijnTypes.length > 1 ||
@@ -184,7 +188,7 @@ export function ProductListing({
     facets.colorFamilies.length > 1 ||
     facets.sheetColors.length > 1 ||
     facets.rals.length > 1 ||
-    facets.widths.length > 1;
+    facets.widths.length > 1);
 
   const filterPanel = showFilters ? (
     <ListingFiltersPanel
@@ -200,14 +204,22 @@ export function ProductListing({
 
   return (
     <div id="producten" className="scroll-mt-[calc(var(--kg-chrome)+16px)]">
-      <KozijnTypeTiles
-        facets={facets}
-        filters={filters}
-        basePath={basePath}
-        presentation={presentation}
-        onFilter={onFilter}
-      />
-      <div className="mt-8 grid min-w-0 gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5">
+      {cardsOnly ? null : (
+        <KozijnTypeTiles
+          facets={facets}
+          filters={filters}
+          basePath={basePath}
+          presentation={presentation}
+          onFilter={onFilter}
+        />
+      )}
+      <div
+        className={cn(
+          "mt-8 grid min-w-0 gap-10",
+          cardsOnly ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5",
+        )}
+      >
+        {cardsOnly ? null : (
         <aside className="hidden h-fit lg:sticky lg:top-[calc(var(--kg-chrome)+12px)] lg:block">
           {showFilters ? (
             <div className="kg-soft-card p-5">
@@ -216,8 +228,9 @@ export function ProductListing({
             </div>
           ) : null}
         </aside>
+        )}
 
-        <div className="min-w-0 pb-24 lg:min-w-0 lg:pb-0">
+        <div className={cn("min-w-0 lg:min-w-0", cardsOnly ? "pb-0" : "pb-24 lg:pb-0")}>
           <ActiveFilterChips
             filters={filters}
             facets={facets}
@@ -258,7 +271,7 @@ export function ProductListing({
                   <option value="prijs-af">Prijs hoog-laag</option>
                 </select>
               </label>
-              {photoGrid ? null : (
+              {photoGrid || cardsOnly ? null : (
                 <ViewToggle
                   view={view}
                   listHref={listingPageHref(basePath, filters, 1, { view: "lijst", sort })}
@@ -273,7 +286,7 @@ export function ProductListing({
             </p>
           ) : photoGrid ? (
             <ListingPhotoGrid cards={cards} />
-          ) : view === "raster" ? (
+          ) : cardsOnly || view === "raster" ? (
             <div className="mt-4 grid gap-3 lg:grid-cols-2">
               {cards.map((card) => (
                 <ListingCard key={card.slug} card={card} />

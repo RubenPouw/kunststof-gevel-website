@@ -191,7 +191,8 @@ test("the colour wall is exterior sheet colours, not sandwich, cleaner or the em
   assert.equal(cards.find((card) => card.colorName === "Signaalrood")?.ral, "RAL 3001");
 
   const related = hplRelatedProducts(catalog).map((product) => product.slug);
-  assert.deepEqual(related, ["milyt-hpl-plaat-2mm", "milyt-hpl-reiniger-1-liter", "sandwichpaneel-hpl-hpl"]);
+  assert.deepEqual(related, ["milyt-hpl-plaat-2mm", "milyt-hpl-reiniger-1-liter"]);
+  assert.equal(related.some((slug) => slug.includes("sandwich")), false);
 });
 
 test("?color=cortensteel,red keeps corten and red sheets and drops antraciet", () => {
@@ -230,7 +231,9 @@ test("HPL customer copy keeps the colour-hub wording and has no em dash", () => 
   const hub = readFileSync(new URL("../src/components/catalog/hpl-hub.tsx", import.meta.url), "utf8");
   assert.match(hub, /Compact Exterieur, Renolit eenzijdig en Milyt/);
   assert.match(hub, /Platen 6 mm/);
-  assert.match(hub, /Sandwich en reiniger/);
+  assert.match(hub, /Dunne platen en reiniger/);
+  assert.match(hub, /href="\/sandwichpanelen"/);
+  assert.equal(hub.includes("Sandwich en reiniger"), false);
   const blob = `${JSON.stringify(story)}\n${hub}`;
   assert.equal(blob.includes("—"), false);
 });

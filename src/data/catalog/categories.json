@@ -33,5 +33,10 @@
     "slug": "hpl-platen",
     "name": "HPL platen",
     "summary": "Compacte platen van 3050 × 1300 × 6 mm. Hele plaat, 3,965 m², geen zaagwerk."
+  },
+  {
+    "slug": "sandwichpanelen",
+    "name": "Sandwichpanelen",
+    "summary": "Sandwichpanelen van 24 mm, als heel paneel. De opbouw staat in de naam."
   }
 ]
