@@ -1,5 +1,6 @@
 import { CategoryListing } from "@/components/catalog/category-listing";
 import { categoryRouteMetadata } from "@/data/seo/categories";
+import { boeidelenIntro, categoryPageSeo, categoryPath } from "@/data/seo/category-pages";
 
 export const revalidate = 3600;
 
@@ -8,5 +9,18 @@ export function generateMetadata() {
 }
 
 export default function DakrandenPage() {
-  return <CategoryListing slug="dakranden" filters={{}} page={1} />;
+  const seo = categoryPageSeo.dakranden;
+  return (
+    <CategoryListing
+      slug="dakranden"
+      filters={{}}
+      page={1}
+      heading={{
+        h1: seo.h1,
+        path: categoryPath("dakranden"),
+        description: seo.description,
+        intro: boeidelenIntro,
+      }}
+    />
+  );
 }

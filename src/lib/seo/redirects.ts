@@ -83,8 +83,15 @@ export function normalizePath(pathname: string) {
 }
 
 function dakrandFallback(brand: string | undefined) {
-  if (brand === "keralit" || brand === "vinyplus" || brand === "milexx") return `/boeidelen/${brand}`;
+  // VinyPlus dakranden hebben een eigen canonieke URL. Geen tweede hop via /boeidelen/vinyplus.
+  if (brand === "vinyplus") return "/vinyplus-dakranden";
+  if (brand === "keralit" || brand === "milexx") return `/boeidelen/${brand}`;
   return brand ? `/boeidelen?merk=${brand}` : "/boeidelen";
+}
+
+/** Live WordPress hield deze URL mét slash. Beide vormen zijn dezelfde pagina; de slash strippen we niet. */
+export function keepsTrailingSlash(pathname: string) {
+  return normalizePath(pathname) === "/vinyplus-dakranden";
 }
 
 function brandOf(value: string) {
@@ -206,7 +213,7 @@ export function resolveNavigation(
   const target = splitTarget(row.to);
   const normalized = normalizePath(input.pathname);
   const apex = hostname === "kunststof-gevel.nl";
-  const slash = input.pathname.length > 1 && input.pathname.endsWith("/");
+  const slash = input.pathname.length > 1 && input.pathname.endsWith("/") && !keepsTrailingSlash(input.pathname);
   const pathChanged = target.pathname !== normalized;
   const carryQuery = row.reason === "categorie-slug" && !target.search;
   if (!apex && !pathChanged && !slash && !target.search) {

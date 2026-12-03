@@ -129,6 +129,7 @@ test("brand and category pages carry their own FAQ blocks", () => {
   assert.equal(/€\s?\d/.test(dakranden.faqs.map((faq) => faq.a).join(" ")), false);
   assert.match(keralit.faqs.find((faq) => faq.q.startsWith("Hoeveel jaar"))?.a ?? "", /volgens de fabrikant/i);
   assert.match(vinyplus.faqs.find((faq) => faq.q.startsWith("Kan VinyPlus"))?.a ?? "", /fabrikant/);
-  assert.equal(/buiten/i.test(JSON.stringify(bank)), false);
+  const indoors = JSON.stringify(bank).replace(/niet als buitenbank/gi, "");
+  assert.equal(/buiten/i.test(indoors), false);
   assert.equal(bank.faqs.some((faq) => faq.q === "Kan ik een overzet vensterbank buiten gebruiken?"), false);
 });

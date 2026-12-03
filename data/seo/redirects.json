@@ -24,6 +24,12 @@
     "reason": "betaling-staat-in-de-voorwaarden"
   },
   {
+    "from": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
+    "status": "301",
+    "reason": "canonical-dakrand"
+  },
+  {
     "from": "/category-sitemap.xml",
     "to": "/sitemap.xml",
     "status": "301",
@@ -475,25 +481,25 @@
   },
   {
     "from": "/product-categorie/kunststof-dakranden-boei-delen/unipanel-bouwpaneel",
-    "to": "/boeidelen?merk=unipanel",
+    "to": "/merken/unipanel",
     "status": "301",
-    "reason": "category"
+    "reason": "brand"
   },
   {
     "from": "/product-categorie/kunststof-dakranden-boei-delen/vinyplus",
-    "to": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
     "status": "301",
     "reason": "category"
   },
   {
     "from": "/product-categorie/kunststof-dakranden-boei-delen/vinyplus/dakrandpanelen-vinyplus",
-    "to": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
     "status": "301",
     "reason": "category"
   },
   {
     "from": "/product-categorie/kunststof-dakranden-boei-delen/vinyplus/montage-materialen-vinyplus-kunststof-dakranden-boei-delen",
-    "to": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
     "status": "301",
     "reason": "category"
   },
@@ -3882,10 +3888,16 @@
     "reason": "same-job"
   },
   {
-    "from": "/vinyplus-dakranden",
-    "to": "/boeidelen/vinyplus",
+    "from": "/vinyplus",
+    "to": "/merken/vinyplus",
     "status": "301",
-    "reason": "category-brand"
+    "reason": "brand"
+  },
+  {
+    "from": "/vinyplus-dakranden",
+    "to": "/vinyplus-dakranden",
+    "status": "200",
+    "reason": "canonical-page"
   },
   {
     "from": "/vinyplus-gevelbekleding",
@@ -3931,7 +3943,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/07/Schermafbeelding-2022-10-28-om-07.08.15.png",
-    "to": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
     "status": "301",
     "reason": "image-to-parent-page"
   },
@@ -3949,7 +3961,7 @@
   },
   {
     "from": "/wp-content/uploads/2021/08/0368-bevestigingsclip-1.jpg",
-    "to": "/boeidelen/vinyplus",
+    "to": "/vinyplus-dakranden",
     "status": "301",
     "reason": "image-to-parent-page"
   },

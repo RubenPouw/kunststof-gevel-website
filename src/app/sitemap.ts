@@ -76,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...paths.map((path) => ({
-      url: `${base}${path || "/"}`,
+      url: `${base}${path === pageSeo.boeiVinyplus.path ? `${path}/` : path || "/"}`,
       lastModified: contentDate,
     })),
     ...[...brands.values()].map((brand) => ({

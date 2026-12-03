@@ -25,10 +25,11 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     description: categoryPageSeo.gevelbekleding.description,
     sections: [
       {
-        heading: "Kunststof gevelbekleding kopen",
+        heading: "Rabat, sponning en potdeksel",
         paragraphs: [
+          "Het overzicht van merken, montage en advies staat bij [kunststof gevelbekleding](/) op de homepage.",
           "U kiest een merk, een profiel en een kleur. Rabat, sponning, potdeksel en rondkant dekken de meeste woningen. Steenstrips zijn een aparte familie voor plint en aanbouw.",
-          "Materiaal ligt tussen € 65 en € 120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Inclusief montage rekenen wij een band van € 95 tot € 140 per m² als eerste indicatie. De vaste prijs volgt na foto’s of een opname.",
+          "Materiaal ligt tussen € 65 en € 120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Montage doen we door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "De levensduur zit op 25 tot 35 jaar. Schilderen vervalt. Af en toe reinigen blijft.",
         ],
       },
@@ -68,6 +69,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       {
         heading: "Dakrand mee met de gevel",
         paragraphs: [
+          "Bij een nieuwe gevel van [kunststof gevelbekleding](/) horen boeidelen in dezelfde kleur.",
           "Een nieuwe gevel met een houten boei die blijft schilferen is half werk. Kunststof boeidelen en hoeken dekken het overstek af en lopen in kleur mee.",
           "Reken hoeken per stuk. De m²-prijs van gevelpanelen geldt niet voor een dakrand. In de offerte nemen wij gevel en dakrand samen op.",
           "Nieuwe kozijnen onder een houten boei pakt u in dezelfde ronde. Lees hoe dakrand en kader in één lijn komen, en vraag gevel, dakrand en kozijnen desgewenst samen aan.",

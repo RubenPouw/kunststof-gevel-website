@@ -83,7 +83,7 @@ PAGES = {
     "/locations.kml": ("/contact", "locatiebestand", 301),
     "/kunststof-dakranden": ("/dakranden", "category", 301),
     "/milexx-dakranden": ("/dakranden?merk=milexx", "category-brand", 301),
-    "/vinyplus-dakranden": ("/dakranden?merk=vinyplus", "category-brand", 301),
+    "/vinyplus-dakranden": ("/vinyplus-dakranden", "canonical-page", 200),
     "/keralit-dakranden": ("/dakranden?merk=keralit", "category-brand", 301),
     "/kunststof-vensterbank": ("/kozijnafwerking", "category", 301),
     "/kozijn-vensterbank-afwerking": ("/kozijnafwerking", "category", 301),
@@ -138,13 +138,19 @@ def brand_of(slug: str) -> str | None:
     return None
 
 
+def dakrand_target(brand: str | None) -> str:
+    if brand == "vinyplus":
+        return "/vinyplus-dakranden"
+    if brand:
+        return f"/dakranden?merk={brand}"
+    return "/dakranden"
+
+
 def family_target(slug: str) -> tuple[str, str]:
     text = slug.lower()
     brand = brand_of(text)
     if any(token in text for token in ("dakrand", "boei", "boeideel")):
-        if brand:
-            return f"/dakranden?merk={brand}", "dakrand-family"
-        return "/dakranden", "dakrand-family"
+        return dakrand_target(brand), "dakrand-family"
     if any(token in text for token in ("vensterbank", "overzet", "novaboard", "werzalit")):
         if brand:
             return f"/kozijnafwerking?merk={brand}", "vensterbank-family"
@@ -240,10 +246,7 @@ def category_target(path: str) -> tuple[str, str]:
     if "vensterbank" in text or "plaat" in text:
         return "/kozijnafwerking", "category"
     if "dakrand" in text or "boei" in text:
-        brand = brand_of(text)
-        if brand:
-            return f"/dakranden?merk={brand}", "category"
-        return "/dakranden", "category"
+        return dakrand_target(brand_of(text)), "category"
     if "montage" in text:
         brand = brand_of(text)
         if brand:

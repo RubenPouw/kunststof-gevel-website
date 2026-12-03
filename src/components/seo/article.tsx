@@ -7,7 +7,7 @@ import { faqJsonLd } from "@/lib/seo/schema";
 
 import { JsonLd } from "./json-ld";
 
-const INLINE_LINK = /\[([^\]]+)\]\((\/[^)\s]+)\)/g;
+const INLINE_LINK = /\[([^\]]+)\]\((\/[^)\s]*)\)/g;
 
 export function RichText({ text }: { text: string }) {
   const nodes: ReactNode[] = [];

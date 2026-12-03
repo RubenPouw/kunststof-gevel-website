@@ -22,6 +22,7 @@ const STATIC = new Set([
   "/boeidelen",
   "/boeidelen/keralit",
   "/boeidelen/vinyplus",
+  "/vinyplus-dakranden",
   "/boeidelen/milexx",
   "/plafondpanelen/badkamer",
   "/plafondpanelen/overstek",
