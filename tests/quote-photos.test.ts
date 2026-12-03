@@ -26,6 +26,8 @@ test("de montage-upload is een dropzone en de proxy laat 5 x 10 MB door", () => 
   const config = readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
   assert.match(form, /data-upload="dropzone"/);
+  assert.equal(form.includes("Geen spam"), false);
+  assert.match(form, /We gebruiken uw gegevens alleen voor deze aanvraag\./);
   assert.match(form, /Foto&apos;s kiezen/);
   assert.match(form, /of sleep ze hierheen/);
   assert.match(form, /className="sr-only"/);

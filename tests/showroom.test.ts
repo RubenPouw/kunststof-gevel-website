@@ -184,6 +184,8 @@ test("old showroom urls reach /showroom in one hop and the page is linked", () =
   assert.match(form, /type="date"/);
   assert.match(form, /Neem gekozen stalen mee/);
   assert.match(form, /nog geen bevestigde afspraak|Dit is een aanvraag/);
+  assert.equal(form.includes("Geen spam"), false);
+  assert.match(form, /Je hoort van ons\. We gebruiken je gegevens alleen voor deze aanvraag\./);
   assert.equal(visible.includes("\u2014") || visible.includes("\u2013"), false);
   assert.equal(/duafort|profex|canexel/i.test(visible), false);
   assert.equal(/085[\s-]?4010650|06[\s-]?46011057/.test(visible), false);
