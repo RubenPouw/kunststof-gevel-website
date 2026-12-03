@@ -31,6 +31,9 @@ test("de materiaalpagina noemt geen montageband en linkt naar de montage-aanvraa
   assert.match(page, new RegExp(`€ \\{materialIndicationPerM2\\.low\\}`));
   assert.equal(form.includes("Inclusief montage in de offerte"), false);
   assert.equal(form.includes("Uitvinken"), false);
+  assert.equal(form.includes("Geen spam"), false);
+  assert.match(form, /We gebruiken uw gegevens alleen voor deze aanvraag\./);
+  assert.match(form, /Liever bellen\?/);
   assert.match(form, /wantsMontage/);
   assert.match(form, /Liever met montage\? Vraag een montage-offerte aan/);
   for (const phrase of banned) {
@@ -52,9 +55,11 @@ test("het montageformulier gebruikt de bestaande indicatie en linkt terug", () =
   assert.equal(card.includes("vinkje"), false);
   assert.equal(card.includes("95"), false);
   assert.equal(projecten.includes("vinkje"), false);
-  assert.match(projecten, /Vraag de montage aan bij het werk dat u ziet/);
+  assert.match(card, /Onze vakmensen monteren gevelbekleding en kozijnen\./);
+  assert.equal(card.includes("(Cavemen)"), false);
+  assert.match(projecten, /Zelf monteren of laten doen\?/);
   assert.match(projecten, /Montage door Cavemen/);
-  assert.match(projecten, /offerte met montage/);
+  assert.match(projecten, /vrijblijvende prijs/);
   for (const phrase of banned) {
     assert.equal(card.includes(phrase), false, phrase);
     assert.equal(projecten.includes(phrase), false, phrase);

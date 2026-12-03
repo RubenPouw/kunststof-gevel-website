@@ -441,7 +441,7 @@ function QuoteFields({
           {pending ? "Verzenden…" : "Aanvraag versturen"}
         </button>
         <p className="text-[13px] text-[var(--color-text-muted)]">
-          Geen spam. We gebruiken uw gegevens alleen voor deze aanvraag.
+          We gebruiken uw gegevens alleen voor deze aanvraag.
           {montageExtras ? (
             <>
               {" "}

@@ -7,29 +7,30 @@ const banned =
 
 test("projecten is the indexable montage landing, without preview routes", () => {
   const page = readFileSync(new URL("../src/app/projecten/page.tsx", import.meta.url), "utf8");
-  const carousel = readFileSync(new URL("../src/components/projects/project-carousel.tsx", import.meta.url), "utf8");
   const panel = readFileSync(new URL("../src/components/projects/montage-panel.tsx", import.meta.url), "utf8");
+  const card = readFileSync(new URL("../src/components/montage-quote-card.tsx", import.meta.url), "utf8");
   const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
 
   assert.match(page, /MontagePanel/);
-  assert.match(page, /ProjectCarousel/);
+  assert.equal(page.includes("ProjectCarousel"), false);
+  assert.equal(existsSync(new URL("../src/components/projects/project-carousel.tsx", import.meta.url)), false);
+  assert.match(page, /Zelf monteren of laten doen\?/);
+  assert.match(page, /Wij plaatsen uw gevelbekleding vakkundig, inclusief bijv\. afvoer van oud materiaal\./);
+  assert.match(page, /U krijgt eerst een\s+vrijblijvende prijs toegestuurd en bij akkoord komen wij gelijk inmeten!/);
   assert.match(page, /canonical: "\/projecten"/);
   assert.equal(page.includes("noindex"), false);
   assert.equal(page.includes("PreviewBar"), false);
   assert.equal(page.includes("ProjectQuoteForm"), false);
   assert.equal(page.includes("Jaren ervaring"), false);
   assert.equal(banned.test(page), false);
-  assert.equal(banned.test(carousel), false);
+  assert.equal(banned.test(card), false);
 
   assert.match(panel, /MontageQuoteCard/);
   assert.match(panel, /id="offerte"/);
+  assert.match(card, /Onze vakmensen monteren gevelbekleding en kozijnen\./);
+  assert.equal(card.includes("(Cavemen)"), false);
   assert.match(page, /ProjectThumbGrid/);
   assert.match(page, /h-36/);
-  assert.match(carousel, /h-\[148px\]/);
-  assert.match(carousel, /aria-roledescription="carousel"/);
-  assert.match(carousel, /Vorige projectfoto/);
-  assert.match(carousel, /Volgende projectfoto/);
-  assert.match(carousel, /Pauze/);
 
   assert.equal(existsSync(new URL("../src/app/projecten/variant-a/page.tsx", import.meta.url)), false);
   assert.equal(existsSync(new URL("../src/app/projecten/variant-b/page.tsx", import.meta.url)), false);
