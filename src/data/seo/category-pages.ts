@@ -83,6 +83,16 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
     previousSlugs: ["hpl-platen"],
     direct: true,
   },
+  sandwichpanelen: {
+    id: "sandwichpanelen",
+    slug: "sandwichpanelen",
+    title: "Sandwichpanelen kopen | 24 mm, heel paneel",
+    h1: "Sandwichpanelen",
+    description:
+      "Sandwichpanelen van 24 mm, heel paneel. HPL/HPL, HPL met folie of PVC. De maat en de prijs per paneel staan bij het artikel, inclusief btw.",
+    previousSlugs: [],
+    direct: true,
+  },
 };
 
 /** Pages that are not a catalog id, but share this file so Ahrefs copy stays in one commit. */

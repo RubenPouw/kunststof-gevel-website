@@ -1,6 +1,6 @@
 import { PROFILE, publicProfileName } from "./config";
 import { getLayoutBySlug } from "./layouts";
-import { colorLabel, panesFor, serializeConfig, type KozijnConfig } from "./model";
+import { colorLabel, panesFor, parseConfig, serializeConfig, type KozijnConfig } from "./model";
 import { summaryLines } from "./text";
 
 /** Sleutel zonder de open stap, zodat dezelfde samenstelling één winkelwagenregel blijft. */
@@ -47,15 +47,22 @@ export function describeKozijn(config: KozijnConfig) {
   };
 }
 
+/** Elke gekozen eigenschap als regelattribuut. De prijs zit hier niet in. */
 export function kozijnProperties(config: KozijnConfig) {
   const described = describeKozijn(config);
-  return [
-    { name: "Type", value: described.title },
-    { name: "Buitenwerk", value: described.size },
-    { name: "Kleur", value: described.color },
-    { name: "Opties", value: described.options },
-    { name: "Levertijd", value: described.lead },
-  ];
+  const byName = new Map<string, string>();
+  byName.set("Type", described.title);
+  byName.set("Kleur", described.color);
+  byName.set("Opties", described.options);
+  byName.set("Levertijd", described.lead);
+  for (const line of summaryLines(config)) byName.set(line.label, line.value);
+  return [...byName].map(([name, value]) => ({ name, value }));
+}
+
+export function kozijnCartDetails(layoutSlug: string, query: string) {
+  const layout = getLayoutBySlug(layoutSlug);
+  if (!layout || !query.trim()) return [];
+  return summaryLines(parseConfig(new URLSearchParams(query), layout));
 }
 
 /** Weergave in de lokale winkelwagen. `totalExcl` is alleen het getoonde bedrag. Afrekenen rekent opnieuw. */

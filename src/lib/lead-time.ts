@@ -13,6 +13,7 @@ export const leadTimeWeeksByCategory: Record<CategorySlug | "kozijnen", number |
   vensterbanken: null,
   montage: null,
   "hpl-platen": null,
+  sandwichpanelen: null,
   kozijnen: 4,
 };
 

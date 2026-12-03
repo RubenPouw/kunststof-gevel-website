@@ -75,10 +75,19 @@ export function kozijnBlob(product: { name: string; slug: string; tags?: string[
   return `${titleBlob(product)} ${(product.tags ?? []).join(" ")}`.toLowerCase();
 }
 
+/**
+ * A sandwich panel is named sandwichpaneel.
+ * The Shopify tag `cat-full:kozijnafwerking-kozijnvulling-sandwichpanelen` also
+ * sits on the PVC plaat and zelfklevend schuim. Those are not sandwich panels.
+ */
+export function isSandwichPanelText(text: string) {
+  return /sandwichpaneel/.test(text.toLowerCase());
+}
+
 /** Sandwichpanelen and the loose PVC plaat are sheets, not kozijnafwerking. */
 export function isKozijnSheet(text: string) {
   const value = text.toLowerCase();
-  if (/sandwichpaneel/.test(value)) return true;
+  if (isSandwichPanelText(value)) return true;
   return /\bpvc[\s-]*plaat\b/.test(value);
 }
 

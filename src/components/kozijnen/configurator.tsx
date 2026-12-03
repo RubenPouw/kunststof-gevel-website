@@ -4,14 +4,27 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CalculatieRegel } from "@/components/kozijnen/calculatie-regel";
+import { ChoiceSketch, type ChoiceSketchKind } from "@/components/kozijnen/choice-sketches";
 import { DetailPhotoCard } from "@/components/kozijnen/detail-photo";
 import { KozijnDrawing } from "@/components/kozijnen/drawing";
+import { LimitAlert } from "@/components/kozijnen/limit-alert";
 import { KozijnOrderSummary } from "@/components/kozijnen/order-summary";
 import { DETAIL_PHOTOS } from "@/lib/kozijnen/detail-photos";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { kozijnCartLine, kozijnConfigQuery } from "@/lib/kozijnen/cart-line";
-import { FRAME_COLORS, LAMINATED, LOW_GLASS, PROFILE, publicProfileName } from "@/lib/kozijnen/config";
+import { FRAME_COLORS, LAMINATED, LOW_GLASS, PROFILE, colorById, publicProfileName } from "@/lib/kozijnen/config";
+import {
+  KOZIJN_FLOW_VARIANT,
+  adjacentFlow,
+  combinationIssue,
+  flowIndex,
+  issuesForField,
+  resolveFlowVariant,
+  sizeIssues,
+  stepAllowsNext,
+  type KozijnFlowVariant,
+} from "@/lib/kozijnen/flow-ui";
 import { inputMaxWidth, limitIntro } from "@/lib/kozijnen/limits/check";
 import { layoutPath, layoutsIn, type Layout } from "@/lib/kozijnen/layouts";
 import { VatPrice } from "@/components/brand/vat-price";
@@ -29,7 +42,6 @@ import {
   resumeVisible,
   serializeConfig,
   sizeInRange,
-  sizeMessage,
   type KozijnConfig,
   type StepId,
 } from "@/lib/kozijnen/model";
@@ -42,21 +54,24 @@ type PriceResponse =
   | { pricesActive: false }
   | { pricesActive: true; lines: { id: string; label: string; amountExcl: number }[]; totalExcl: number; totalIncl: number };
 
-const choiceGrid = "grid grid-cols-1 gap-6 sm:grid-cols-2";
+const choiceGrid = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4";
 
 export function KozijnConfigurator({
   layout,
   pricesActive,
   checkoutActive = false,
   calculaties = 0,
+  variant: variantProp,
 }: {
   layout: Layout;
   pricesActive: boolean;
   checkoutActive?: boolean;
   calculaties?: number;
+  /** Leeg: constante, tenzij de link ?weergave=b of ?weergave=a heeft. */
+  variant?: KozijnFlowVariant;
 }) {
   const init = useRef<string | null>(null);
-  const focusRef = useRef<HTMLOListElement>(null);
+  const focusRef = useRef<HTMLDivElement>(null);
   const [config, setConfig] = useState<KozijnConfig>(() => defaultConfig(layout));
   const [ready, setReady] = useState(false);
   const [askResume, setAskResume] = useState(false);
@@ -72,6 +87,8 @@ export function KozijnConfigurator({
   const [sending, setSending] = useState(false);
   const [basketNote, setBasketNote] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [variant, setVariant] = useState<KozijnFlowVariant>(variantProp ?? KOZIJN_FLOW_VARIANT);
+  const [comboDenied, setComboDenied] = useState(false);
 
   useEffect(() => {
     if (init.current === layout.slug) return;
@@ -101,10 +118,18 @@ export function KozijnConfigurator({
   }, [layout]);
 
   useEffect(() => {
+    if (variantProp) return;
+    setVariant(resolveFlowVariant(window.location.search));
+  }, [variantProp]);
+
+  useEffect(() => {
     if (!ready || askResume) return;
     const query = serializeConfig(config);
     window.localStorage.setItem(KOZIJN_STORAGE_KEY, JSON.stringify({ layout: layout.slug, query }));
-    const next = `${layoutPath(layout)}?${query}`;
+    const params = new URLSearchParams(query);
+    const weergave = new URLSearchParams(window.location.search).get("weergave");
+    if (weergave) params.set("weergave", weergave);
+    const next = `${layoutPath(layout)}?${params.toString()}`;
     if (`${window.location.pathname}${window.location.search}` !== next) {
       window.history.replaceState(null, "", next);
     }
@@ -116,6 +141,7 @@ export function KozijnConfigurator({
     if (!sizeInRange(layout, config.width, config.height)) {
       setPrice({ pricesActive: false });
       setPriceFor(query);
+      setComboDenied(false);
       return;
     }
     const controller = new AbortController();
@@ -125,16 +151,22 @@ export function KozijnConfigurator({
       body: JSON.stringify({ layout: layout.slug, query }),
       signal: controller.signal,
     })
-      .then((response) => (response.ok ? response.json() : { pricesActive: false }))
-      .then((body: PriceResponse) => {
+      .then(async (response) => {
+        if (!response.ok) return { body: { pricesActive: false } as PriceResponse, denied: false };
+        const body = (await response.json()) as PriceResponse;
+        return { body, denied: !body.pricesActive };
+      })
+      .then((result) => {
         if (controller.signal.aborted) return;
-        setPrice(body);
+        setPrice(result.body);
         setPriceFor(query);
+        setComboDenied(result.denied);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted || (error instanceof Error && error.name === "AbortError")) return;
         setPrice({ pricesActive: false });
         setPriceFor(query);
+        setComboDenied(false);
       });
     return () => controller.abort();
   }, [config, layout, pricesActive]);
@@ -176,6 +208,10 @@ export function KozijnConfigurator({
 
   const flow = flowForStep(config.step);
   const inRange = sizeInRange(layout, config.width, config.height);
+  const maatIssues = sizeIssues(layout, config.width, config.height);
+  const combo = combinationIssue(pricesActive, inRange, comboDenied);
+  const sizeOk = stepAllowsNext(config.step, layout, config);
+  const canNext = sizeOk && !combo;
   const lines = useMemo(() => summaryLines(config), [config]);
   const pdfHref = `/api/kozijnen/pdf?layout=${encodeURIComponent(layout.slug)}&${serializeConfig(config)}`;
   const share = `${site.origin}${layoutPath(layout)}?${serializeConfig(config)}`;
@@ -205,9 +241,17 @@ export function KozijnConfigurator({
   }
 
   function go(next: StepId) {
+    const forward = flowIndex(next) > flowIndex(config.step);
+    if (forward && !stepAllowsNext(config.step, layout, config)) return;
+    if (forward && combo && next !== "overzicht") return;
     if (next !== FLOW[0].steps[0]) setAskResume(false);
     patch({ step: next });
     queueMicrotask(() => focusRef.current?.scrollIntoView({ block: "start" }));
+  }
+
+  function checkoutNow() {
+    addToCart();
+    window.location.assign("/afrekenen");
   }
 
   function resume(continueDraft: boolean) {
@@ -250,6 +294,121 @@ export function KozijnConfigurator({
     }
   }
 
+  function StepIntro({ stepId }: { stepId: StepId }) {
+    const stepMeta = STEPS.find((step) => step.id === stepId);
+    if (!stepMeta) return null;
+    return (
+      <p className="mt-3 max-w-2xl text-[15px] leading-normal text-kg-navy">
+        {stepMeta.hint}{" "}
+        <Link href={`/kunststof-kozijnen/kennisbank/${stepMeta.article}`}>Uitleg</Link>
+      </p>
+    );
+  }
+
+  function StepNav() {
+    const prev = adjacentFlow(config.step, -1);
+    const next = adjacentFlow(config.step, 1);
+    if (!prev && !next) return null;
+    return (
+      <div className="mt-8 flex flex-wrap gap-3">
+        {prev ? (
+          <button type="button" className={buttonVariants({ variant: "secondary" })} onClick={() => go(prev.steps[0])}>
+            Vorige
+          </button>
+        ) : null}
+        {next ? (
+          <button type="button" className={buttonVariants()} disabled={!canNext} onClick={() => go(next.steps[0])}>
+            Volgende
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  function stepFields(id: string) {
+    const next = adjacentFlow(config.step, 1);
+    if (id === "maten") {
+      return <SizeStep layout={layout} config={config} issues={maatIssues} onChange={patch} />;
+    }
+    if (id === "profiel") {
+      return (
+        <ProfileStep
+          layout={layout}
+          pricesActive={pricesActive}
+          price={price}
+          onPick={() => {
+            if (next) go(next.steps[0]);
+          }}
+        />
+      );
+    }
+    if (id === "vakvulling") return <TypeStep layout={layout} config={config} onChange={patch} />;
+    if (id === "eigenschappen") {
+      return (
+        <div className="space-y-8">
+          <CornerStep config={config} onChange={patch} />
+          <SillStep config={config} onChange={patch} />
+          <HardwareStep config={config} onChange={patch} />
+          <ExtraStep layout={layout} config={config} onChange={patch} />
+          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
+        </div>
+      );
+    }
+    if (id === "kleur") {
+      return (
+        <div className="space-y-6">
+          <ColorStep layout={layout} config={config} onChange={patch} />
+          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
+        </div>
+      );
+    }
+    if (id === "glas") return <GlassStep config={config} onChange={patch} />;
+    if (id === "ventilatie") {
+      return (
+        <div className="space-y-6">
+          <VentStep
+            config={config}
+            onChange={(partial) => {
+              patch(partial);
+              if (next) go(next.steps[0]);
+            }}
+          />
+          {combo ? <LimitAlert id="kozijn-combinatie" messages={[combo.message]} /> : null}
+        </div>
+      );
+    }
+    if (id === "overzicht") {
+      return (
+        <Overview
+          lines={lines}
+          pdfHref={pdfHref}
+          share={share}
+          price={shownPrice}
+          sent={sent}
+          error={formError}
+          sending={sending}
+          priceReady={priceReady}
+          added={shownAdded}
+          cartNote={shownCartNote}
+          combo={combo?.message ?? ""}
+          onQuote={onQuote}
+          onAdd={addToCart}
+          onCheckout={checkoutNow}
+          onBasket={() => {
+            const basket = addBasketItem(readBasket(), {
+              layout: layout.slug,
+              query: serializeConfig(config),
+              title: `${layout.title} ${config.width} × ${config.height} mm`,
+            });
+            writeBasket(basket);
+            setBasketNote(`${basket.length} ${basket.length === 1 ? "kozijn" : "kozijnen"} in de offertemand.`);
+          }}
+        />
+      );
+    }
+    return null;
+  }
+
   return (
     <div className="bg-kg-kalk">
     <div className={cn("container-kg py-10 lg:pb-16", checkoutActive ? "pb-44" : "pb-28")}>
@@ -273,104 +432,76 @@ export function KozijnConfigurator({
       ) : null}
 
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] lg:gap-12">
-        <div className="min-w-0">
-          <ol ref={focusRef} id="kozijn-stap" data-flow={flow.id} aria-label="Stappen" className="scroll-mt-28 border border-kg-lijn bg-white">
-            {FLOW.map((item, index) => {
-              const open = item.id === flow.id;
-              const next = FLOW[index + 1];
-              const stepMeta = STEPS.find((step) => step.id === item.steps[0]);
-              return (
-                <li key={item.id} className="border-b border-kg-lijn last:border-b-0">
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    aria-controls={`kozijn-paneel-${item.id}`}
-                    onClick={() => go(item.steps[0])}
-                    className={cn("flex w-full items-start gap-4 px-4 py-4 text-left", open ? "bg-kg-kalk" : "bg-white")}
-                  >
-                    <span className="font-mono text-[15px]">{index + 1}.</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[17px] font-medium">{item.label}</span>
-                      {open ? null : (
-                        <span className="mt-1 block truncate text-[14px] text-kg-text-2">{flowSummary(item.id, layout, config)}</span>
-                      )}
-                    </span>
-                    <span className="shrink-0 font-mono text-[12px] text-kg-text-2">{open ? "Open" : "Wijzig"}</span>
-                  </button>
-                  {open ? (
-                    <div id={`kozijn-paneel-${item.id}`} className="border-t border-kg-lijn bg-kg-kalk px-4 pt-5 pb-6">
-                      {stepMeta ? (
-                        <p className="max-w-2xl text-[15px] leading-normal text-kg-text-2">
-                          {stepMeta.hint}{" "}
-                          <Link href={`/kunststof-kozijnen/kennisbank/${stepMeta.article}`}>Uitleg</Link>
-                        </p>
-                      ) : null}
-                      <div className="mt-6">
-                        {item.id === "maten" ? <SizeStep layout={layout} config={config} inRange={inRange} onChange={patch} /> : null}
-                        {item.id === "profiel" ? (
-                          <ProfileStep
-                            layout={layout}
-                            pricesActive={pricesActive}
-                            price={price}
-                            onPick={() => {
-                              if (next) go(next.steps[0]);
-                            }}
-                          />
-                        ) : null}
-                        {item.id === "vakvulling" ? <TypeStep layout={layout} config={config} onChange={patch} /> : null}
-                        {item.id === "eigenschappen" ? (
-                          <div className="space-y-12">
-                            <CornerStep config={config} onChange={patch} />
-                            <SillStep config={config} onChange={patch} />
-                            <HardwareStep config={config} onChange={patch} />
-                            <ExtraStep layout={layout} config={config} onChange={patch} />
-                          </div>
-                        ) : null}
-                        {item.id === "kleur" ? <ColorStep layout={layout} config={config} onChange={patch} /> : null}
-                        {item.id === "glas" ? <GlassStep config={config} onChange={patch} /> : null}
-                        {item.id === "ventilatie" ? (
-                          <VentStep
-                            config={config}
-                            onChange={(partial) => {
-                              patch(partial);
-                              if (next) go(next.steps[0]);
-                            }}
-                          />
-                        ) : null}
-                        {item.id === "overzicht" ? (
-                          <Overview
-                            lines={lines}
-                            pdfHref={pdfHref}
-                            share={share}
-                            price={shownPrice}
-                            sent={sent}
-                            error={formError}
-                            sending={sending}
-                            onQuote={onQuote}
-                            onBasket={() => {
-                              const basket = addBasketItem(readBasket(), {
-                                layout: layout.slug,
-                                query: serializeConfig(config),
-                                title: `${layout.title} ${config.width} × ${config.height} mm`,
-                              });
-                              writeBasket(basket);
-                              setBasketNote(`${basket.length} ${basket.length === 1 ? "kozijn" : "kozijnen"} in de offertemand.`);
-                            }}
-                          />
-                        ) : null}
+        <div ref={focusRef} id="kozijn-stap" className="min-w-0 scroll-mt-[calc(var(--kg-chrome)+16px)]">
+          {variant === "accordion" ? (
+            <ol data-variant="accordion" data-flow={flow.id} aria-label="Stappen" className="border-2 border-kg-navy bg-white">
+              {FLOW.map((item, index) => {
+                const open = item.id === flow.id;
+                return (
+                  <li key={item.id} className={cn("border-b-2 border-kg-navy last:border-b-0", open && "border-l-8 border-l-kg-signal")}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-current={open ? "step" : undefined}
+                      aria-controls={`kozijn-paneel-${item.id}`}
+                      onClick={() => go(item.steps[0])}
+                      className={cn("flex w-full items-center gap-4 px-4 py-4 text-left", open ? "bg-kg-navy text-kg-kalk" : "bg-white text-kg-navy")}
+                    >
+                      <span className={cn("grid size-9 shrink-0 place-items-center font-mono text-[15px]", open ? "bg-kg-signal text-kg-navy" : "border-2 border-kg-navy")}>
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[18px] font-bold">{item.label}</span>
+                        {open ? null : <span className="mt-1 block truncate text-[14px]">{flowSummary(item.id, layout, config)}</span>}
+                      </span>
+                      <span className={cn("shrink-0 font-mono text-[12px]", open ? "text-kg-signal" : "text-kg-navy")}>{open ? "Bezig" : "Wijzig"}</span>
+                    </button>
+                    {open ? (
+                      <div id={`kozijn-paneel-${item.id}`} className="bg-white px-4 pt-5 pb-6">
+                        <StepIntro stepId={item.steps[0]} />
+                        <div className="mt-6">{stepFields(item.id)}</div>
+                        <StepNav />
                       </div>
-                      {next ? (
-                        <button type="button" className={cn(buttonVariants(), "mt-8")} onClick={() => go(next.steps[0])}>
-                          Ga naar {next.label.toLowerCase()}
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-          <p className="mt-4 text-[13px] text-kg-text-2">Je stappen blijven in de link op dit apparaat.</p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <div data-variant="wizard" data-flow={flow.id}>
+              <ol aria-label="Stappen" className="flex gap-1 overflow-x-auto border-2 border-kg-navy bg-white p-2">
+                {FLOW.map((item, index) => {
+                  const current = item.id === flow.id;
+                  const done = index < flowIndex(config.step);
+                  return (
+                    <li key={item.id} className="min-w-[4.5rem] flex-1">
+                      <button
+                        type="button"
+                        aria-current={current ? "step" : undefined}
+                        onClick={() => go(item.steps[0])}
+                        className={cn("flex w-full flex-col gap-1 border-b-4 px-1 pt-1 pb-2 text-left", current ? "border-kg-signal" : done ? "border-kg-navy" : "border-transparent")}
+                      >
+                        <span className={cn("grid size-7 place-items-center font-mono text-[13px]", current || done ? "bg-kg-navy text-kg-signal" : "border-2 border-kg-navy text-kg-navy")}>
+                          {index + 1}
+                        </span>
+                        <span className="truncate text-[12px] font-bold text-kg-navy">{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="mt-4 border-2 border-kg-navy bg-white px-4 py-6 sm:px-6">
+                <p className="font-mono text-[13px] text-kg-navy">
+                  Stap {flowIndex(config.step) + 1} van {FLOW.length}
+                </p>
+                <h2 className="mt-1 text-[28px] leading-none font-bold tracking-[-0.03em] text-kg-navy">{flow.label}</h2>
+                <StepIntro stepId={flow.steps[0]} />
+                <div className="mt-6">{stepFields(flow.id)}</div>
+                <StepNav />
+              </div>
+            </div>
+          )}
+          <p className="mt-4 text-[13px] text-kg-navy">Je stappen blijven in de link op dit apparaat.</p>
         </div>
 
         <aside className="kg-soft-card hidden p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)] lg:block lg:max-h-[calc(100vh-var(--kg-chrome)-1.5rem)] lg:overflow-y-auto">
@@ -386,47 +517,46 @@ export function KozijnConfigurator({
             added={shownAdded}
             cartNote={shownCartNote}
             onAdd={addToCart}
+            onCheckout={checkoutNow}
             onQuote={openQuote}
+            combo={combo?.message ?? ""}
             calculaties={calculaties}
           />
         </aside>
       </div>
 
       <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-kg-signal bg-kg-navy text-kg-kalk print:hidden lg:hidden">
-        <div className="flex items-end justify-between gap-3 px-4 py-3">
-          <div className="min-w-0">
-            <p className="font-mono text-[13px]">
+        <div className="flex items-center gap-3 px-3 py-2">
+          <div className="w-16 shrink-0 bg-white p-1">
+            <KozijnDrawing layout={layout} config={config} caption={false} prefix={`${layout.slug}-strip`} fit fitHeight="3.25rem" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-mono text-[12px]">
               {config.width} × {config.height} mm
               {checkoutActive ? ` · ${PROFILE.leadTimeWeeks} weken` : ""}
             </p>
-            <p className="font-mono text-[16px]">
+            <p className="font-mono text-[15px]">
               <PriceLine pricesActive={pricesActive} price={shownPrice} />
             </p>
-            <CalculatieRegel count={calculaties} onDark />
             {checkoutActive ? (
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  disabled={!priceReady}
-                  onClick={addToCart}
-                  className={buttonVariants({ variant: "signal", size: "sm" })}
-                >
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <button type="button" disabled={!priceReady} onClick={addToCart} className={buttonVariants({ variant: "signal", size: "sm" })}>
                   {shownAdded ? "Toegevoegd" : "In winkelwagen"}
                 </button>
-                <button type="button" onClick={openQuote} className="text-[14px] underline underline-offset-[3px]">
-                  Offerte
+                <button type="button" disabled={!priceReady} onClick={checkoutNow} className="text-[13px] text-kg-signal underline underline-offset-[3px] disabled:opacity-45">
+                  Afrekenen
                 </button>
               </div>
             ) : null}
           </div>
           <button
             type="button"
-            className="shrink-0 pb-1 text-[14px] text-kg-signal underline underline-offset-[3px]"
+            className="shrink-0 text-[13px] text-kg-signal underline underline-offset-[3px]"
             aria-expanded={sheetOpen}
             aria-controls="kozijn-tekening"
             onClick={() => setSheetOpen((open) => !open)}
           >
-            {sheetOpen ? "Sluiten" : "Tekening"}
+            {sheetOpen ? "Sluiten" : "Details"}
           </button>
         </div>
         {sheetOpen ? (
@@ -460,7 +590,9 @@ function Preview({
   added = false,
   cartNote = null,
   onAdd,
+  onCheckout,
   onQuote,
+  combo = "",
   calculaties = 0,
 }: {
   layout: Layout;
@@ -474,25 +606,31 @@ function Preview({
   added?: boolean;
   cartNote?: string | null;
   onAdd?: () => void;
+  onCheckout?: () => void;
   onQuote?: () => void;
+  combo?: string;
   calculaties?: number;
 }) {
   const quoteOnly = checkoutActive && price && !("totalExcl" in price);
   return (
     <div>
-      <p className="font-mono text-[12px] text-kg-text-2">Buitenaanzicht</p>
+      <p className="font-mono text-[12px] text-kg-navy">Buitenaanzicht</p>
       <div className="mt-3">
         <KozijnDrawing layout={layout} config={config} prefix={prefix} />
       </div>
-      <div className="mt-5 font-mono text-[18px] text-kg-navy">
+      <div className="mt-5 border-t-4 border-kg-signal pt-3 font-mono text-[18px] text-kg-navy">
         <PriceLine pricesActive={pricesActive} price={price} />
       </div>
       <CalculatieRegel count={calculaties} />
-      {checkoutActive ? <p className="mt-2 font-mono text-[13px] text-kg-text-2">Levertijd {PROFILE.leadTimeWeeks} weken</p> : null}
+      {combo ? <LimitAlert messages={[combo]} /> : null}
+      {checkoutActive ? <p className="mt-2 font-mono text-[13px] text-kg-navy">Levertijd {PROFILE.leadTimeWeeks} weken</p> : null}
       {checkoutActive ? (
         <div className="mt-4 grid gap-2">
           <button type="button" disabled={!priceReady} onClick={onAdd} className={buttonVariants({ variant: "primary", block: true })}>
             {added ? "Toegevoegd" : "In winkelwagen"}
+          </button>
+          <button type="button" disabled={!priceReady} onClick={onCheckout} className={buttonVariants({ variant: "signal", block: true })}>
+            Afrekenen
           </button>
           <button type="button" onClick={onQuote} className={buttonVariants({ variant: "secondary", block: true })}>
             Vrijblijvende offerte
@@ -505,7 +643,7 @@ function Preview({
               </Link>
             </p>
           ) : null}
-          {quoteOnly ? <p className="text-[13px] text-kg-text-2">Deze samenstelling gaat via de offerte.</p> : null}
+          {quoteOnly ? <p className="text-[13px] text-kg-navy">Deze samenstelling gaat via de offerte.</p> : null}
         </div>
       ) : null}
       {basketNote ? <p className="mt-3 text-[14px]">{basketNote}</p> : null}
@@ -546,8 +684,8 @@ function ProfileStep({
       onClick={onPick}
       className="block w-full max-w-sm border-2 border-kg-navy bg-white text-left text-kg-navy"
     >
-      <span className="grid aspect-[4/3] place-items-center bg-kg-kalk px-6">
-        <img src="/kozijnen/doorsnede.webp" alt="Doorsnede van het kunststof kader" width={800} height={800} className="max-h-40 w-auto object-contain" />
+      <span className="grid h-24 place-items-center border-b-2 border-kg-navy bg-white px-4">
+        <img src="/kozijnen/doorsnede.webp" alt="Doorsnede van het kunststof kader" width={800} height={800} className="max-h-20 w-auto object-contain" />
       </span>
       <span className="block px-4 pt-4 text-[16px] leading-snug font-medium">{name}</span>
       <span className="block px-4 pt-1 font-mono text-[13px]">Levertijd {PROFILE.leadTimeWeeks} weken</span>
@@ -619,17 +757,34 @@ function colorSummary(layout: Layout, config: KozijnConfig) {
   return `${colorLabel(config.frameOut)} buiten, ${colorLabel(config.frameIn)} binnen`;
 }
 
-function ChoiceTile({ label, note, active, onPick }: { label: string; note: string; active: boolean; onPick: () => void }) {
+function ChoiceTile({
+  label,
+  note,
+  active,
+  onPick,
+  art,
+}: {
+  label: string;
+  note: string;
+  active: boolean;
+  onPick: () => void;
+  art?: ChoiceSketchKind;
+}) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onPick}
-      className={cn("flex min-h-32 flex-col items-start border-2 px-5 py-5 text-left", active ? "border-kg-navy bg-kg-kalk" : "border-kg-lijn bg-white")}
+      className={cn("flex h-full flex-col border-2 border-kg-navy text-left text-kg-navy", active ? "bg-kg-signal" : "bg-white")}
     >
-      <span className="text-[18px] leading-snug font-medium">{label}</span>
-      <span className="mt-2 text-[14px] leading-snug text-kg-text-2">{note}</span>
-      <span className="mt-4 font-mono text-[12px]">{active ? "Gekozen" : "Kies"}</span>
+      {art ? (
+        <span className="grid h-24 place-items-center border-b-2 border-kg-navy bg-white px-2">
+          <ChoiceSketch kind={art} />
+        </span>
+      ) : null}
+      <span className="px-3 pt-3 text-[15px] leading-snug font-bold">{label}</span>
+      <span className="px-3 pt-1 text-[13px] leading-snug">{note}</span>
+      <span className="mt-auto px-3 pt-3 pb-3 font-mono text-[12px] font-medium">{active ? "Gekozen" : "Kies"}</span>
     </button>
   );
 }
@@ -637,48 +792,47 @@ function ChoiceTile({ label, note, active, onPick }: { label: string; note: stri
 function SizeStep({
   layout,
   config,
-  inRange,
+  issues,
   onChange,
 }: {
   layout: Layout;
   config: KozijnConfig;
-  inRange: boolean;
+  issues: { field: "breedte" | "hoogte" | "combinatie"; message: string }[];
   onChange: (partial: Partial<KozijnConfig>) => void;
 }) {
   const box = layout.limits;
   const maxWidth = inputMaxWidth(box, layout.panes);
-  const message = inRange ? "" : sizeMessage(layout, config.width, config.height);
-  const widthInvalid = !inRange && (config.width <= 0 || (box.minWidth != null && config.width < box.minWidth) || (maxWidth != null && config.width > maxWidth));
-  const heightInvalid =
-    !inRange && (config.height <= 0 || (box.minHeight != null && config.height < box.minHeight) || (box.maxHeight != null && config.height > box.maxHeight));
+  const widthMessages = issuesForField(issues, "breedte").map((issue) => issue.message);
+  const heightMessages = issuesForField(issues, "hoogte").map((issue) => issue.message);
   return (
     <div>
-      <p className="max-w-2xl text-[16px] leading-normal text-kg-text-2">{limitIntro(box, layout.panes)}</p>
+      <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">{limitIntro(box, layout.panes)}</p>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
-        <Field
-          label="Breedte (mm)"
-          value={config.width}
-          invalid={widthInvalid}
-          min={box.minWidth}
-          max={maxWidth}
-          describedBy={widthInvalid ? "kozijn-maat-fout" : undefined}
-          onChange={(width) => onChange({ width })}
-        />
-        <Field
-          label="Hoogte (mm)"
-          value={config.height}
-          invalid={heightInvalid}
-          min={box.minHeight}
-          max={box.maxHeight}
-          describedBy={heightInvalid ? "kozijn-maat-fout" : undefined}
-          onChange={(height) => onChange({ height })}
-        />
+        <div>
+          <Field
+            label="Breedte (mm)"
+            value={config.width}
+            invalid={widthMessages.length > 0}
+            min={box.minWidth}
+            max={maxWidth}
+            describedBy={widthMessages.length ? "kozijn-breedte-fout" : undefined}
+            onChange={(width) => onChange({ width })}
+          />
+          <LimitAlert id="kozijn-breedte-fout" messages={widthMessages} />
+        </div>
+        <div>
+          <Field
+            label="Hoogte (mm)"
+            value={config.height}
+            invalid={heightMessages.length > 0}
+            min={box.minHeight}
+            max={box.maxHeight}
+            describedBy={heightMessages.length ? "kozijn-hoogte-fout" : undefined}
+            onChange={(height) => onChange({ height })}
+          />
+          <LimitAlert id="kozijn-hoogte-fout" messages={heightMessages} />
+        </div>
       </div>
-      {inRange ? null : (
-        <p id="kozijn-maat-fout" className="mt-6 border border-kg-navy bg-white px-4 py-3 text-[14px] text-kg-navy" role="alert">
-          {message}
-        </p>
-      )}
       <p className="mt-6 text-[16px]">
         <Link href="/kunststof-kozijnen/kennisbank/hoe-moet-je-meten">Zo meet u de buitenwerkse maat</Link>
       </p>
@@ -716,7 +870,7 @@ function Field({
         aria-describedby={describedBy}
         className={cn(
           "mt-2 h-14 w-full border bg-white px-4 font-mono text-[20px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-          invalid ? "border-kg-navy" : "border-kg-lijn",
+          invalid ? "border-kg-navy bg-kg-signal" : "border-kg-navy",
         )}
         value={Number.isFinite(value) ? value : ""}
         onChange={(event) => {
@@ -741,10 +895,8 @@ function TypeStep({
   const opens = layout.panes.some((pane) => pane.kind !== "vast" && pane.kind !== "schuif");
   const quiet = !layout.chooseSide && !layout.chooseDirection && !layout.chooseActive && layout.fillings.length === 0 && !opens;
   return (
-    <div className="space-y-12">
-      <p className="max-w-2xl text-[16px] leading-normal text-kg-text-2">
-        {publicProfileName(layout.slug)}. U staat buiten, met het gezicht naar de gevel. Links is de linkerkant vanaf die plek.
-      </p>
+    <div className="space-y-8">
+      <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">{publicProfileName(layout.slug)}.</p>
       <div className={choiceGrid}>
         {siblings.map((item) => {
           const selected = item.slug === layout.slug;
@@ -754,15 +906,15 @@ function TypeStep({
               href={layoutPath(item)}
               aria-current={selected ? "page" : undefined}
               className={cn(
-                "kg-soft-card block overflow-hidden no-underline hover:no-underline",
-                selected && "ring-2 ring-kg-navy",
+                "block overflow-hidden border-2 border-kg-navy no-underline hover:no-underline",
+                selected ? "bg-kg-signal text-kg-navy" : "bg-white text-kg-navy",
               )}
             >
-              <span className="flex h-44 items-center justify-center bg-white px-3">
+              <span className="flex h-24 items-center justify-center border-b-2 border-kg-navy bg-white px-2">
                 <KozijnDrawing layout={item} config={defaultConfig(item)} caption={false} prefix={`${item.slug}-type`} fit plain />
               </span>
               <span className="block px-4 pt-4 text-[16px] leading-snug font-medium text-kg-navy">{item.title}</span>
-              <span className="block px-4 pt-1 text-[14px] leading-snug text-kg-text-2">{item.summary}</span>
+              <span className="block px-4 pt-1 text-[14px] leading-snug text-kg-navy">{item.summary}</span>
               <span className={buttonVariants({ size: "sm", className: "mx-4 mt-3 mb-4 w-fit" })}>{selected ? "Gekozen" : "Kies"}</span>
             </Link>
           );
@@ -773,12 +925,12 @@ function TypeStep({
           <DetailPhotoCard photo={DETAIL_PHOTOS.smartSlide} note="Het schuifprofiel van dit type." />
         </div>
       ) : null}
-      {quiet ? <p className="max-w-2xl text-[16px] leading-normal text-kg-text-2">Dit vak draait niet. Er is geen scharnierzijde. Glas en kleur kiest u in de volgende stappen.</p> : null}
-      {layout.group === "ramen" && opens ? <p className="text-[16px] leading-normal text-kg-text-2">Dit raam draait naar binnen.</p> : null}
+      {quiet ? <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Dit vak draait niet. Er is geen scharnierzijde. Glas en kleur kiest u in de volgende stappen.</p> : null}
+      {layout.group === "ramen" && opens ? <p className="text-[16px] leading-normal text-kg-navy">Dit raam draait naar binnen.</p> : null}
       {layout.chooseSide ? (
         <fieldset>
           <legend className="text-[17px] font-medium">Scharnierzijde, van buiten</legend>
-          <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-text-2">De scharnieren zitten aan de kant die u kiest.</p>
+          <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-navy">De scharnieren zitten aan de kant die u kiest.</p>
           <div className={cn(choiceGrid, "mt-4")}>
             <ChoiceTile label="Links" note="Scharnieren aan de linkerkant, van buiten gezien." active={config.side === "links"} onPick={() => onChange({ side: "links" })} />
             <ChoiceTile label="Rechts" note="Scharnieren aan de rechterkant, van buiten gezien." active={config.side === "rechts"} onPick={() => onChange({ side: "rechts" })} />
@@ -788,7 +940,7 @@ function TypeStep({
       {layout.chooseDirection ? (
         <fieldset>
           <legend className="text-[17px] font-medium">Draairichting, van buiten gezien</legend>
-          <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-text-2">Bij een deur kiest u of de vleugel naar binnen of naar buiten draait.</p>
+          <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-navy">Bij een deur kiest u of de vleugel naar binnen of naar buiten draait.</p>
           <div className={cn(choiceGrid, "mt-4")}>
             <ChoiceTile label="Naar binnen" note="De vleugel draait naar de kamer." active={config.direction === "binnen"} onPick={() => onChange({ direction: "binnen" })} />
             <ChoiceTile label="Naar buiten" note="De vleugel draait naar de gevel." active={config.direction === "buiten"} onPick={() => onChange({ direction: "buiten" })} />
@@ -836,28 +988,13 @@ function TypeStep({
 
 function CornerStep({ config, onChange }: { config: KozijnConfig; onChange: (partial: Partial<KozijnConfig>) => void }) {
   return (
-    <div className="space-y-8">
-      <fieldset>
-        <legend className="text-[17px] font-medium">Hoekuitvoering</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <DetailPhotoCard
-            photo={DETAIL_PHOTOS.verstek}
-            note="De naad loopt schuin over de hoek."
-            active={config.corner === "verstek"}
-            onPick={() => onChange({ corner: "verstek" })}
-          />
-          <DetailPhotoCard
-            photo={DETAIL_PHOTOS.hvl}
-            note="De profielen komen haaks samen. De naad staat recht."
-            active={config.corner === "hvl"}
-            onPick={() => onChange({ corner: "hvl" })}
-          />
-        </div>
-      </fieldset>
-      <p className="max-w-2xl text-[15px] leading-normal text-kg-text-2">
-        Verstek: de naad loopt schuin over de hoek. HVL: de profielen komen haaks samen en de naad staat recht. Een isolatieverschil publiceren we niet.
-      </p>
-    </div>
+    <fieldset>
+      <legend className="text-[17px] font-bold">Hoekuitvoering</legend>
+      <div className={cn(choiceGrid, "mt-3")}>
+        <ChoiceTile label="Verstek" note="De naad loopt schuin over de hoek." art="verstek" active={config.corner === "verstek"} onPick={() => onChange({ corner: "verstek" })} />
+        <ChoiceTile label="HVL" note="De profielen komen haaks samen. De naad staat recht." art="hvl" active={config.corner === "hvl"} onPick={() => onChange({ corner: "hvl" })} />
+      </div>
+    </fieldset>
   );
 }
 
@@ -872,18 +1009,14 @@ function ColorStep({
 }) {
   const sash = layout.panes.some((pane) => pane.kind !== "vast");
   return (
-    <div className="space-y-12">
-      <p className="max-w-2xl text-[16px] leading-normal text-kg-text-2">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
-      <div className={choiceGrid}>
-        <DetailPhotoCard photo={DETAIL_PHOTOS.folie} note="Voorbeelden van folie. De gekozen folie staat op de offerte." />
-        <DetailPhotoCard photo={DETAIL_PHOTOS.ral} note="RAL naar keuze blijft op aanvraag." />
-      </div>
-      <ColorTiles label="Kozijn buiten" value={config.frameOut} onPick={(frameOut) => onChange({ frameOut: frameOut as KozijnConfig["frameOut"] })} />
-      <ColorTiles label="Kozijn binnen" value={config.frameIn} onPick={(frameIn) => onChange({ frameIn: frameIn as KozijnConfig["frameIn"] })} />
+    <div className="space-y-6">
+      <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
+      <ColorSwatches label="Kozijn buiten" value={config.frameOut} onPick={(frameOut) => onChange({ frameOut: frameOut as KozijnConfig["frameOut"] })} />
+      <ColorSwatches label="Kozijn binnen" value={config.frameIn} onPick={(frameIn) => onChange({ frameIn: frameIn as KozijnConfig["frameIn"] })} />
       {sash ? (
         <>
-          <ColorTiles label="Vleugel buiten" value={config.sashOut} onPick={(sashOut) => onChange({ sashOut: sashOut as KozijnConfig["sashOut"] })} />
-          <ColorTiles label="Vleugel binnen" value={config.sashIn} onPick={(sashIn) => onChange({ sashIn: sashIn as KozijnConfig["sashIn"] })} />
+          <ColorSwatches label="Vleugel buiten" value={config.sashOut} onPick={(sashOut) => onChange({ sashOut: sashOut as KozijnConfig["sashOut"] })} />
+          <ColorSwatches label="Vleugel binnen" value={config.sashIn} onPick={(sashIn) => onChange({ sashIn: sashIn as KozijnConfig["sashIn"] })} />
         </>
       ) : null}
       {ralOpen(layout, config) ? (
@@ -894,10 +1027,10 @@ function ColorStep({
             maxLength={24}
             autoComplete="off"
             placeholder="Bijvoorbeeld 7016"
-            className="mt-2 h-14 w-full border border-kg-lijn bg-white px-4 font-mono text-[18px]"
+            className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-4 font-mono text-[18px]"
             onChange={(event) => onChange({ ralCode: event.target.value.replace(/[^0-9A-Za-z -]/g, "").slice(0, 24) })}
           />
-          <span className="mt-2 block text-[14px] leading-snug text-kg-text-2">Op aanvraag. De code komt op de offerte, het bedrag niet.</span>
+          <span className="mt-2 block text-[14px] leading-snug text-kg-navy">Op aanvraag. De code komt op de offerte, het bedrag niet.</span>
         </label>
       ) : null}
     </div>
@@ -910,37 +1043,40 @@ function ralOpen(layout: Layout, config: KozijnConfig) {
   return ids.includes("ral");
 }
 
-function ColorTiles({ label, value, onPick }: { label: string; value: string; onPick: (id: string) => void }) {
+function ColorSwatches({ label, value, onPick }: { label: string; value: string; onPick: (id: string) => void }) {
+  const current = colorById(value);
   return (
-    <fieldset>
-      <legend className="text-[17px] font-medium">{label}</legend>
-      <div className={cn(choiceGrid, "mt-4")}>
+    <fieldset className="border-2 border-kg-navy bg-white px-3 py-3">
+      <legend className="px-1 text-[15px] font-bold">{label}</legend>
+      <div className="mt-2 flex flex-wrap items-center gap-2" role="list">
         {FRAME_COLORS.map((color) => {
           const active = color.id === value;
+          const grain = color.id.endsWith("nerf");
           return (
             <button
               key={color.id}
               type="button"
-              onClick={() => onPick(color.id)}
+              role="listitem"
+              data-color-swatch={color.id}
+              title={`${color.name}, ${color.code}`}
+              aria-label={`${color.name}, ${color.code}`}
               aria-pressed={active}
-              className={cn("block border-2 text-left", active ? "border-kg-navy bg-kg-kalk" : "border-kg-lijn bg-white")}
+              onClick={() => onPick(color.id)}
+              className={cn("relative size-[26px] shrink-0 border-2", active ? "border-kg-navy ring-2 ring-kg-signal ring-offset-2" : "border-kg-navy")}
+              style={{
+                background: color.id === "ral" ? "conic-gradient(#ffd400, #1b2838, #f4f2ed, #ffd400)" : color.hex,
+              }}
             >
-              {color.swatch ? (
-                <span className="relative block aspect-[4/3] overflow-hidden bevel-16 bg-kg-kalk">
-                  <img src={color.swatch} alt="" width={960} height={720} className="absolute inset-0 h-full w-full object-cover" />
-                </span>
-              ) : (
-                <span className="block aspect-[4/3] border border-kg-lijn bevel-16" style={{ background: color.hex }} />
-              )}
-              <span className="block px-4 pt-4 text-[16px] leading-snug font-medium">{color.name}</span>
-              <span className="block px-4 pt-1 text-[14px] leading-snug text-kg-text-2">
-                {color.id === "ral" ? "Op aanvraag. Het bedrag staat niet op het scherm." : color.code}
-              </span>
-              <span className="block px-4 pt-3 pb-4 font-mono text-[12px]">{active ? "Gekozen" : "Kies"}</span>
+              {grain ? <span className="absolute inset-0 opacity-50" style={{ background: "repeating-linear-gradient(45deg, transparent, transparent 2px, #1b2838 2px, #1b2838 3px)" }} /> : null}
+              <span className="sr-only">{color.name}</span>
             </button>
           );
         })}
       </div>
+      <p className="mt-2 text-[14px] font-medium text-kg-navy">
+        {current.name}
+        <span className="ml-2 font-mono text-[12px]">{current.id === "ral" ? "op aanvraag" : current.code}</span>
+      </p>
     </fieldset>
   );
 }
@@ -1001,7 +1137,7 @@ function GlassStep({ config, onChange }: { config: KozijnConfig; onChange: (part
           ))}
         </div>
       </fieldset>
-      <p className="max-w-2xl text-[15px] leading-normal text-kg-text-2">
+      <p className="max-w-2xl text-[15px] leading-normal text-kg-navy">
         Onder 85 cm, en bij deuren en schuifpuien, zetten we gelaagd glas klaar. U kunt dat wijzigen. De uitleg staat bij het glasartikel.
       </p>
     </div>
@@ -1029,24 +1165,19 @@ function VentStep({ config, onChange }: { config: KozijnConfig; onChange: (parti
 
 function SillStep({ config, onChange }: { config: KozijnConfig; onChange: (partial: Partial<KozijnConfig>) => void }) {
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <fieldset>
-        <legend className="text-[17px] font-medium">Aansluiting</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <DetailPhotoCard photo={DETAIL_PHOTOS.stomp} note="Het kader sluit zonder aanslag." active={config.rebate === "stomp"} onPick={() => onChange({ rebate: "stomp" })} />
-          <DetailPhotoCard photo={DETAIL_PHOTOS.aanslag} note="Het kader heeft een aanslag." active={config.rebate === "aanslag"} onPick={() => onChange({ rebate: "aanslag" })} />
+        <legend className="text-[17px] font-bold">Aansluiting</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Stomp" note="Het kader sluit zonder aanslag." art="stomp" active={config.rebate === "stomp"} onPick={() => onChange({ rebate: "stomp" })} />
+          <ChoiceTile label="Met aanslag" note="Het kader heeft een aanslag." art="aanslag" active={config.rebate === "aanslag"} onPick={() => onChange({ rebate: "aanslag" })} />
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-medium">Onderdorpel</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <ChoiceTile
-            label="Doorlopend kunststof"
-            note="Onderdorpel in hetzelfde profiel."
-            active={config.sill === "doorlopend"}
-            onPick={() => onChange({ sill: "doorlopend" })}
-          />
-          <ChoiceTile label="Lage dorpel" note="Een lagere dorpel. De uitvoering volgt in de offerte." active={config.sill === "laag"} onPick={() => onChange({ sill: "laag" })} />
+        <legend className="text-[17px] font-bold">Onderdorpel</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Doorlopend kunststof" note="Onderdorpel in hetzelfde profiel." art="dorpel-doorlopend" active={config.sill === "doorlopend"} onPick={() => onChange({ sill: "doorlopend" })} />
+          <ChoiceTile label="Lage dorpel" note="Een lagere dorpel. De uitvoering volgt in de offerte." art="dorpel-laag" active={config.sill === "laag"} onPick={() => onChange({ sill: "laag" })} />
         </div>
       </fieldset>
     </div>
@@ -1055,36 +1186,30 @@ function SillStep({ config, onChange }: { config: KozijnConfig; onChange: (parti
 
 function HardwareStep({ config, onChange }: { config: KozijnConfig; onChange: (partial: Partial<KozijnConfig>) => void }) {
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <fieldset>
-        <legend className="text-[17px] font-medium">Hang- en sluitwerk</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <ChoiceTile label="Zwaarder beslag" note="Dit vragen we standaard aan." active={config.hardware === "zwaar"} onPick={() => onChange({ hardware: "zwaar" })} />
-          <ChoiceTile label="Basis" note="Het lichtere hang- en sluitwerk." active={config.hardware === "basis"} onPick={() => onChange({ hardware: "basis" })} />
+        <legend className="text-[17px] font-bold">Hang- en sluitwerk</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Zwaarder beslag" note="Dit vragen we standaard aan." art="beslag-zwaar" active={config.hardware === "zwaar"} onPick={() => onChange({ hardware: "zwaar" })} />
+          <ChoiceTile label="Basis" note="Het lichtere hang- en sluitwerk." art="beslag-basis" active={config.hardware === "basis"} onPick={() => onChange({ hardware: "basis" })} />
         </div>
       </fieldset>
-      <p className="max-w-2xl text-[15px] leading-normal text-kg-text-2">
+      <p className="max-w-2xl text-[15px] leading-normal text-kg-navy">
         We vragen het zwaardere beslag aan. Een keurmerk zetten we er pas bij als de leverancier dat voor dit profiel bevestigt.
       </p>
       <fieldset>
-        <legend className="text-[17px] font-medium">Kruk</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <DetailPhotoCard photo={DETAIL_PHOTOS.kruk} label="Standaard" note="De gewone kruk, zonder slot." active={config.handle === "standaard"} onPick={() => onChange({ handle: "standaard" })} />
-          <DetailPhotoCard
-            photo={DETAIL_PHOTOS.krukSlot}
-            label="Afsluitbaar"
-            note="De kruk kan op slot."
-            active={config.handle === "afsluitbaar"}
-            onPick={() => onChange({ handle: "afsluitbaar" })}
-          />
+        <legend className="text-[17px] font-bold">Kruk</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Standaard" note="De gewone kruk, zonder slot." art="kruk" active={config.handle === "standaard"} onPick={() => onChange({ handle: "standaard" })} />
+          <ChoiceTile label="Afsluitbaar" note="De kruk kan op slot." art="kruk-slot" active={config.handle === "afsluitbaar"} onPick={() => onChange({ handle: "afsluitbaar" })} />
         </div>
       </fieldset>
       <fieldset>
-        <legend className="text-[17px] font-medium">Kleur van de kruk</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <DetailPhotoCard photo={DETAIL_PHOTOS.krukWit} note="De witte kruk." active={config.handleColor === "wit"} onPick={() => onChange({ handleColor: "wit" })} />
-          <DetailPhotoCard photo={DETAIL_PHOTOS.krukAlu} note="Een aluminium kruk." active={config.handleColor === "aluminium"} onPick={() => onChange({ handleColor: "aluminium" })} />
-          <DetailPhotoCard photo={DETAIL_PHOTOS.krukZwart} note="Een zwarte kruk." active={config.handleColor === "zwart"} onPick={() => onChange({ handleColor: "zwart" })} />
+        <legend className="text-[17px] font-bold">Kleur van de kruk</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Wit" note="De witte kruk." art="kruk-wit" active={config.handleColor === "wit"} onPick={() => onChange({ handleColor: "wit" })} />
+          <ChoiceTile label="Aluminium" note="Een aluminium kruk." art="kruk-alu" active={config.handleColor === "aluminium"} onPick={() => onChange({ handleColor: "aluminium" })} />
+          <ChoiceTile label="Zwart" note="Een zwarte kruk." art="kruk-zwart" active={config.handleColor === "zwart"} onPick={() => onChange({ handleColor: "zwart" })} />
         </div>
       </fieldset>
     </div>
@@ -1105,14 +1230,14 @@ function ExtraStep({
   return (
     <div className="space-y-4">
       <fieldset>
-        <legend className="text-[17px] font-medium">Hor</legend>
-        <div className={cn(choiceGrid, "mt-4")}>
-          <ChoiceTile label="Geen hor" note="Geen hor bij dit kozijn." active={config.screen === "geen"} onPick={() => onChange({ screen: "geen" })} />
-          <ChoiceTile label="Inzethor" note="Vraagt u mee in de offerte." active={config.screen === "inzet"} onPick={() => onChange({ screen: "inzet" })} />
-          {door ? <ChoiceTile label="Plisséhor" note="Voor een deur of schuifpui. Vraagt u mee in de offerte." active={config.screen === "plisse"} onPick={() => onChange({ screen: "plisse" })} /> : null}
+        <legend className="text-[17px] font-bold">Hor</legend>
+        <div className={cn(choiceGrid, "mt-3")}>
+          <ChoiceTile label="Geen hor" note="Geen hor bij dit kozijn." art="hor-geen" active={config.screen === "geen"} onPick={() => onChange({ screen: "geen" })} />
+          <ChoiceTile label="Inzethor" note="Vraagt u mee in de offerte." art="hor-inzet" active={config.screen === "inzet"} onPick={() => onChange({ screen: "inzet" })} />
+          {door ? <ChoiceTile label="Plisséhor" note="Voor een deur of schuifpui. Vraagt u mee in de offerte." art="hor-plisse" active={config.screen === "plisse"} onPick={() => onChange({ screen: "plisse" })} /> : null}
         </div>
       </fieldset>
-      <p className="max-w-2xl text-[15px] leading-normal text-kg-text-2">
+      <p className="max-w-2xl text-[15px] leading-normal text-kg-navy">
         Wij leveren het kozijn. U meet zelf. Zelf plaatsen blijft mogelijk. Montage door Cavemen kan, alleen of samen met de gevel, via de offerte. Horren vraagt u in de offerte, niet als bedrag in deze stap.{" "}
         {extra ? <Link href={`/kunststof-kozijnen/kennisbank/${extra.article}`}>Uitleg over plaatsen</Link> : null}
       </p>
@@ -1128,7 +1253,13 @@ function Overview({
   sent,
   error,
   sending,
+  priceReady,
+  added,
+  cartNote,
+  combo,
   onQuote,
+  onAdd,
+  onCheckout,
   onBasket,
 }: {
   lines: { label: string; value: string }[];
@@ -1138,16 +1269,22 @@ function Overview({
   sent: string | null;
   error: string | null;
   sending: boolean;
+  priceReady: boolean;
+  added: boolean;
+  cartNote: string | null;
+  combo: string;
   onQuote: (form: FormData) => void;
+  onAdd: () => void;
+  onCheckout: () => void;
   onBasket: () => void;
 }) {
   const wa = `${site.whatsapp}?text=${encodeURIComponent(`Kozijn samengesteld: ${share}`)}`;
   return (
     <div className="space-y-8">
-      <dl className="divide-y divide-kg-lijn border-y border-kg-lijn">
+      <dl className="divide-y divide-kg-navy border-y-2 border-kg-navy">
         {lines.map((line) => (
           <div key={line.label} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-6">
-            <dt className="font-mono text-[13px] text-kg-text-2">{line.label}</dt>
+            <dt className="font-mono text-[13px] text-kg-navy">{line.label}</dt>
             <dd className="text-[16px] leading-snug">{line.value}</dd>
           </div>
         ))}
@@ -1159,6 +1296,25 @@ function Overview({
       ) : (
         <p className="text-[16px] leading-normal">Vrijblijvende offerte aanvragen. Er staat geen bedrag op deze samenstelling.</p>
       )}
+      {combo ? <LimitAlert messages={[combo]} /> : null}
+      {price?.pricesActive ? (
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className={buttonVariants()} disabled={!priceReady} onClick={onAdd}>
+            {added ? "Toegevoegd" : "In winkelwagen"}
+          </button>
+          <button type="button" className={buttonVariants({ variant: "signal" })} disabled={!priceReady} onClick={onCheckout}>
+            Afrekenen
+          </button>
+          {cartNote ? (
+            <p className="self-center text-[14px]">
+              {cartNote}{" "}
+              <Link href="/winkelwagen" className="underline underline-offset-[3px]">
+                Naar winkelwagen
+              </Link>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-3">
         <button type="button" className={buttonVariants({ variant: "secondary", size: "sm" })} onClick={onBasket}>
           Zet in de offertemand
@@ -1189,23 +1345,23 @@ function Overview({
         >
           <label className="text-[15px] sm:col-span-2">
             Naam
-            <input name="name" required autoComplete="name" className="mt-2 h-12 w-full border border-kg-lijn bg-white px-3" />
+            <input name="name" required autoComplete="name" className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-3" />
           </label>
           <label className="text-[15px]">
             E-mail
-            <input name="email" type="email" required autoComplete="email" className="mt-2 h-12 w-full border border-kg-lijn bg-white px-3" />
+            <input name="email" type="email" required autoComplete="email" className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-3" />
           </label>
           <label className="text-[15px]">
             Telefoon
-            <input name="phone" required autoComplete="tel" className="mt-2 h-12 w-full border border-kg-lijn bg-white px-3" />
+            <input name="phone" required autoComplete="tel" className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-3" />
           </label>
           <label className="text-[15px]">
             Postcode
-            <input name="postcode" required autoComplete="postal-code" className="mt-2 h-12 w-full border border-kg-lijn bg-white px-3" />
+            <input name="postcode" required autoComplete="postal-code" className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-3" />
           </label>
           <label className="text-[15px] sm:col-span-2">
             Opmerking
-            <textarea name="note" rows={3} className="mt-2 w-full border border-kg-lijn bg-white px-3 py-2" />
+            <textarea name="note" rows={3} className="mt-2 w-full border-2 border-kg-navy bg-white px-3 py-2" />
           </label>
           <label className="hidden">
             Website
@@ -1215,7 +1371,7 @@ function Overview({
           <button type="submit" className={cn(buttonVariants(), "sm:col-span-2")} disabled={sending}>
             {sending ? "Versturen" : "Vrijblijvende offerte aanvragen"}
           </button>
-          <p className="text-[13px] text-kg-text-2 sm:col-span-2">Je gegevens gebruiken we alleen voor deze aanvraag.</p>
+          <p className="text-[13px] text-kg-navy sm:col-span-2">Je gegevens gebruiken we alleen voor deze aanvraag.</p>
         </form>
       )}
     </div>

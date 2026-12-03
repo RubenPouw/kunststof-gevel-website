@@ -18,6 +18,10 @@ export type QuoteInput = {
   message: string;
   wantsMontage: boolean;
   companyWebsite: string;
+  /** Straat en huisnummer. De korte offerte laat dit veld weg. */
+  address?: string;
+  /** Nederlandse postcode als de aanvraag uit de winkelwagen komt. */
+  postcode?: string;
   /** Leeg of afwezig als het formulier de keuze niet toont. */
   parts?: string[];
   /** Alleen de montage-offerte. De korte offerte laat deze velden weg. */
@@ -111,6 +115,8 @@ export function parseQuoteBody(raw: unknown): QuoteInput | null {
     message: str("message"),
     wantsMontage,
     companyWebsite: str("companyWebsite"),
+    address: str("address"),
+    postcode: str("postcode"),
     parts,
     montageForm: o.montageForm === true,
     colour: str("colour"),
@@ -131,6 +137,8 @@ export function quoteDeliveryLines(
     `E-mail: ${input.email.trim()}`,
     `Telefoon: ${input.phone.trim()}`,
     `Plaats: ${input.city.trim()}`,
+    ...(input.address?.trim() ? [`Adres: ${input.address.trim()}`] : []),
+    ...(input.postcode?.trim() ? [`Postcode: ${input.postcode.trim()}`] : []),
     `Oppervlak: ${extras.area} m2`,
     `Profiel: ${input.profile}`,
     `${input.montageForm ? "Montage door Cavemen" : "Montage"}: ${input.wantsMontage ? "ja" : "nee"}`,

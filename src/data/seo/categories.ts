@@ -273,6 +273,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     ],
     links: [
       { href: "/hpl-plaat", label: "Kleur en structuur" },
+      { href: "/sandwichpanelen", label: "Sandwichpanelen" },
       { href: "/merken/hpl-compact-exterieur", label: "HPL Compact Exterieur" },
       { href: "/merken/hpl-fr", label: "FR brandvertragend" },
       { href: "/merken/renolit", label: "Renolit eenzijdig" },
@@ -281,6 +282,47 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       { href: categoryPath("gevelbekleding"), label: "Gevelpanelen" },
       { href: "/staalaanvraag", label: "Gratis staal" },
       { href: "/offerte", label: "Offerte" },
+    ],
+  },
+  sandwichpanelen: {
+    slug: "sandwichpanelen",
+    metaTitle: categoryPageSeo.sandwichpanelen.title,
+    description: categoryPageSeo.sandwichpanelen.description,
+    sections: [
+      {
+        heading: "Wat er in deze lijst staat",
+        paragraphs: [
+          "Een sandwichpaneel is hier een paneel van 24 mm. De naam noemt de opbouw: HPL/HPL, HPL folie/HPL, HPL folie aan twee kanten, PVC/HPL folie of PVC/PVC. De maten in deze lijst zijn 3050 × 1150 mm, 3050 × 1300 mm en 3000 × 1500 mm.",
+          "U bestelt het paneel heel, in de maat die op het artikel staat. Wij zagen niet op maat.",
+        ],
+      },
+      {
+        heading: "Prijs",
+        paragraphs: [
+          "De prijs op de kaart is het hele paneel, inclusief btw.",
+        ],
+      },
+      {
+        heading: "HPL plaat van 6 mm",
+        paragraphs: [
+          "De kleurwand van HPL is de plaat van 3050 × 1300 × 6 mm. Die staat bij [HPL platen](/hpl-plaat). De PVC plaat van 1,5 mm, de HPL-reiniger en de Milyt-plaat van 2 mm staan daar ook, onder Dunne platen en reiniger.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Zagen jullie een sandwichpaneel op maat?",
+        a: "Nee. U bestelt het paneel in de maat die op het artikel staat.",
+      },
+      {
+        q: "Is een sandwichpaneel dezelfde plaat als de HPL plaat van 6 mm?",
+        a: "De HPL plaat van 6 mm is 3050 × 1300 mm. Die kiest u op kleur, op de pagina HPL platen. Een sandwichpaneel is 24 mm dik en heeft deze pagina.",
+      },
+    ],
+    links: [
+      { href: "/hpl-plaat", label: "HPL platen" },
+      { href: categoryPath("gevelbekleding"), label: "Gevelbekleding" },
+      { href: "/contact", label: "Contact" },
     ],
   },
 };

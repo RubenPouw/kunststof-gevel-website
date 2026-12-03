@@ -85,6 +85,8 @@ function QuoteFields({
   const [removal, setRemoval] = useState("zelf");
   const [photos, setPhotos] = useState<File[]>([]);
   const [photoMessage, setPhotoMessage] = useState<string | null>(null);
+  const [fieldMessage, setFieldMessage] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const fieldId = (name: string) => `${idPrefix}-${name}`;
 
@@ -93,8 +95,7 @@ function QuoteFields({
     !montageExtras && Number.isFinite(area) && area >= 1 ? estimateRange(area, false) : null;
   const kozijnenOn = parts.includes("Kozijnen");
 
-  function syncPhotos(next: File[]) {
-    setPhotos(next);
+  function writeInputFiles(next: File[]) {
     const input = photoInput.current;
     if (!input) return;
     const list = new DataTransfer();
@@ -102,12 +103,18 @@ function QuoteFields({
     input.files = list.files;
   }
 
+  function syncPhotos(next: File[]) {
+    setPhotos(next);
+    writeInputFiles(next);
+  }
+
   function addPhotos(incoming: File[]) {
+    if (!incoming.length) return;
     const next = [...photos, ...incoming];
     const problem = photoError(next.map((file) => ({ name: file.name, type: file.type, size: file.size })));
     if (problem) {
       setPhotoMessage(problem);
-      syncPhotos(photos);
+      writeInputFiles(photos);
       return;
     }
     setPhotoMessage(null);
@@ -120,18 +127,21 @@ function QuoteFields({
       autoComplete="off"
       className={plain ? "" : "border border-[var(--color-border)] bg-surface p-6 sm:p-8"}
       onSubmit={(event) => {
+        writeInputFiles(photos);
         if (montageExtras && parts.length === 0) {
           event.preventDefault();
-          setPhotoMessage("Kies waar het om gaat.");
+          setFieldMessage("Kies waar het om gaat.");
           return;
         }
         if (montageExtras && kozijnenOn) {
           const count = Number(frameCount.replace(",", "."));
           if (!Number.isInteger(count) || count < 1) {
             event.preventDefault();
-            setPhotoMessage("Vul het aantal kozijnen in.");
+            setFieldMessage("Vul het aantal kozijnen in.");
+            return;
           }
         }
+        setFieldMessage(null);
       }}
     >
       {montageExtras ? <input type="hidden" name="montageExtras" value="1" /> : null}
@@ -314,6 +324,43 @@ function QuoteFields({
             <label htmlFor={fieldId("photos")} className="text-[13px] font-semibold">
               Foto&apos;s toevoegen (optioneel)
             </label>
+            <div
+              data-upload="dropzone"
+              className={cn(
+                "mt-2 border border-kg-navy px-4 py-3",
+                dragOver ? "bg-kg-signal" : "bg-kg-kalk",
+              )}
+              onDragEnter={(event) => {
+                event.preventDefault();
+                setDragOver(true);
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragOver(false);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragOver(false);
+                addPhotos([...event.dataTransfer.files]);
+              }}
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className={cn(buttonVariants({ variant: "secondary", size: "sm" }))}
+                  onClick={() => photoInput.current?.click()}
+                >
+                  Foto&apos;s kiezen
+                </button>
+                <span className="text-[14px] text-kg-text-2">of sleep ze hierheen</span>
+              </div>
+              <p className="mt-2 text-[13px] text-[var(--color-text-muted)]">
+                Jpg, png, heic of webp. Hooguit 5 foto&apos;s, 10 MB per stuk.
+              </p>
+            </div>
             <input
               ref={photoInput}
               id={fieldId("photos")}
@@ -321,25 +368,39 @@ function QuoteFields({
               type="file"
               accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
               multiple
-              className="mt-2 block w-full text-[14px]"
+              className="sr-only"
               onChange={(event) => {
                 const incoming = event.target.files ? [...event.target.files] : [];
                 event.target.value = "";
-                addPhotos(incoming);
+                queueMicrotask(() => addPhotos(incoming));
               }}
             />
-            <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">Jpg, png, heic of webp. Hooguit 5 foto&apos;s, 10 MB per stuk.</p>
+            {photoMessage ? (
+              <p
+                id={fieldId("photo-error")}
+                className="mt-3 border border-kg-orange-hover bg-kg-orange-300 px-4 py-3 text-[14px] text-kg-navy"
+                role="alert"
+              >
+                {photoMessage}
+              </p>
+            ) : null}
             {photos.length ? (
-              <ul className="mt-3 grid gap-2">
-                {photos.map((file) => (
-                  <li key={`${file.name}-${file.size}-${file.lastModified}`} className="flex items-center justify-between gap-3 border border-kg-lijn px-3 py-2 text-[14px]">
+              <ul data-upload="files" className="mt-3 grid gap-2">
+                {photos.map((file, index) => (
+                  <li
+                    key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
+                    className="flex items-center justify-between gap-3 border border-kg-lijn bg-white px-3 py-2 text-[14px]"
+                  >
                     <span className="flex min-w-0 items-center gap-3">
                       <PhotoThumb file={file} />
-                      <span className="min-w-0 truncate">{file.name}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate">{file.name}</span>
+                        <span className="font-mono text-[12px] text-kg-text-2">{formatFileSize(file.size)}</span>
+                      </span>
                     </span>
                     <button
                       type="button"
-                      className="shrink-0 font-mono text-[12px] underline"
+                      className="shrink-0 border border-kg-navy px-2 py-1 font-mono text-[12px]"
                       onClick={() => syncPhotos(photos.filter((item) => item !== file))}
                     >
                       Verwijderen
@@ -363,9 +424,9 @@ function QuoteFields({
         </p>
       ) : null}
 
-      {photoMessage ? (
+      {fieldMessage ? (
         <p className="mt-4 border border-kg-ink px-4 py-3 text-[14px] text-kg-ink" role="alert">
-          {photoMessage}
+          {fieldMessage}
         </p>
       ) : null}
 
@@ -400,15 +461,27 @@ function QuoteFields({
   );
 }
 
+function formatFileSize(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} kB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
+}
+
 function PhotoThumb({ file }: { file: File }) {
   const [url, setUrl] = useState("");
+  const heic = /heic|heif/i.test(file.type) || /\.heic$|\.heif$/i.test(file.name);
   useEffect(() => {
-    if (!file.type.startsWith("image/") || /heic|heif/i.test(file.type)) return;
+    if (!file.type.startsWith("image/") || heic) return;
     const next = URL.createObjectURL(file);
     setUrl(next);
     return () => URL.revokeObjectURL(next);
-  }, [file]);
-  if (!url) return null;
+  }, [file, heic]);
+  if (!url) {
+    return (
+      <span className="grid size-12 shrink-0 place-items-center bg-kg-kalk font-mono text-[11px] text-kg-navy">
+        {heic ? "HEIC" : "FILE"}
+      </span>
+    );
+  }
   return <img src={url} alt="" className="size-12 shrink-0 object-cover" />;
 }
 

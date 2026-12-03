@@ -36,6 +36,7 @@ export const showroomLinks = [
   { href: "/gevelbekleding", label: "Gevelbekleding" },
   { href: "/boeidelen", label: "Dakranden" },
   { href: "/hpl-plaat", label: "HPL platen" },
+  { href: "/sandwichpanelen", label: "Sandwichpanelen" },
   { href: "/kunststof-vensterbank", label: "Vensterbanken" },
   { href: "/kunststof-kozijnen", label: "Kozijnen" },
   { href: "/staalaanvraag", label: "Gratis kleurstalen" },

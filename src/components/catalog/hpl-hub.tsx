@@ -95,7 +95,7 @@ export function HplHub({
               href={hplHubHref(basePath, { colors: [], lines: [], onderdeel: "overig" })}
               active={!onPlates}
             >
-              Sandwich en reiniger
+              Dunne platen en reiniger
             </Chip>
           </div>
         ) : null}
@@ -235,11 +235,7 @@ export function HplHub({
     return (
       <section id="kleur-en-structuur" className="container-kg scroll-mt-28 pt-8 pb-4 sm:pt-10">
         <h2 className="text-[28px] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[34px]">Kleur en structuur</h2>
-        <p className="mt-3 max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
-          {onPlates
-            ? "Compact Exterieur, Renolit eenzijdig en Milyt. Hele plaat, 3050 × 1300 × 6 mm, 3,965 m². U kiest een kleur of een decor. Wij zagen niet op maat."
-            : "Sandwichpanelen, de PVC plaat, HPL-reiniger en de Milyt-plaat van 2 mm. De kleurwand is de plaat van 6 mm."}
-        </p>
+        <HplHubIntro onPlates={onPlates} />
         {filters}
       </section>
     );
@@ -249,18 +245,29 @@ export function HplHub({
     <div className="bg-kg-kalk">
       <div className="container-kg py-10 sm:py-12">
         <p className="font-mono text-[13px] text-kg-text-2">Assortiment</p>
-        <h1 className="display-plp mt-2 max-w-3xl">{onPlates ? HPL_HUB_TITLE : "Sandwich en reiniger"}</h1>
-        <p className="mt-4 max-w-2xl text-kg-text-2">
-          {onPlates
-            ? "Compact Exterieur, Renolit eenzijdig en Milyt. Hele plaat, 3050 × 1300 × 6 mm, 3,965 m². U kiest een kleur of een decor. Wij zagen niet op maat."
-            : "Sandwichpanelen, de PVC plaat, HPL-reiniger en de Milyt-plaat van 2 mm. De kleurwand is de plaat van 6 mm."}
-        </p>
+        <h1 className="display-plp mt-2 max-w-3xl">{onPlates ? HPL_HUB_TITLE : "Dunne platen en reiniger"}</h1>
+        <HplHubIntro onPlates={onPlates} className="mt-4" />
         <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
           <Link href="/staalaanvraag?groep=hpl">Gratis kleurstalen aanvragen</Link>
           <Link href="/hpl-plaat">HPL plaat</Link>
         </p>
         {filters}
       </div>
+    </div>
+  );
+}
+
+function HplHubIntro({ onPlates, className }: { onPlates: boolean; className?: string }) {
+  return (
+    <div className={className ?? "mt-3"}>
+      <p className="max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
+        {onPlates
+          ? "Compact Exterieur, Renolit eenzijdig en Milyt. Hele plaat, 3050 × 1300 × 6 mm, 3,965 m². U kiest een kleur of een decor. Wij zagen niet op maat."
+          : "De PVC plaat, de HPL-reiniger en de Milyt-plaat van 2 mm. De kleurwand is de plaat van 6 mm."}
+      </p>
+      <p className="mt-3 max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
+        <Link href="/sandwichpanelen">Sandwichpanelen</Link> van 24 mm staan op een eigen pagina.
+      </p>
     </div>
   );
 }

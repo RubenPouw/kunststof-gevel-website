@@ -42,6 +42,8 @@ export async function submitQuote(
     message: textField("message"),
     wantsMontage: formData.get("wantsMontage") === "ja" ? "ja" : "nee",
     companyWebsite: textField("companyWebsite"),
+    address: textField("address"),
+    postcode: textField("postcode"),
     parts,
     montageForm: extras,
     colour: textField("colour"),

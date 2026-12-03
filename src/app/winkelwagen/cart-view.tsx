@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
@@ -10,11 +10,13 @@ import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
 import { MontageChoice } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
+import type { CartMontageItem } from "@/lib/cart-montage-request";
 import { resolveCartLine, useCart } from "@/lib/cart";
 import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { deliveryIndication } from "@/lib/lead-time";
 import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { kozijnCartDetails } from "@/lib/kozijnen/cart-line";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { montageOverviewLabel } from "@/lib/montage-choice";
 import { site } from "@/lib/site";
@@ -39,13 +41,41 @@ export function CartView({
     montageArea,
     shippingQuote,
   } = useCart();
-  const montageOpen = montageEnabled && montageArea === "inside";
   const [pickup, setPickup] = useState(false);
+  const montageOpen = montageEnabled && montageArea === "inside";
+  const montageItems: CartMontageItem[] = lines.flatMap((line) => {
+    const resolved = resolveCartLine(line);
+    if (!resolved) return [];
+    return [
+      {
+        name: resolved.name,
+        colorName: resolved.colorName,
+        length: resolved.length,
+        qty: line.qty,
+        areaM2: resolved.areaM2,
+        kind: resolved.kind,
+      },
+    ];
+  });
+  const montageQuote = montageOpen && montageItems.length > 0;
+  const checkoutHref = pickup ? "/afrekenen?afhalen=1" : "/afrekenen";
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
   const volume = quoteOrderDiscount(inclVat(subtotal));
   const net = subtotal - volume.discountExcl + shipping;
   const vat = inclVat(net) - net;
   const totalIncl = inclVat(net);
+
+  function openMontageRequest(event: MouseEvent<HTMLAnchorElement>) {
+    const target = document.getElementById("montage-aanvraag");
+    if (!target) return;
+    event.preventDefault();
+    const chrome = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--kg-chrome")) || 0;
+    const top = target.getBoundingClientRect().top + window.scrollY - chrome - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    window.setTimeout(() => {
+      document.getElementById("montage-naam")?.focus();
+    }, 250);
+  }
 
   return (
     <div className="container-kg py-10">
@@ -83,7 +113,7 @@ export function CartView({
                   return (
                     <li
                       key={line.variantSku}
-                      className="grid items-center gap-3 border-b border-kg-lijn py-4 sm:grid-cols-[2fr_0.7fr_0.9fr_1.4fr]"
+                      className="grid items-start gap-3 border-b border-kg-lijn py-4 sm:grid-cols-[2fr_0.7fr_0.9fr_1.4fr]"
                     >
                       <div className="flex items-center gap-3">
                         <ProductPhoto
@@ -101,12 +131,22 @@ export function CartView({
                               <ColourName value={resolved.colorName} />
                             </p>
                           ) : null}
-                          <p className="font-mono text-[13px] text-kg-text-2">
+                          <p className="font-mono text-[13px] text-kg-navy">
                             {resolved.skuLabel}
                             {resolved.length && resolved.kind === "product"
                               ? ` · ${formatLengthMm(resolved.length)}`
                               : ""}
                           </p>
+                          {resolved.kind === "kozijn" && line.kozijnLayout && line.kozijnQuery ? (
+                            <ul className="mt-2 space-y-0.5 text-[13px] leading-snug text-kg-navy">
+                              {kozijnCartDetails(line.kozijnLayout, line.kozijnQuery).map((detail) => (
+                                <li key={detail.label}>
+                                  <span className="font-mono text-[12px]">{detail.label}: </span>
+                                  {detail.value}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => remove(line.variantSku)}
@@ -171,7 +211,12 @@ export function CartView({
           <FacadeComplete lines={lines} catalog={catalog} />
         </div>
 
-        <aside className="h-fit border border-kg-lijn bg-white p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]">
+        <aside
+          className={cn(
+            "h-fit border border-kg-lijn bg-white p-6",
+            montageQuote ? "" : "lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]",
+          )}
+        >
           <h2 className="font-mono text-[13px] text-kg-text-2">Overzicht</h2>
           <p className="mt-3 text-[14px] text-kg-text-2">
             <ShippingEstimate />
@@ -194,7 +239,7 @@ export function CartView({
             {montageOpen ? (
               <div className="flex justify-between gap-3">
                 <dt>Montage</dt>
-                <dd>{montageOverviewLabel(montageKeuze)}</dd>
+                <dd>{montageQuote ? "offerte op maat" : montageOverviewLabel(montageKeuze)}</dd>
               </div>
             ) : null}
             <div className="flex justify-between gap-3">
@@ -255,29 +300,47 @@ export function CartView({
               keer leveren, en dat voordeel geven we aan u door.
             </p>
           ) : null}
-          <Link
-            href={pickup ? "/afrekenen?afhalen=1" : "/afrekenen"}
-            className={cn(
-              buttonVariants({ variant: "signal", block: true }),
-              "mt-5 no-underline hover:no-underline",
-              lines.length === 0 && "pointer-events-none opacity-45",
-            )}
-          >
-            Naar bestellen
-          </Link>
+          {montageQuote ? (
+            <a
+              href="#montage-aanvraag"
+              onClick={openMontageRequest}
+              className={cn(
+                buttonVariants({ variant: "signal", block: true }),
+                "mt-5 no-underline hover:no-underline",
+              )}
+            >
+              Offerte aanvragen incl. montage
+            </a>
+          ) : (
+            <Link
+              href={checkoutHref}
+              className={cn(
+                buttonVariants({ variant: "signal", block: true }),
+                "mt-5 no-underline hover:no-underline",
+                lines.length === 0 && "pointer-events-none opacity-45",
+              )}
+            >
+              Naar bestellen
+            </Link>
+          )}
           <Link
             href="/offerte"
             className={cn(buttonVariants({ variant: "outline", block: true }), "mt-2 no-underline hover:no-underline")}
           >
             Bewaar als offerte
           </Link>
+          {montageQuote ? (
+            <Link href={checkoutHref} className="mt-2 block text-center text-[13px] text-kg-text-2 underline">
+              Alleen materialen bestellen
+            </Link>
+          ) : null}
           {montageEnabled ? (
             <MontageChoice
-              keuze={montageKeuze}
               onChoose={setMontageKeuze}
               postcode={montagePostcode}
               area={montageArea}
               onPostcode={setMontagePostcode}
+              items={montageItems}
             />
           ) : null}
         </aside>

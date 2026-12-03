@@ -99,13 +99,13 @@ export function ProjectCarousel({ slides }: { slides: ProjectSlide[] }) {
                 className="w-full shrink-0"
                 aria-hidden={slideIndex !== index}
               >
-                <div className="relative aspect-[4/3] bg-kg-kalk sm:aspect-[16/9]">
+                <div className="relative h-[148px] bg-kg-kalk sm:h-[180px] lg:h-[210px]">
                   <Image
                     src={slide.src}
                     alt={slideIndex === index ? slide.alt : ""}
                     fill
                     priority={slideIndex === 0}
-                    sizes="(min-width: 1024px) 1248px, 100vw"
+                    sizes="(min-width: 1024px) 1100px, 100vw"
                     className="object-cover"
                     style={{ objectPosition: slide.position }}
                     draggable={false}

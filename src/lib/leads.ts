@@ -252,7 +252,14 @@ export async function submitQuoteLead(
   const surveyNote = input.montageForm && kozijnen ? " Inmeten: klant meet zelf." : "";
   const removalNote =
     input.montageForm && kozijnen ? ` Afvoer oud kozijn: ${frameRemovalLabel(input.removal) || "-"}.` : "";
-  const note = `Offerte ${ref}. ${area} m², ${input.profile}, montage ${input.wantsMontage ? "ja" : "nee"}, ${input.city.trim()}.${parts.length ? ` Waar: ${parts.join(", ")}.` : ""}${colourNote}${frameNote}${surveyNote}${removalNote} ${input.message.trim()}`;
+  const place = [
+    input.city.trim(),
+    input.postcode?.trim() ?? "",
+    input.address?.trim() ?? "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const note = `Offerte ${ref}. ${area} m², ${input.profile}, montage ${input.wantsMontage ? "ja" : "nee"}, ${place}.${parts.length ? ` Waar: ${parts.join(", ")}.` : ""}${colourNote}${frameNote}${surveyNote}${removalNote} ${input.message.trim()}`;
   console.info("[offerte]", {
     reference: ref,
     city: input.city.trim(),

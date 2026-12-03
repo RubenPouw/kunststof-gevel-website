@@ -32,6 +32,7 @@ export async function CategoryListing({
   searchParams,
   belowIntro,
   omitUnipanel = false,
+  cardsOnly = false,
 }: {
   slug: CategorySlug;
   filters: ListingFilters;
@@ -44,6 +45,8 @@ export async function CategoryListing({
   belowIntro?: ReactNode;
   /** Alleen /boeidelen. Niet op merkdakranden of merkpagina's. */
   omitUnipanel?: boolean;
+  /** Product cards in a grid. No filter sidebar and no list view. */
+  cardsOnly?: boolean;
 }) {
   const category = await getCategory(slug);
   if (!category) return null;
@@ -131,6 +134,7 @@ export async function CategoryListing({
         presentation={presentation}
         showStockChip
         sampleHref={sampleHref}
+        cardsOnly={cardsOnly}
         belowIntro={
           <>
             {belowIntro}
