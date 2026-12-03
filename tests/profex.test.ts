@@ -78,7 +78,7 @@ test("the Profex page names the profiles, the USPs and a one-hop canonical", () 
   assert.doesNotMatch(text, /\beko\b|duafort|canexel/i);
   assert.match(text, /Montage door Cavemen/);
   assert.ok(story.links.some((link) => link.href === "/gevelbekleding"));
-  assert.ok(story.links.some((link) => link.href === "/montage"));
+  assert.ok(story.links.some((link) => link.href === "/hulpstukken"));
 
   for (const path of [
     "/profex-gevelbekleding",

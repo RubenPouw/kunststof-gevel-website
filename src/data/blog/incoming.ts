@@ -212,7 +212,7 @@ export const incomingPosts: BlogPost[] = [
         paragraphs: [
           "Hier gaat het vaak mis. Niet elke Keralit kleur is in elk profiel leverbaar. Het sponningdeel 143 mm heeft de breedste keuze. Het [sponningdeel 167 mm](/producten/keralit-sponningdeel-167mm), het [sponningdeel 190 mm](/producten/keralit-sponningdeel-190mm) en de [potdeksel 177 mm](/producten/keralit-potdeksel-177) hebben een kleinere selectie. Kleuren als golden oak, mahonie, licht eiken en bruin redceder vind je bijvoorbeeld wel bij de 143 mm, maar niet bij de 190 mm.",
           "Kies dus eerst het profiel dat bij je gevel past en kijk dan welke kleuren daarbij leverbaar zijn. Op elke productpagina zie je precies welke kleuren beschikbaar zijn.",
-          "Vergeet de afwerking niet. Hoekprofielen, eindprofielen en ventilatieprofielen bestel je in dezelfde kleur, anders zie je het verschil op elke hoek. Die staan bij het [montagemateriaal voor Keralit](/montage?merk=keralit).",
+          "Vergeet de afwerking niet. Hoekprofielen, eindprofielen en ventilatieprofielen bestel je in dezelfde kleur, anders zie je het verschil op elke hoek. Die staan bij de [hulpstukken](/hulpstukken).",
         ],
         image: {
           src: "/images/blog/keralit-143-metselwerk.webp",
@@ -292,7 +292,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Wat heb je nodig?",
         paragraphs: [
           "Meet elke gevelwand op (breedte x hoogte), trek kozijnen en deuren eraf en tel 5 tot 10 procent extra voor zaagverlies. De prijs is de totaalprijs van een volledig paneel, bijna altijd 6 meter lang, dus reken in hele lengtes.",
-          "Het juiste montagemateriaal per merk vind je bij [montagemateriaal](/montage). Combineer geen profielen van verschillende merken: de sluiting en de maatvoering zijn niet uitwisselbaar.",
+          "Het juiste montagemateriaal per merk vind je bij de [hulpstukken](/hulpstukken). Combineer geen profielen van verschillende merken: de sluiting en de maatvoering zijn niet uitwisselbaar.",
         ],
         list: {
           items: [
@@ -396,7 +396,7 @@ export const incomingPosts: BlogPost[] = [
     ],
     links: [
       { href: "/rabatdelen", label: "Rabatdelen" },
-      { href: "/montage", label: "Montagemateriaal" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/blog/rabat-horizontaal-of-verticaal", label: "Horizontaal of verticaal" },
       { href: "/blog/montage-kunststof-gevelbekleding", label: "Montagevolgorde" },
       { href: "/offerte", label: "Offerte montage" },

@@ -371,11 +371,11 @@ const corePosts: BlogPost[] = [
     faqs: [
       {
         q: "Waar bestel ik de startprofielen?",
-        a: "Onder montage, gefilterd op het merk van uw paneel. Ze zitten niet in de paneelprijs.",
+        a: "Bij de hulpstukken, per merk van uw paneel. Ze zitten niet in de paneelprijs.",
       },
     ],
     links: [
-      { href: "/montage", label: "Montagemateriaal" },
+      { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/offerte", label: "Montage aanvragen" },
       { href: "/volgorde-kozijnen-en-gevel", label: "eerst kozijnen of eerst de gevel" },
       { href: "/blog/wat-kost-kunststof-gevelbekleding", label: "Prijs per m²" },

@@ -60,8 +60,10 @@ export default async function ProductPage({ params }: Props) {
   const story = sprintForProduct(product);
 
   const afwerkCrumb = milinAfwerkCrumb(product);
-  const categoryName = afwerkCrumb?.name ?? category?.name ?? product.category;
-  const categoryHref = afwerkCrumb?.path ?? categoryPath(product.category);
+  const categoryName =
+    product.category === "montage" ? "Hulpstukken" : (afwerkCrumb?.name ?? category?.name ?? product.category);
+  const categoryHref =
+    product.category === "montage" ? "/hulpstukken" : (afwerkCrumb?.path ?? categoryPath(product.category));
   const crumbs = story
     ? [...story.crumbs, { name: story.h1, path: `/producten/${product.slug}` }]
     : [
