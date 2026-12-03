@@ -9,6 +9,7 @@ import { getCatalog } from "@/lib/catalog";
 import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { clusterList } from "@/data/seo/kozijn-cluster";
 import { BE_LEAD_PATH } from "@/lib/be-lead";
+import { completeGevelEnabled } from "@/lib/facade/flag";
 import { CONTENT_UPDATED } from "@/lib/seo/dates";
 
 export const revalidate = 3600;
@@ -52,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/toepassingen/chalet-schuur",
     "/toepassingen/uitbouw",
     "/hulpstukken",
-    "/gevel-compleet",
+    ...(completeGevelEnabled() ? ["/gevel-compleet"] : []),
     "/reviews",
     "/over-ons",
     "/blog",

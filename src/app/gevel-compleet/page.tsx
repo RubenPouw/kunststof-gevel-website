@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { GevelCompleetFlow } from "@/components/facade/gevel-compleet-flow";
 import { JsonLd } from "@/components/seo/json-ld";
 import { listProducts } from "@/lib/catalog";
 import { GEVEL_DESCRIPTION, GEVEL_FAQ, GEVEL_PATH, GEVEL_TITLE } from "@/lib/facade/copy";
+import { completeGevelEnabled } from "@/lib/facade/flag";
 import { facadeColourPhotos } from "@/lib/facade/photos";
 import { faqJsonLd } from "@/lib/seo/schema";
 
@@ -14,6 +16,9 @@ type Props = {
 };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  if (!completeGevelEnabled()) {
+    return { title: GEVEL_TITLE, robots: { index: false, follow: false } };
+  }
   const params = await searchParams;
   const filtered = Boolean(params.paneel || params.kleur || params.sku);
   return {
@@ -30,6 +35,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function GevelCompleetPage({ searchParams }: Props) {
+  if (!completeGevelEnabled()) redirect("/gevelbekleding");
   const params = await searchParams;
   const products = (await listProducts()).filter(
     (product) =>

@@ -76,6 +76,7 @@ export function ProductDetail({
   initialColor,
   asidePhoto = null,
   brandLogo,
+  completeGevel = false,
 }: {
   product: Product;
   related: Product[];
@@ -89,6 +90,8 @@ export function ProductDetail({
   /** Real panel photo used only when this article has no Shopify image. */
   asidePhoto?: HeroAsidePhoto | null;
   brandLogo?: string;
+  /** Fase 2. Uit tot COMPLETE_GEVEL_ENABLED aan staat. */
+  completeGevel?: boolean;
 }) {
   const router = useRouter();
   const fallback = getDefaultVariant(product);
@@ -449,8 +452,8 @@ export function ProductDetail({
               onTake={(count) => setQty(count)}
               onOrder={(count) => onAdd(count)}
             />
-          ) : showsGevelCompleetLink(product) ? (
-            <CompleteFacade panel={product} variant={selected} />
+          ) : completeGevel && showsGevelCompleetLink(product) ? (
+            <CompleteFacade panel={product} variant={selected} enabled />
           ) : null}
 
           <AdviceBlock />

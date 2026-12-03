@@ -94,6 +94,9 @@ services:
         value: "true"
       - key: KOZIJNEN_CHECKOUT_ACTIEF
         value: "false"
+      # Fase 2 zet dit op true. Tot die tijd geen calculator en geen blokken.
+      - key: COMPLETE_GEVEL_ENABLED
+        value: "false"
   - type: cron
     name: kunststofgevel-catalogus-controle
     runtime: node

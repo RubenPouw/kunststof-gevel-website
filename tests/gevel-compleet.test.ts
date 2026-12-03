@@ -13,6 +13,7 @@ import { facadeColourPhotos } from "../src/lib/facade/photos.ts";
 import { isOwnStorePhoto } from "../src/lib/shopify/image.ts";
 import { gableSlopeM, isCalculablePanel, orderPlane } from "../src/lib/facade/planes.ts";
 import { buildFacadeQuote } from "../src/lib/facade/quote.ts";
+import { completeGevelEnabled } from "../src/lib/facade/flag.ts";
 import { gevelCompleetHref, showsGevelCompleetLink } from "../src/lib/facade/link.ts";
 import { choiceFromCart, choiceFromQuery } from "../src/lib/facade/select.ts";
 import { FACADE_LINE_RULES, ruleForProduct } from "../src/lib/facade/rules.ts";
@@ -228,7 +229,7 @@ test("the product link is only for gevelbekleding and carries the chosen colour"
   assert.equal(/\bEko\b/.test(`${pdp}\n${cart}`), false);
 });
 
-test("the landing stays indexable and the copy keeps the house rules", async () => {
+test("the landing copy stays, and the sitemap follows the pause flag", async () => {
   const page = read("../src/app/gevel-compleet/page.tsx");
   const flow = read("../src/components/facade/gevel-compleet-flow.tsx");
   const copy = read("../src/lib/facade/copy.ts");
@@ -245,8 +246,36 @@ test("the landing stays indexable and the copy keeps the house rules", async () 
   assert.equal(blob.includes(site.phone), true);
   assert.equal(blob.includes(site.mobileDisplay), true);
   assert.equal(blob.includes("085"), false);
-  const entries = await sitemap();
-  assert.equal(entries.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), true);
+  assert.match(page, /completeGevelEnabled/);
+  assert.match(page, /redirect\("\/gevelbekleding"\)/);
+  const previous = process.env.COMPLETE_GEVEL_ENABLED;
+  delete process.env.COMPLETE_GEVEL_ENABLED;
+  const paused = await sitemap();
+  process.env.COMPLETE_GEVEL_ENABLED = "true";
+  const live = await sitemap();
+  if (previous === undefined) delete process.env.COMPLETE_GEVEL_ENABLED;
+  else process.env.COMPLETE_GEVEL_ENABLED = previous;
+  assert.equal(paused.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), false);
+  assert.equal(live.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), true);
+});
+
+test("complete gevel stays in the code and is off until the flag is true", () => {
+  assert.equal(completeGevelEnabled({} as NodeJS.ProcessEnv), false);
+  assert.equal(completeGevelEnabled({ COMPLETE_GEVEL_ENABLED: "" } as NodeJS.ProcessEnv), false);
+  assert.equal(completeGevelEnabled({ COMPLETE_GEVEL_ENABLED: "false" } as NodeJS.ProcessEnv), false);
+  assert.equal(completeGevelEnabled({ COMPLETE_GEVEL_ENABLED: "0" } as NodeJS.ProcessEnv), false);
+  assert.equal(completeGevelEnabled({ COMPLETE_GEVEL_ENABLED: "true" } as NodeJS.ProcessEnv), true);
+  assert.equal(completeGevelEnabled({ COMPLETE_GEVEL_ENABLED: "1" } as NodeJS.ProcessEnv), true);
+  const detail = read("../src/app/producten/[slug]/product-detail.tsx");
+  const cart = read("../src/app/winkelwagen/cart-view.tsx");
+  const productPage = read("../src/app/producten/[slug]/page.tsx");
+  const cartPage = read("../src/app/winkelwagen/page.tsx");
+  assert.match(detail, /completeGevel && showsGevelCompleetLink/);
+  assert.match(cart, /completeGevel \? <FacadeComplete/);
+  assert.match(productPage, /completeGevel: completeGevelEnabled\(\)/);
+  assert.match(cartPage, /completeGevel=\{completeGevelEnabled\(\)\}/);
+  assert.match(read("../.env.example"), /COMPLETE_GEVEL_ENABLED=false/);
+  assert.match(read("../render.yaml"), /COMPLETE_GEVEL_ENABLED/);
 });
 
 test("step 1 only lists gevelbekleding and ignores a panel that is not one", () => {

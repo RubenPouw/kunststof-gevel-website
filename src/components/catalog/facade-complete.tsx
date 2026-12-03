@@ -10,7 +10,16 @@ import { gevelCompleetHref } from "@/lib/facade/link";
 import { isCladdingPanel } from "@/lib/facade/match";
 import { cn } from "@/lib/utils";
 
-export function FacadeComplete({ lines, catalog }: { lines: CartLine[]; catalog: Product[] }) {
+export function FacadeComplete({
+  lines,
+  catalog,
+  enabled = false,
+}: {
+  lines: CartLine[];
+  catalog: Product[];
+  enabled?: boolean;
+}) {
+  if (!enabled) return null;
   let group: { slug: string; colorName: string; sku: string } | null = null;
   for (const line of lines) {
     const product = catalog.find((item) => item.slug === line.productSlug);

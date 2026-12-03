@@ -23,9 +23,11 @@ import { cn } from "@/lib/utils";
 export function CartView({
   catalog = [],
   montageEnabled = true,
+  completeGevel = false,
 }: {
   catalog?: Product[];
   montageEnabled?: boolean;
+  completeGevel?: boolean;
 }) {
   const {
     lines,
@@ -168,7 +170,7 @@ export function CartView({
               </span>
             </label>
           </div>
-          <FacadeComplete lines={lines} catalog={catalog} />
+          {completeGevel ? <FacadeComplete lines={lines} catalog={catalog} enabled /> : null}
         </div>
 
         <aside className="h-fit border border-kg-lijn bg-white p-6 lg:sticky lg:top-[calc(var(--kg-chrome)+12px)]">
