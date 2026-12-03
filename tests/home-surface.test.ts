@@ -32,6 +32,11 @@ test("footer keeps a visible tel link and renames projecten", () => {
   const bedrijf = footerColumns.find((column) => column.title === "Bedrijf");
   const projecten = bedrijf?.links.find((link) => link.href === "/projecten");
   assert.equal(projecten?.label, "Montage projecten");
+  const service = footerColumns.find((column) => column.title === "Service");
+  const kleurstalen = service?.links.filter((link) => link.label === "Kleurstalen");
+  assert.equal(kleurstalen?.length, 1);
+  assert.equal(kleurstalen?.[0]?.href, "/staalaanvraag");
+  assert.equal(service?.links.some((link) => link.label === "Staalaanvraag"), false);
 });
 
 test("samples panel is one navy and the montage line says monteren", () => {
