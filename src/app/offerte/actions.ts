@@ -73,10 +73,12 @@ export async function submitQuote(
     ref: result.reference,
     email: input.email.trim(),
     area: String(result.estimate.area),
-    low: String(result.estimate.low),
-    high: String(result.estimate.high),
     montage: result.estimate.montage ? "1" : "0",
   });
+  if (!result.estimate.montage) {
+    params.set("low", String(result.estimate.low));
+    params.set("high", String(result.estimate.high));
+  }
 
   redirect(`/offerte/bedankt?${params.toString()}`);
 }

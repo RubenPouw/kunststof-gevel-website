@@ -81,7 +81,7 @@ export const brandStories: BrandStory[] = [
     links: [
       { href: "/blog/keralit-of-vinyplus", label: "Vergelijk Keralit en VinyPlus" },
       { href: "/staalaanvraag", label: "Kleurstalen aanvragen" },
-      { href: "/offerte", label: "Offerte met montage" },
+      { href: "/projecten#offerte", label: "Offerte met montage" },
     ],
   },
   {

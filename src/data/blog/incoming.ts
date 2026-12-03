@@ -245,7 +245,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Keralit in jouw kleur bestellen",
         paragraphs: [
           "Keralit is onderhoudsarm, rot niet, schilfert niet en hoeft nooit geschilderd te worden. De UV-bestendige toplaag houdt de kleur vast. Bij ons is de prijs altijd de totaalprijs van een volledig paneel, en je hebt je bestelling binnen max. 3 werkdagen op de bouwplaats.",
-          "Liever niet zelf monteren? Montage door Cavemen: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [offerte](/offerte) aan.",
+          "Liever niet zelf monteren? Montage door Cavemen: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [montage-offerte](/projecten#offerte) aan.",
           "Bekijk alle profielen en kleuren bij [Keralit gevelbekleding](/keralit-gevelbekleding), of ga naar het aanbod [kunststof gevelbekleding](/gevelbekleding).",
         ],
       },
@@ -270,7 +270,7 @@ export const incomingPosts: BlogPost[] = [
       { href: "/blog/keralit-of-vinyplus", label: "Keralit of VinyPlus" },
       { href: "/blog/keralit-boeideel-dakrand-afwerken", label: "Dakrand afwerken" },
       { href: "/blog/kleurstalen-aanvragen", label: "Kleurstalen aanvragen" },
-      { href: "/offerte", label: "Offerte montage" },
+      { href: "/projecten#offerte", label: "Offerte montage" },
     ],
   },
   {
@@ -369,7 +369,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Zelf monteren of laten plaatsen?",
         paragraphs: [
           "Een handige klusser met een helper zet een gemiddelde gevelwand in een paar dagen neer. Het meeste werk zit in het regelwerk en het afwerken rond kozijnen. Heb je daar geen tijd of zin in, of gaat het om een hoge gevel met steigerwerk, dan kun je het laten doen.",
-          "Montage door Cavemen: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [offerte](/offerte) aan.",
+          "Montage door Cavemen: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [montage-offerte](/projecten#offerte) aan.",
         ],
       },
       {
@@ -399,7 +399,7 @@ export const incomingPosts: BlogPost[] = [
       { href: "/hulpstukken", label: "Hulpstukken" },
       { href: "/blog/rabat-horizontaal-of-verticaal", label: "Horizontaal of verticaal" },
       { href: "/blog/montage-kunststof-gevelbekleding", label: "Montagevolgorde" },
-      { href: "/offerte", label: "Offerte montage" },
+      { href: "/projecten#offerte", label: "Offerte montage" },
       { href: "/staalaanvraag", label: "Kleurstaal" },
     ],
   },
@@ -658,7 +658,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "6. Montage: zelf doen of laten doen?",
         paragraphs: [
-          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door Cavemen regel je via de [offerte](/offerte). In beide gevallen gelden dezelfde regels. Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
+          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door Cavemen regel je via de [montage-offerte](/projecten#offerte). Alleen materiaal vraag je aan via de [materiaal-offerte](/offerte). Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
           "Wie al weet dat de dakrand ook meegaat, plant dat in dezelfde klus. Losse boeidelen later bijwerken kost opnieuw steiger of ladderwerk.",
         ],
         list: {

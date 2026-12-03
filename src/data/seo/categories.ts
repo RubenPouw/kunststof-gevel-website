@@ -88,11 +88,11 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       },
       {
         q: "Wat kost het om boeidelen te vervangen?",
-        a: "Het materiaal betaalt u per hele lengte, inclusief btw. De prijs hangt af van de breedte en staat op de productpagina. Profielen, hoeken en schroeven komen er los bij. Wat het plaatsen kost, hangt af van de hoogte van de dakrand, houtherstel, de profielen en of er een steiger nodig is. Die plaatsing rekenen we in een [montage-offerte](/offerte). Herstel eerst rot hout, want een nieuw deel over een zachte ondergrond houdt het vocht vast.",
+        a: "Het materiaal betaalt u per hele lengte, inclusief btw. De prijs hangt af van de breedte en staat op de productpagina. Profielen, hoeken en schroeven komen er los bij. Wat het plaatsen kost, hangt af van de hoogte van de dakrand, houtherstel, de profielen en of er een steiger nodig is. Die plaatsing rekenen we in een [montage-offerte](/projecten#offerte). Herstel eerst rot hout, want een nieuw deel over een zachte ondergrond houdt het vocht vast.",
       },
       {
         q: "Kan ik kunststof boeidelen zelf monteren, of beter laten plaatsen?",
-        a: "Een ervaren klusser kan het zelf, op een gezonde en rechte ondergrond. Houd ventilatie achter het deel en gebruik de hulpprofielen van hetzelfde merk. Zet geen nieuw deel over rot hout. Werkt u op hoogte, bij ingewikkelde hoeken, of moet de goot mee, dan is laten plaatsen meestal veiliger. Vraag in dat geval een [montage-offerte](/offerte) aan. De montagevoorschriften van het merk blijven gelden, ook als u het zelf doet.",
+        a: "Een ervaren klusser kan het zelf, op een gezonde en rechte ondergrond. Houd ventilatie achter het deel en gebruik de hulpprofielen van hetzelfde merk. Zet geen nieuw deel over rot hout. Werkt u op hoogte, bij ingewikkelde hoeken, of moet de goot mee, dan is laten plaatsen meestal veiliger. Vraag in dat geval een [montage-offerte](/projecten#offerte) aan. De montagevoorschriften van het merk blijven gelden, ook als u het zelf doet.",
       },
     ],
     links: [
@@ -202,7 +202,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
     ],
     links: [
       { href: "/blog/montage-kunststof-gevelbekleding", label: "Montage-uitleg" },
-      { href: "/offerte", label: "Montage laten uitvoeren" },
+      { href: "/projecten#offerte", label: "Montage laten uitvoeren" },
     ],
   },
   "hpl-platen": {

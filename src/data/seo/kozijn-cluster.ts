@@ -56,7 +56,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Wat Cavemen levert en monteert",
         paragraphs: [
-          "Cavemen levert de gevelbekleding en de kozijnen, en kan beide monteren. U vraagt dat in één offerte. Het vinkje Montage door Cavemen geldt voor de gevel en de kozijnen, en voor de dakrand als u die meeneemt.",
+          "Cavemen levert de gevelbekleding en de kozijnen, en kan beide monteren. U vraagt dat in de montage-offerte. Die geldt voor de gevel en de kozijnen, en voor de dakrand als u die chip aanzet. Alleen materiaal vraagt u aan via de materiaal-offerte.",
           "U meet zelf met de meetinstructie. Inmeten ter plaatse is geen belofte. Of het oude kozijn wordt meegenomen, zetten we als vraag op de offerte, niet als standaard.",
         ],
       },
@@ -84,7 +84,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
     faqs: [
       {
         q: "Monteren jullie gevel en kozijnen?",
-        a: "Ja. Montage door Cavemen kan voor de gevel en de kozijnen, in één offerte. U kunt het vinkje uitzetten als u alleen materiaal wilt.",
+        a: "Ja. Montage door Cavemen kan voor de gevel en de kozijnen, in de montage-offerte. Alleen materiaal vraagt u aan via de materiaal-offerte.",
       },
       {
         q: "Moet ik twee offertes doen?",
@@ -305,7 +305,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       },
       {
         q: "Zit montage van de dakrand erbij?",
-        a: "Als u de chip dakrand aanzet en Montage door Cavemen aan laat staan, nemen we de dakrand mee in de offerte. Uitvinken kan als u alleen materiaal wilt.",
+        a: "Als u de chip dakrand aanzet, nemen we de dakrand mee in de montage-offerte. Alleen materiaal vraagt u aan via de materiaal-offerte.",
       },
     ],
     links: [
@@ -353,7 +353,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Eén offerte, één steiger",
         paragraphs: [
-          "Cavemen zet gevel en kozijnen in één offerte en, als u montage aanvinkt, op één steiger. U kunt het vinkje uitzetten als u alleen materiaal wilt.",
+          "Cavemen zet gevel en kozijnen in één montage-offerte, op één steiger. Alleen materiaal vraagt u aan via de materiaal-offerte.",
           "Het overzicht van die combi staat op de pilaar. Plaatsen, zelf of door Cavemen, staat in de kennisbank. Hier blijft de volgorde.",
         ],
       },

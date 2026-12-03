@@ -232,7 +232,7 @@ const corePosts: BlogPost[] = [
       {
         heading: "De bandbreedte",
         paragraphs: [
-          "Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Inclusief montage ligt de eerste indicatie tussen € 95 en € 140 per m². Beide banden zijn een start, geen opdracht.",
+          "Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "Een rechte zijgevel zonder veel hoeken zit onderin. Een woning met topgevels, veel dagkanten en een dakrand erbij zit bovenin. Kleur en merk schuiven de paneelprijs; de achterconstructie schuift de montage.",
         ],
       },
@@ -253,7 +253,7 @@ const corePosts: BlogPost[] = [
     faqs: [
       {
         q: "Is de prijs op de site inclusief btw?",
-        a: "Productprijzen en de m²-indicatie op de productpagina zijn excl. btw. De band van € 95 tot € 140 is de montage-indicatie excl. btw, tot de offerte anders zegt.",
+        a: "Productprijzen en de m²-indicatie op de productpagina zijn excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
       },
     ],
     links: [
@@ -364,7 +364,7 @@ const corePosts: BlogPost[] = [
       {
         heading: "Zelf of laten zetten",
         paragraphs: [
-          "Zelf zetten kan met deze volgorde en de handleiding van het merk, die wij met de order meesturen. Voor rabat staat de volgorde in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren). Liever laten zetten: vink montage aan op de offerte. U krijgt één prijs na opname, materiaal en werk apart zichtbaar.",
+          "Zelf zetten kan met deze volgorde en de handleiding van het merk, die wij met de order meesturen. Voor rabat staat de volgorde in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren). Liever laten zetten: vraag een [montage-offerte](/projecten#offerte) aan. Alleen materiaal vraagt u aan via de [materiaal-offerte](/offerte).",
         ],
       },
     ],
@@ -376,7 +376,8 @@ const corePosts: BlogPost[] = [
     ],
     links: [
       { href: "/hulpstukken", label: "Hulpstukken" },
-      { href: "/offerte", label: "Montage aanvragen" },
+      { href: "/projecten#offerte", label: "Montage-offerte" },
+      { href: "/offerte", label: "Materiaal-offerte" },
       { href: "/volgorde-kozijnen-en-gevel", label: "eerst kozijnen of eerst de gevel" },
       { href: "/blog/wat-kost-kunststof-gevelbekleding", label: "Prijs per m²" },
       { href: "/blog/kunststof-rabatdelen-monteren", label: "Rabatdelen monteren" },
