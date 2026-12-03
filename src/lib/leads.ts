@@ -31,6 +31,12 @@ import {
   type ProjectQuoteInput,
 } from "@/lib/project-quote";
 import { site } from "@/lib/site";
+import {
+  validateZakelijkAccount,
+  zakelijkAccountMail,
+  ZAKELIJK_ACCOUNT_SUBJECT,
+  type ZakelijkAccountInput,
+} from "@/lib/zakelijk-account";
 
 export type SampleLeadResult =
   | {
@@ -435,4 +441,26 @@ export async function submitBelgiumLead(
   });
   if (deliveryError) return { ok: false, error: deliveryError };
   return { ok: true, reference: ref, quiet: false };
+}
+
+export async function submitZakelijkAccountLead(
+  input: ZakelijkAccountInput,
+): Promise<{ ok: true; reference: string } | { ok: false; error: string }> {
+  if (input.companyWebsite.trim()) return { ok: true, reference: "SKIP" };
+
+  const error = validateZakelijkAccount(input);
+  if (error) return { ok: false, error };
+
+  const ref = `ZA-${Date.now().toString(36).toUpperCase()}`;
+  console.info("[zakelijk]", { reference: ref, company: input.company.trim() });
+  const deliveryError = await deliverLead({
+    email: input.email,
+    name: input.contactName,
+    phone: input.phone.trim(),
+    subject: ZAKELIJK_ACCOUNT_SUBJECT,
+    text: zakelijkAccountMail(input, ref).join("\n"),
+    note: `${ZAKELIJK_ACCOUNT_SUBJECT} ${ref}. ${input.company.trim()}. KvK ${input.kvk.replace(/\D/g, "")}.`,
+  });
+  if (deliveryError) return { ok: false, error: deliveryError };
+  return { ok: true, reference: ref };
 }

@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import { ReviewStars } from "@/components/reviews/stars";
 import { buttonVariants } from "@/components/ui/button";
+import { ZakelijkAccountForm } from "@/components/zakelijk/account-form";
 import { aannemerGoogleReview } from "@/data/sourced-google-reviews";
-import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -32,20 +32,12 @@ export default function ZakelijkPage() {
   return (
     <div className="container-kg max-w-3xl py-12 sm:py-16">
       <p className="kicker">Zakelijk</p>
-      <h1 className="mt-2">Dezelfde materialen opnieuw bestellen, in één klik.</h1>
-      <div className="mt-6 space-y-4 text-[var(--color-text-soft)]">
-        <p>
-          Voor aannemers die hetzelfde werk vaker doen. U typt de lijst niet opnieuw over. In uw account zet één klik
-          de regels van een eerdere bestelling terug in de winkelwagen.
-        </p>
-        <p>
-          We werken met een korte lijst merken die we uit voorraad kennen. Dat betekent bekende folies en garantie die
-          we uit ons hoofd kennen.
-        </p>
-        <p>
-          Bestellen via de webshop of een projectofferte. Vragen per mail: {site.email}.
-        </p>
-      </div>
+      <h1 className="mt-2">Voor aannemers die vaker bestellen</h1>
+      <p className="mt-6 text-[var(--color-text-soft)]">
+        Met een zakelijk account maakt u vaste prijsafspraken met ons. Uw eerdere bestellingen staan overzichtelijk bij
+        elkaar, en hetzelfde materiaal bestelt u opnieuw met één klik. Dat scheelt tijd bij elk volgend project.
+      </p>
+      <ZakelijkAccountForm />
 
       <section className="mt-10" aria-labelledby="zo-werkt-het">
         <h2 id="zo-werkt-het" className="text-[22px] font-bold tracking-[-0.03em]">
