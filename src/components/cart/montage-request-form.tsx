@@ -4,11 +4,7 @@ import { FormEvent, useState, type ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { useLeadDefaults } from "@/lib/account";
-import {
-  buildCartMontageQuote,
-  CART_MONTAGE_INDICATION,
-  type CartMontageItem,
-} from "@/lib/cart-montage-request";
+import { buildCartMontageQuote, type CartMontageItem } from "@/lib/cart-montage-request";
 import { formatLengthMm } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -66,7 +62,7 @@ function RequestFields({
   const [description, setDescription] = useState(initialDescription);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [reference, setReference] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,7 +95,14 @@ function RequestFields({
         setError(data?.error || "De aanvraag is niet aangekomen. Probeer het opnieuw.");
         return;
       }
-      setReference(data.reference ?? "");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setAddress("");
+      setCity("");
+      setArea("");
+      setDescription("");
+      setSent(true);
       onSent();
     } catch {
       setError("De aanvraag is niet aangekomen. Probeer het opnieuw.");
@@ -108,13 +111,7 @@ function RequestFields({
     }
   }
 
-  if (reference) {
-    return (
-      <p className="mt-4 border border-kg-navy bg-kg-kalk px-3 py-3 text-[14px] leading-snug text-kg-navy" role="status">
-        Aanvraag verstuurd.{reference ? ` Referentie ${reference}.` : ""} We reageren op werkdagen. {CART_MONTAGE_INDICATION}
-      </p>
-    );
-  }
+  if (sent) return null;
 
   return (
     <form onSubmit={onSubmit} className="mt-4 grid gap-3">

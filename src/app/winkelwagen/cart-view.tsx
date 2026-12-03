@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
@@ -42,6 +42,7 @@ export function CartView({
     shippingQuote,
   } = useCart();
   const [pickup, setPickup] = useState(false);
+  const [montageSent, setMontageSent] = useState(false);
   const montageOpen = montageEnabled && montageArea === "inside";
   const montageItems: CartMontageItem[] = lines.flatMap((line) => {
     const resolved = resolveCartLine(line);
@@ -57,8 +58,16 @@ export function CartView({
       },
     ];
   });
-  const montageQuote = montageOpen && montageItems.length > 0;
+  const montageQuote = montageOpen && montageItems.length > 0 && !montageSent;
   const checkoutHref = pickup ? "/afrekenen?afhalen=1" : "/afrekenen";
+
+  useEffect(() => {
+    if (!montageSent) return;
+    const order = document.getElementById("naar-bestellen");
+    if (typeof order?.scrollIntoView === "function") {
+      order.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [montageSent]);
   const shipping = pickup ? 0 : shippingQuote.shippingExcl;
   const volume = quoteOrderDiscount(inclVat(subtotal));
   const net = subtotal - volume.discountExcl + shipping;
@@ -290,6 +299,7 @@ export function CartView({
           ) : null}
           {montageQuote ? null : (
             <Link
+              id="naar-bestellen"
               href={checkoutHref}
               className={cn(
                 buttonVariants({ variant: "signal", block: true }),
@@ -322,6 +332,8 @@ export function CartView({
               area={montageArea}
               onPostcode={setMontagePostcode}
               items={montageItems}
+              requestSent={montageSent}
+              onRequestSent={() => setMontageSent(true)}
             />
           ) : null}
         </aside>
