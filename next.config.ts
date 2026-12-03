@@ -4,8 +4,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     serverActions: {
-      bodySizeLimit: "52mb",
+      // 5 foto's × 10 MB, plus de multipart-overhead van de server action.
+      bodySizeLimit: "60mb",
     },
+    // src/proxy.ts kloont elke POST, ook de offerte-action. De standaard is 10 MB.
+    // Daarboven kapt Next de body af en de parser eindigt met "Unexpected end of form".
+    proxyClientMaxBodySize: "60mb",
   },
   skipTrailingSlashRedirect: true,
   allowedDevOrigins: ["127.0.0.1", "localhost"],

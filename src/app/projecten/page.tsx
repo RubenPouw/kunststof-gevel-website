@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { MontagePanel } from "@/components/projects/montage-panel";
 import { ProjectCarousel, type ProjectSlide } from "@/components/projects/project-carousel";
+import { ProjectThumbGrid, type ProjectThumb } from "@/components/projects/project-thumb-grid";
 import { GoogleReviewInline } from "@/components/reviews/google-line";
 import { projects, type Project } from "@/data/projects";
 import { site } from "@/lib/site";
@@ -33,6 +34,22 @@ const steps = [
   },
 ] as const;
 
+function heroThumbs(list: Project[]): ProjectThumb[] {
+  return list.slice(0, 6).flatMap((project) => {
+    const photo = project.photos[0];
+    if (!photo) return [];
+    return [
+      {
+        src: photo.src,
+        alt: photo.alt,
+        position: photo.position ?? "center",
+        href: `/projecten/${project.slug}`,
+        title: project.rowTitle,
+      },
+    ];
+  });
+}
+
 function slidesFrom(list: Project[]): ProjectSlide[] {
   return list.flatMap((project) =>
     project.photos.map((photo) => ({
@@ -48,12 +65,13 @@ function slidesFrom(list: Project[]): ProjectSlide[] {
 
 export default function ProjectenPage() {
   const slides = slidesFrom(projects);
+  const thumbs = heroThumbs(projects);
 
   return (
     <div className="pb-24">
       <section className="container-kg pt-8 sm:pt-12">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:gap-14">
-          <div className="lg:col-start-1 lg:row-start-1">
+        <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:grid-rows-[auto_minmax(168px,1fr)_auto] lg:gap-x-14 lg:gap-y-6">
+          <div className="order-1 lg:col-start-1 lg:row-start-1 lg:order-none">
             <p className="kicker">Montage door Cavemen</p>
             <h1 className="mt-3 max-w-xl text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[56px]">
               Vraag de montage aan bij het werk dat u ziet.
@@ -66,9 +84,12 @@ export default function ProjectenPage() {
           <MontagePanel
             idPrefix="projecten"
             heading="Montage-offerte"
-            className="lg:sticky lg:top-[calc(var(--kg-chrome)+16px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-var(--kg-chrome)-2rem)] lg:overflow-y-auto"
+            className="order-3 lg:sticky lg:top-[calc(var(--kg-chrome)+16px)] lg:order-none lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-h-[calc(100vh-var(--kg-chrome)-2rem)] lg:overflow-y-auto"
           />
-          <div className="lg:col-start-1 lg:row-start-2">
+          <div className="order-2 min-h-0 lg:order-none lg:col-start-1 lg:row-start-2 lg:h-full">
+            <ProjectThumbGrid photos={thumbs} />
+          </div>
+          <div className="order-4 lg:order-none lg:col-start-1 lg:row-start-3">
             <ul className="grid gap-px border border-kg-lijn bg-kg-lijn sm:grid-cols-2">
               <li className="bg-white p-4">
                 <p className="font-mono text-[13px] text-kg-text-2">Google</p>
@@ -138,12 +159,12 @@ function ProjectStory({ project, flip }: { project: Project; flip: boolean }) {
         href={`/projecten/${project.slug}`}
         className={flip ? "block no-underline hover:no-underline lg:order-2" : "block no-underline hover:no-underline"}
       >
-        <span className="relative block aspect-[4/3] overflow-hidden bg-kg-kalk bevel-16">
+        <span className="relative block h-36 overflow-hidden bg-kg-kalk bevel-16 sm:h-44 lg:h-52">
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 520px, 100vw"
             className="object-cover"
             style={{ objectPosition: photo.position ?? "center" }}
           />
