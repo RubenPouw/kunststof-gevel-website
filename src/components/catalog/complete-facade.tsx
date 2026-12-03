@@ -9,8 +9,16 @@ import { gevelCompleetHref, showsGevelCompleetLink } from "@/lib/facade/link";
 import { cn } from "@/lib/utils";
 
 /** Short pointer. The calculator itself lives on /gevel-compleet. */
-export function CompleteFacade({ panel, variant }: { panel: Product; variant: ProductVariant }) {
-  if (!showsGevelCompleetLink(panel)) return null;
+export function CompleteFacade({
+  panel,
+  variant,
+  enabled = false,
+}: {
+  panel: Product;
+  variant: ProductVariant;
+  enabled?: boolean;
+}) {
+  if (!enabled || !showsGevelCompleetLink(panel)) return null;
   return (
     <section className="border border-kg-lijn bg-white p-4" aria-labelledby="complete-gevel-titel">
       <h2 id="complete-gevel-titel" className="text-[22px] font-medium tracking-[-0.03em]">

@@ -13,6 +13,7 @@ import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/da
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
 import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
+import { completeGevelEnabled } from "@/lib/facade/flag";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
 
@@ -84,6 +85,7 @@ export default async function ProductPage({ params }: Props) {
     deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
     asidePhoto: panelPhotoForProduct(product, products),
     brandLogo: officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug),
+    completeGevel: completeGevelEnabled(),
   };
   return (
     <>
