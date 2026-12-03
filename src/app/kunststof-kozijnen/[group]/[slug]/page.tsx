@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { KozijnConfigurator } from "@/components/kozijnen/configurator";
+import { leesCalculatieAantal } from "@/lib/kozijnen/calculaties-opslag";
 import { KozijnFaqs, KozijnLinks } from "@/components/kozijnen/links";
 import { JsonLd } from "@/components/seo/json-ld";
 import { layoutCopy } from "@/lib/kozijnen/content";
@@ -41,6 +42,7 @@ export default async function KozijnLayoutPage({ params }: Props) {
   const groupTitle = GROUPS.find((item) => item.id === layout.group)?.title ?? "Kozijnen";
   const pricesActive = process.env.KOZIJNEN_PRIJZEN_ACTIEF === "true";
   const checkoutActive = pricesActive && process.env.KOZIJNEN_CHECKOUT_ACTIEF === "true";
+  const calculaties = await leesCalculatieAantal().catch(() => 0);
 
   return (
     <>
@@ -77,7 +79,12 @@ export default async function KozijnLayoutPage({ params }: Props) {
         </div>
       </header>
       <div className="h-2" style={{ background: "var(--gradient-signal)" }} />
-      <KozijnConfigurator layout={layout} pricesActive={pricesActive} checkoutActive={checkoutActive} />
+      <KozijnConfigurator
+        layout={layout}
+        pricesActive={pricesActive}
+        checkoutActive={checkoutActive}
+        calculaties={calculaties}
+      />
       <section className="bg-white">
         <div className="container-kg grid gap-10 py-14 lg:grid-cols-[minmax(0,40rem)_minmax(0,22rem)]">
         <div className="space-y-4">
