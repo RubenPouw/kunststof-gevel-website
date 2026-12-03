@@ -11,6 +11,8 @@ import { categoryPath } from "@/data/seo/category-pages";
 import { milinAfwerkCrumb } from "@/lib/site";
 import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
+import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
+import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
 
@@ -80,6 +82,8 @@ export default async function ProductPage({ params }: Props) {
     crumbs: story ? story.crumbs : undefined,
     heading: story?.h1,
     deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
+    asidePhoto: panelPhotoForProduct(product, products),
+    brandLogo: officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug),
   };
   return (
     <>

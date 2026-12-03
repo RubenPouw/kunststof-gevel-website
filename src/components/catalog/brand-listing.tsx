@@ -48,7 +48,7 @@ export async function BrandListing({
 
   return (
     <div className="bg-kg-kalk pb-8">
-      <BrandHero brand={brand} intro={story?.lead ?? brand.summary} heading={story?.heading} />
+      <BrandHero brand={brand} intro={story?.lead ?? brand.summary} heading={story?.heading} products={all} />
       <div className="container-kg">
         <BrandProfileBlock products={all} brand={brand} showLogo={showLogo} />
         {story?.profiles?.length ? (
