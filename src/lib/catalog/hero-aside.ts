@@ -4,10 +4,10 @@ import { productAlt } from "@/lib/seo/alt";
 import { isOwnStorePhoto } from "@/lib/shopify/image";
 
 /**
- * Right-hand block on brand pages, and the large product photo when Shopify has no file.
+ * Large product photo on a product page when that article has no own file.
  * "photo": a real panel photo from this brand.
  * "logo": a small brand mark on a light field.
- * Ruben chooses. This PR defaults to "photo".
+ * Brand pages no longer render this block.
  */
 export const HERO_ASIDE_MODE = "photo" as const;
 
