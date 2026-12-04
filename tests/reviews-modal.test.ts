@@ -77,8 +77,10 @@ test("the review badge is a button and does not link to Google", async () => {
   assert.equal(line.includes("googleReviewHref"), false);
   assert.equal(line.includes("search.google"), false);
   assert.equal(/<a[\s>]/.test(line), false);
-  assert.equal(/<a[\s>]/.test(strip), false);
+  assert.equal(strip.includes("googleReviewHref"), false);
   assert.equal(strip.includes("search.google"), false);
+  assert.match(strip, /WEBWINKELKEUR_PROFILE_URL/);
+  assert.match(strip, /TRUSTINDEX_PROFILE_URL/);
 
   const view = await render(createElement(GoogleReviewInline));
   const button = view.host.querySelector("button");

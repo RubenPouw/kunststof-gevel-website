@@ -4,6 +4,16 @@ export const WEBWINKELKEUR_PROFILE_URL =
 
 export const WEBWINKELKEUR_SHOP_ID_DEFAULT = "1214873";
 
+/** Publieke Trustindex-pagina van kunststof-gevel.nl. Geen widget, geen script. */
+export const TRUSTINDEX_PROFILE_URL = "https://www.trustindex.io/reviews/www.kunststof-gevel.nl";
+
+/**
+ * TODO: vul rating (schaal van 5) en count alleen vanuit een echte Trustindex-bron
+ * in deze repo (widget, export of API). Zolang dit null is, toont de badge geen cijfer.
+ * Verzin geen getal.
+ */
+export const TRUSTINDEX_REVIEW_STAT: { rating: number; count: number } | null = null;
+
 /**
  * Google Business Profile totals while the API is not connected.
  * Change these two numbers when the public profile changes.

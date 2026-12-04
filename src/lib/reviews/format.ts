@@ -27,6 +27,19 @@ export function webwinkelkeurFootnote(average: number, amount: number) {
   return `Ook beoordeeld op WebwinkelKeur: ${formatDutchScore(average)} / 10 (${count} beoordelingen)`;
 }
 
+/** Korte badge naast Trustindex. Het volledige zinnetje blijft de toegankelijke naam. */
+export function webwinkelkeurBadgeText(average: number, amount: number) {
+  const count = new Intl.NumberFormat("nl-NL").format(amount);
+  return `WebwinkelKeur ${formatDutchScore(average)} / 10 (${count} beoordelingen)`;
+}
+
+/** Zonder geconfigureerde bron alleen de naam, geen cijfer. */
+export function trustindexBadgeText(stat: { rating: number; count: number } | null) {
+  if (!stat) return "Trustindex";
+  const count = new Intl.NumberFormat("nl-NL").format(stat.count);
+  return `Trustindex ${formatDutchScore(stat.rating)} / 5 (${count} beoordelingen)`;
+}
+
 export function formatReviewDate(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
