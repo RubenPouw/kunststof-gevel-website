@@ -68,9 +68,14 @@ export function KozijnDrawing({
   tileMaxWidth?: number;
   fitHeight?: string;
 }) {
+  const sized = {
+    ...config,
+    width: config.width > 0 ? config.width : layout.defaultWidth,
+    height: config.height > 0 ? config.height : layout.defaultHeight,
+  };
   const bare = plain || tile;
-  const box = drawingBox(config, bare);
-  const svg = workingDrawingSvg(layout, config, prefix ?? layout.slug, bare);
+  const box = drawingBox(sized, bare);
+  const svg = workingDrawingSvg(layout, sized, prefix ?? layout.slug, bare);
   if (tile) return <TileDrawing box={box} svg={svg} height={tileHeight} maxWidth={tileMaxWidth} />;
   const face = frameFaceMm(layout.slug);
   return (

@@ -42,6 +42,11 @@ const SCREEN: Record<string, string> = { geen: "geen hor", inzet: "inzethor", pl
 
 export type SummaryLine = { label: string; value: string };
 
+export function outerSizeLabel(width: number, height: number) {
+  if (!(width > 0) || !(height > 0)) return "nog niet ingevuld";
+  return `${width} × ${height} mm`;
+}
+
 export const RAL_REQUEST_NOTE = "RAL kleur is op aanvraag. De meerprijs volgt op de offerte.";
 
 export function summaryLines(config: KozijnConfig): SummaryLine[] {
@@ -55,7 +60,7 @@ export function summaryLines(config: KozijnConfig): SummaryLine[] {
     { label: "Profiel", value: publicProfileName(config.layout) },
     { label: "Indeling", value: title },
     { label: "Opening", value: layout ? vakken(layout, config) : title },
-    { label: "Buitenwerk", value: `${config.width} × ${config.height} mm` },
+    { label: "Buitenwerk", value: outerSizeLabel(config.width, config.height) },
     { label: "Levering", value: "4 weken" },
     { label: "Maat", value: inRange ? "binnen de productgrenzen" : "buiten de productgrenzen" },
   ];
