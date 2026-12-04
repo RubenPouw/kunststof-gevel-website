@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Logo } from "@/components/brand/logo";
+import { FooterSocial } from "@/components/footer-social";
 import { ReviewScoreStrip, type WebwinkelkeurScore } from "@/components/reviews/score-strip";
 import { footerColumns, legalNav, site } from "@/lib/site";
 
@@ -48,6 +49,7 @@ export function SiteFooter({ webwinkelkeur = null }: { webwinkelkeur?: Webwinkel
             <br />
             IBAN {site.iban}
           </p>
+          <FooterSocial />
         </div>
         {footerColumns.map((column) => (
           <div key={column.title}>

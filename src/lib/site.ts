@@ -37,6 +37,28 @@ export const site = {
   origin: "https://www.kunststof-gevel.nl",
 } as const;
 
+type FooterSocialItem = {
+  key: "instagram" | "linkedin";
+  href: string;
+  label: string;
+};
+
+/** Lege href toont het icoon niet. Een netwerk erbij: alleen de URL invullen. */
+export const footerSocial: readonly FooterSocialItem[] = [
+  {
+    key: "instagram",
+    href: "https://www.instagram.com/kunststofgevel/",
+    label: "Instagram kunststof-gevel.nl",
+  },
+  {
+    key: "linkedin",
+    href: "https://www.linkedin.com/company/92311644/",
+    label: "LinkedIn kunststof-gevel.nl",
+  },
+];
+
+export type FooterSocialKey = FooterSocialItem["key"];
+
 /** Document title for the homepage. Absolute, so the root title template does not append the site name again. */
 export const homeTitle = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
 
