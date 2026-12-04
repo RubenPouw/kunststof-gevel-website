@@ -59,7 +59,14 @@ export function dimensionsAllowed(box: SizeBox, panes: LimitPane[], width: numbe
   return dimensionMessages(box, panes, width, height).length === 0;
 }
 
-export function limitIntro(box: SizeBox, panes: LimitPane[]) {
+export function limitIntro(box: SizeBox, panes: LimitPane[], name?: string) {
+  const sentence = limitSentence(box, panes);
+  const note = name ? limitTypeNote(name, box, panes) : "";
+  if (!note || sentence.startsWith("Voor dit type staat nog geen")) return sentence;
+  return `${sentence.replace(/\.$/, "")} ${note}.`;
+}
+
+function limitSentence(box: SizeBox, panes: LimitPane[]) {
   const maxWidth = inputMaxWidth(box, panes);
   if (box.maxWidth == null && box.maxSashWidth != null && maxWidth != null && box.maxHeight != null) {
     return `Een vak is maximaal ${formatMm(box.maxSashWidth)} mm breed. Bij gelijke vakken gaat dit type tot ${formatMm(maxWidth)} mm breed en ${formatMm(box.maxHeight)} mm hoog.`;
@@ -70,4 +77,21 @@ export function limitIntro(box: SizeBox, panes: LimitPane[]) {
   if (maxWidth != null) return `Dit type gaat tot ${formatMm(maxWidth)} mm breed.`;
   if (box.maxHeight != null) return `Dit type gaat tot ${formatMm(box.maxHeight)} mm hoog.`;
   return "Voor dit type staat nog geen maximale maat online. Twijfelt u, bel 030 227 1397.";
+}
+
+/** Naam en gepubliceerde grenzen. Alleen velden die in de limietconfig staan. */
+export function limitTypeNote(name: string, box: SizeBox, panes: LimitPane[]) {
+  const maxWidth = inputMaxWidth(box, panes);
+  const min = spanPhrase("min.", box.minWidth, box.minHeight);
+  const max = spanPhrase("max.", maxWidth, box.maxHeight);
+  const parts = [min, max].filter((part) => part !== "");
+  if (!parts.length) return "";
+  return `(${name}: ${parts.join(" / ")})`;
+}
+
+function spanPhrase(label: string, width: number | undefined, height: number | undefined) {
+  if (width == null && height == null) return "";
+  if (width != null && height != null) return `${label} ${formatMm(width)} × ${formatMm(height)} mm`;
+  if (width != null) return `${label} ${formatMm(width)} mm breed`;
+  return `${label} ${formatMm(height as number)} mm hoog`;
 }

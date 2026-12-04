@@ -199,10 +199,12 @@ function colorOf(value: string | null, fallback: ColorId): ColorId {
   return fallback;
 }
 
-/** Vrije tekst. Alleen stuurtekens vallen weg, zodat een code als "RAL 7016" of "NCS S 0500-N" blijft staan. */
+/** Vrije tekst, ongeveer 20 tekens. Alleen stuurtekens vallen weg, zodat "RAL 7016" blijft staan. */
+export const RAL_CODE_MAX = 20;
+
 export function ralTextOf(value: string | null) {
   if (!value) return "";
-  return value.replace(/[\u0000-\u001F\u007F]/g, "").slice(0, 60);
+  return value.replace(/[\u0000-\u001F\u007F]/g, "").slice(0, RAL_CODE_MAX);
 }
 
 export function emptyRalCodes(): RalCodes {
@@ -419,5 +421,6 @@ export function resumeVisible(step: StepId, pending: boolean) {
 
 export function colorLabel(id: string) {
   const color = colorById(id);
+  if (color.id === "ral") return color.name;
   return `${color.name} (${color.code})`;
 }

@@ -28,7 +28,8 @@ import {
   type LimitIssue,
   type SaleBlock,
 } from "@/lib/kozijnen/flow-ui";
-import { inputMaxWidth, limitIntro } from "@/lib/kozijnen/limits/check";
+import { limitIntro } from "@/lib/kozijnen/limits/check";
+import { commitMmInput, mmFieldText } from "@/lib/kozijnen/mm-input";
 import { layoutPath, layoutsIn, type Layout } from "@/lib/kozijnen/layouts";
 import { VatPrice } from "@/components/brand/vat-price";
 import { addBasketItem, readBasket, writeBasket } from "@/lib/kozijnen/basket";
@@ -41,9 +42,11 @@ import {
   defaultConfig,
   activeRalPlaces,
   flowForStep,
+  type RalPlace,
   hasConfigParams,
   missingRalPlaces,
   parseConfig,
+  RAL_CODE_MAX,
   ralTextOf,
   resumeVisible,
   serializeConfig,
@@ -51,7 +54,7 @@ import {
   type KozijnConfig,
   type StepId,
 } from "@/lib/kozijnen/model";
-import { RAL_REQUEST_NOTE, summaryLines } from "@/lib/kozijnen/text";
+import { RAL_REQUEST_NOTE, outerSizeLabel, summaryLines } from "@/lib/kozijnen/text";
 import { site } from "@/lib/site";
 import { browserConsent, trackBrowserEvent } from "@/lib/tracking/browser";
 import { cn } from "@/lib/utils";
@@ -429,7 +432,7 @@ export function KozijnConfigurator({
             const basket = addBasketItem(readBasket(), {
               layout: layout.slug,
               query: serializeConfig(config),
-              title: `${layout.title} ${config.width} × ${config.height} mm`,
+              title: `${layout.title} ${outerSizeLabel(config.width, config.height)}`,
             });
             writeBasket(basket);
             setBasketNote(`${basket.length} ${basket.length === 1 ? "kozijn" : "kozijnen"} in de offertemand.`);
@@ -565,7 +568,7 @@ export function KozijnConfigurator({
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-mono text-[12px]">
-              {config.width} × {config.height} mm
+              {outerSizeLabel(config.width, config.height)}
               {checkoutActive ? ` · ${PROFILE.leadTimeWeeks} weken` : ""}
             </p>
             <p className="font-mono text-[15px]">
@@ -802,7 +805,7 @@ function flowSummary(id: string, layout: Layout, config: KozijnConfig) {
     if (layout.fillings.length) bits.push(config.filling === "paneel" ? "paneel" : config.filling === "half" ? "half glas" : "vol glas");
     return bits.join(" · ");
   }
-  if (id === "maten") return `${config.width} × ${config.height} mm`;
+  if (id === "maten") return outerSizeLabel(config.width, config.height);
   if (id === "eigenschappen") {
     const corner = config.corner === "hvl" ? "HVL" : "Verstek";
     const rebate = config.rebate === "aanslag" ? "met aanslag" : "stomp";
@@ -892,21 +895,18 @@ function SizeStep({
   onChange: (partial: Partial<KozijnConfig>) => void;
 }) {
   const box = layout.limits;
-  const maxWidth = inputMaxWidth(box, layout.panes);
   const widthMessages = issuesForField(issues, "breedte").map((issue) => issue.message);
   const heightMessages = issuesForField(issues, "hoogte").map((issue) => issue.message);
   return (
     <div>
       <TipHeading tip="maat">Buitenwerkse maat</TipHeading>
-      <p className="mt-2 max-w-2xl text-[16px] leading-normal text-kg-navy">{limitIntro(box, layout.panes)}</p>
+      <p className="mt-2 max-w-2xl text-[16px] leading-normal text-kg-navy">{limitIntro(box, layout.panes, layout.title)}</p>
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <div>
           <Field
             label="Breedte (mm)"
             value={config.width}
             invalid={widthMessages.length > 0}
-            min={box.minWidth}
-            max={maxWidth}
             describedBy={widthMessages.length ? "kozijn-breedte-fout" : undefined}
             onChange={(width) => onChange({ width })}
           />
@@ -917,8 +917,6 @@ function SizeStep({
             label="Hoogte (mm)"
             value={config.height}
             invalid={heightMessages.length > 0}
-            min={box.minHeight}
-            max={box.maxHeight}
             describedBy={heightMessages.length ? "kozijn-hoogte-fout" : undefined}
             onChange={(height) => onChange({ height })}
           />
@@ -936,16 +934,12 @@ function Field({
   label,
   value,
   invalid = false,
-  min,
-  max,
   describedBy,
   onChange,
 }: {
   label: string;
   value: number;
   invalid?: boolean;
-  min?: number;
-  max?: number;
   describedBy?: string;
   onChange: (value: number) => void;
 }) {
@@ -953,21 +947,20 @@ function Field({
     <label className="block text-[15px]">
       {label}
       <input
-        type="number"
+        type="text"
         inputMode="numeric"
-        min={min}
-        max={max}
-        step={1}
+        autoComplete="off"
+        spellCheck={false}
         aria-invalid={invalid}
         aria-describedby={describedBy}
         className={cn(
-          "mt-2 h-14 w-full border bg-white px-4 font-mono text-[20px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+          "mt-2 h-14 w-full border bg-white px-4 font-mono text-[20px]",
           invalid ? "border-kg-navy bg-kg-signal" : "border-kg-navy",
         )}
-        value={Number.isFinite(value) ? value : ""}
+        value={mmFieldText(value)}
         onChange={(event) => {
-          const next = Number(event.target.value);
-          onChange(Number.isFinite(next) ? next : 0);
+          const next = commitMmInput(event.target.value);
+          onChange(next.value ?? 0);
         }}
       />
     </label>
@@ -1123,54 +1116,67 @@ function ColorStep({
         <InfoTip tip="kleur" className="mt-0.5" />
         <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
       </div>
-      <ColorSwatches label="Kozijn buiten" value={config.frameOut} onPick={(frameOut) => onChange({ frameOut: frameOut as KozijnConfig["frameOut"] })} />
-      <ColorSwatches label="Kozijn binnen" value={config.frameIn} onPick={(frameIn) => onChange({ frameIn: frameIn as KozijnConfig["frameIn"] })} />
+      <ColorSwatches
+        label="Kozijn buiten"
+        place="kb"
+        value={config.frameOut}
+        code={config.ralCodes.kb}
+        onPick={(frameOut) => onChange({ frameOut: frameOut as KozijnConfig["frameOut"] })}
+        onCode={(kb) => onChange({ ralCodes: { ...config.ralCodes, kb } })}
+      />
+      <ColorSwatches
+        label="Kozijn binnen"
+        place="ki"
+        value={config.frameIn}
+        code={config.ralCodes.ki}
+        onPick={(frameIn) => onChange({ frameIn: frameIn as KozijnConfig["frameIn"] })}
+        onCode={(ki) => onChange({ ralCodes: { ...config.ralCodes, ki } })}
+      />
       {sash ? (
         <>
-          <ColorSwatches label="Vleugel buiten" value={config.sashOut} onPick={(sashOut) => onChange({ sashOut: sashOut as KozijnConfig["sashOut"] })} />
-          <ColorSwatches label="Vleugel binnen" value={config.sashIn} onPick={(sashIn) => onChange({ sashIn: sashIn as KozijnConfig["sashIn"] })} />
+          <ColorSwatches
+            label="Vleugel buiten"
+            place="vb"
+            value={config.sashOut}
+            code={config.ralCodes.vb}
+            onPick={(sashOut) => onChange({ sashOut: sashOut as KozijnConfig["sashOut"] })}
+            onCode={(vb) => onChange({ ralCodes: { ...config.ralCodes, vb } })}
+          />
+          <ColorSwatches
+            label="Vleugel binnen"
+            place="vi"
+            value={config.sashIn}
+            code={config.ralCodes.vi}
+            onPick={(sashIn) => onChange({ sashIn: sashIn as KozijnConfig["sashIn"] })}
+            onCode={(vi) => onChange({ ralCodes: { ...config.ralCodes, vi } })}
+          />
         </>
       ) : null}
-      {activeRalPlaces(layout, config).map((place) => {
-        const code = config.ralCodes[place.key];
-        const missing = !code.trim();
-        const hintId = `kozijn-ral-${place.key}`;
-        const fieldId = `kozijn-ral-veld-${place.key}`;
-        return (
-          <div key={place.key} className="block max-w-md text-[15px]">
-            <span className="flex items-center gap-1.5">
-              <label htmlFor={fieldId}>RAL-code, {place.label}</label>
-              <InfoTip tip="ral" />
-            </span>
-            <input
-              id={fieldId}
-              value={code}
-              maxLength={60}
-              autoComplete="off"
-              placeholder="Bijvoorbeeld 7016"
-              aria-invalid={missing}
-              aria-describedby={missing ? hintId : undefined}
-              className="mt-2 h-12 w-full border-2 border-kg-navy bg-white px-4 font-mono text-[18px]"
-              onChange={(event) =>
-                onChange({
-                  ralCodes: { ...config.ralCodes, [place.key]: ralTextOf(event.target.value) },
-                })
-              }
-            />
-            {missing ? (
-              <span id={hintId} className="mt-2 block text-[14px] leading-snug text-kg-navy">
-                Vul een RAL-code in
-              </span>
-            ) : null}
-          </div>
-        );
-      })}
     </div>
   );
 }
 
-function ColorSwatches({ label, value, onPick }: { label: string; value: string; onPick: (id: string) => void }) {
+function ColorSwatches({
+  label,
+  place,
+  value,
+  code,
+  onPick,
+  onCode,
+}: {
+  label: string;
+  place: RalPlace;
+  value: string;
+  code: string;
+  onPick: (id: string) => void;
+  onCode: (value: string) => void;
+}) {
   const current = colorById(value);
+  const ral = current.id === "ral";
+  const missing = ral && !code.trim();
+  const fieldId = `kozijn-ral-veld-${place}`;
+  const hintId = `kozijn-ral-${place}`;
+  const entered = code.trim();
   return (
     <fieldset className="border-2 border-kg-navy bg-white px-3 py-3">
       <legend className="px-1 text-[15px] font-bold">{label}</legend>
@@ -1178,14 +1184,15 @@ function ColorSwatches({ label, value, onPick }: { label: string; value: string;
         {FRAME_COLORS.map((color) => {
           const active = color.id === value;
           const grain = color.id.endsWith("nerf");
+          const caption = color.id === "ral" ? color.name : `${color.name}, ${color.code}`;
           return (
             <button
               key={color.id}
               type="button"
               role="listitem"
               data-color-swatch={color.id}
-              title={`${color.name}, ${color.code}`}
-              aria-label={`${color.name}, ${color.code}`}
+              title={caption}
+              aria-label={caption}
               aria-pressed={active}
               onClick={() => onPick(color.id)}
               className={cn("relative size-[26px] shrink-0 border-2", active ? "border-kg-navy ring-2 ring-kg-signal ring-offset-2" : "border-kg-navy")}
@@ -1199,9 +1206,33 @@ function ColorSwatches({ label, value, onPick }: { label: string; value: string;
           );
         })}
       </div>
+      {ral ? (
+        <div className="mt-3 max-w-xs text-[15px]">
+          <span className="flex items-center gap-1.5">
+            <label htmlFor={fieldId}>RAL-code</label>
+            <InfoTip tip="ral" />
+          </span>
+          <input
+            id={fieldId}
+            value={code}
+            maxLength={RAL_CODE_MAX}
+            autoComplete="off"
+            placeholder="bijv. RAL 7016"
+            aria-invalid={missing}
+            aria-describedby={missing ? hintId : undefined}
+            className={cn("mt-2 h-12 w-full border bg-white px-4 font-mono text-[18px]", missing ? "border-kg-navy bg-kg-signal" : "border-kg-navy")}
+            onChange={(event) => onCode(ralTextOf(event.target.value))}
+          />
+          {missing ? (
+            <span id={hintId} className="mt-2 block text-[14px] leading-snug text-kg-navy">
+              Vul een RAL-code in.
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <p className="mt-2 text-[14px] font-medium text-kg-navy">
         {current.name}
-        <span className="ml-2 font-mono text-[12px]">{current.id === "ral" ? "op aanvraag" : current.code}</span>
+        {ral ? (entered ? <span className="ml-2 font-mono text-[12px]">{entered}</span> : null) : <span className="ml-2 font-mono text-[12px]">{current.code}</span>}
       </p>
     </fieldset>
   );

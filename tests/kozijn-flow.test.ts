@@ -163,6 +163,58 @@ test("wizard shows one step, blocks Volgende when too wide, then moves on", asyn
   await view.unmount();
 });
 
+test("an emptied millimetre field stays empty and drops a leading zero", async () => {
+  resetPage();
+  let calls = 0;
+  const previous = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    return Response.json({ pricesActive: true, lines: [], totalExcl: 10, totalIncl: 12.1 });
+  }) as typeof fetch;
+  try {
+    const view = await render(
+      createElement(CartProvider, null, createElement(KozijnConfigurator, { layout: layout(), pricesActive: true, checkoutActive: false })),
+    );
+    await settle();
+    await settle();
+    assert.match(
+      view.host.textContent ?? "",
+      /Dit type gaat tot 1\.230 mm breed en 1\.480 mm hoog \(Draaikiepraam: max\. 1\.230 × 1\.480 mm\)\./,
+    );
+    const inputs = [...view.host.querySelectorAll("input[inputmode='numeric']")] as HTMLInputElement[];
+    assert.equal(inputs.length, 2);
+    const [width, height] = inputs;
+    const pricedCalls = calls;
+    assert.ok(pricedCalls >= 1);
+    await act(async () => {
+      setNumber(width, "");
+      setNumber(height, "");
+    });
+    await settle();
+    assert.equal(width.value, "");
+    assert.equal(height.value, "");
+    assert.match(view.host.querySelector("#kozijn-breedte-fout")?.textContent ?? "", /Vul een breedte en een hoogte in millimeters in/);
+    assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
+    assert.equal(view.host.textContent?.includes("€"), false);
+    assert.equal(calls, pricedCalls);
+    await act(async () => {
+      setNumber(width, "0111");
+      setNumber(height, "01200");
+    });
+    await settle();
+    assert.equal(width.value, "111");
+    assert.equal(height.value, "1200");
+    const params = new URLSearchParams(window.location.search);
+    assert.equal(params.get("b"), "111");
+    assert.equal(params.get("h"), "1200");
+    assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, false);
+    assert.ok(calls > pricedCalls);
+    await view.unmount();
+  } finally {
+    globalThis.fetch = previous;
+  }
+});
+
 test("vakvulling explains the outside view once", async () => {
   resetPage();
   const view = await render(
@@ -296,7 +348,9 @@ test("RAL naar keuze asks for a free code and then lets the wizard continue", as
     assert.equal(view.host.querySelector("#kozijn-combinatie"), null);
     assert.match(view.host.textContent ?? "", /Vul een RAL-code in/);
     assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
-    const input = view.host.querySelector("input[placeholder='Bijvoorbeeld 7016']") as HTMLInputElement;
+    const sash = [...view.host.querySelectorAll("fieldset")].find((item) => item.querySelector("legend")?.textContent?.trim() === "Vleugel binnen");
+    const input = sash?.querySelector("input[placeholder='bijv. RAL 7016']") as HTMLInputElement;
+    assert.equal(/op aanvraag\s*op aanvraag/.test(sash?.textContent ?? ""), false);
     assert.ok(input);
     await act(async () => {
       const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
@@ -327,6 +381,54 @@ test("RAL naar keuze asks for a free code and then lets the wizard continue", as
   } finally {
     globalThis.fetch = previous;
   }
+});
+
+test("RAL code opens under the swatch and closes with another colour", async () => {
+  resetPage();
+  window.history.replaceState(null, "", "/kunststof-kozijnen/ramen/draairaam?b=1000&h=1200&stap=kleur");
+  const view = await render(
+    createElement(CartProvider, null, createElement(KozijnConfigurator, { layout: layout(), pricesActive: false, checkoutActive: false })),
+  );
+  await settle();
+  const buiten = [...view.host.querySelectorAll("fieldset")].find((item) => item.querySelector("legend")?.textContent?.trim() === "Kozijn buiten");
+  const binnen = [...view.host.querySelectorAll("fieldset")].find((item) => item.querySelector("legend")?.textContent?.trim() === "Kozijn binnen");
+  assert.ok(buiten && binnen);
+  assert.equal(buiten.querySelector("input"), null);
+  assert.equal(binnen.querySelector("input"), null);
+  await act(async () => {
+    click(buiten.querySelector("[data-color-swatch='ral']") as Element);
+  });
+  await settle();
+  const buitenInput = buiten.querySelector("input") as HTMLInputElement;
+  assert.equal(buitenInput.placeholder, "bijv. RAL 7016");
+  assert.equal(buitenInput.maxLength, 20);
+  assert.match(buiten.textContent ?? "", /Vul een RAL-code in/);
+  assert.equal(/op aanvraag\s*op aanvraag/.test(buiten.textContent ?? ""), false);
+  assert.equal(binnen.querySelector("input"), null);
+  assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
+  await act(async () => {
+    setNumber(buitenInput, "RAL 7016 en nog een lange tekst");
+  });
+  await settle();
+  assert.equal(buitenInput.value, "RAL 7016 en nog een ");
+  assert.match(view.host.textContent ?? "", /RAL 7016/);
+  assert.match(new URLSearchParams(window.location.search).get("ralkb") ?? "", /^RAL 7016/);
+  await act(async () => {
+    click(binnen.querySelector("[data-color-swatch='ral']") as Element);
+  });
+  await settle();
+  assert.ok(binnen.querySelector("input[placeholder='bijv. RAL 7016']"));
+  assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, true);
+  await act(async () => {
+    click(buiten.querySelector("[data-color-swatch='9016']") as Element);
+    click(binnen.querySelector("[data-color-swatch='9016']") as Element);
+  });
+  await settle();
+  assert.equal(buiten.querySelector("input"), null);
+  assert.equal(binnen.querySelector("input"), null);
+  assert.equal(new URLSearchParams(window.location.search).get("ralkb"), null);
+  assert.equal((buttonNamed(view.host, "Volgende") as HTMLButtonElement).disabled, false);
+  await view.unmount();
 });
 
 test("colour step uses small swatches instead of large cards", async () => {

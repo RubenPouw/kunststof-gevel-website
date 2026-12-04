@@ -4,7 +4,7 @@ import test from "node:test";
 import { POST } from "../src/app/api/kozijnen/prijs/route.ts";
 import { priceKozijnOrder } from "../src/lib/kozijnen/checkout.ts";
 import { allLayouts, getLayoutBySlug } from "../src/lib/kozijnen/layouts.ts";
-import { limitIntro } from "../src/lib/kozijnen/limits/check.ts";
+import { inputMaxWidth, limitIntro, limitTypeNote } from "../src/lib/kozijnen/limits/check.ts";
 import { defaultConfig, sizeInRange, sizeMessage } from "../src/lib/kozijnen/model.ts";
 import { priceLayoutConfig } from "../src/lib/kozijnen/quote-price.ts";
 import { resetKozijnRateLimit } from "../src/lib/kozijnen/rate-limit.ts";
@@ -78,6 +78,31 @@ test("fixed, compound, stolp and sliding limits follow the published edges", () 
   assert.equal(sizeInRange(four, 4000, 2501), false);
   assert.match(sizeMessage(four, 6400, 2100), /Maximale breedte van een vak is 1\.500 mm/);
   assert.match(limitIntro(four.limits, four.panes), /6\.000 mm breed en 2\.500 mm hoog/);
+});
+
+test("the size sentence names the type and only the published limits", () => {
+  for (const layout of allLayouts()) {
+    const intro = limitIntro(layout.limits, layout.panes, layout.title);
+    const note = limitTypeNote(layout.title, layout.limits, layout.panes);
+    assert.equal(intro.includes("—"), false, layout.slug);
+    assert.equal(intro.includes("–"), false, layout.slug);
+    const maxW = inputMaxWidth(layout.limits, layout.panes);
+    const published = maxW != null || layout.limits.maxHeight != null || layout.limits.minWidth != null || layout.limits.minHeight != null;
+    if (!published) {
+      assert.equal(note, "", layout.slug);
+      assert.equal(intro.includes(`${layout.title}:`), false, layout.slug);
+      continue;
+    }
+    assert.match(intro, /tot /, layout.slug);
+    assert.equal(intro.endsWith(`${note}.`), true, intro);
+    if (layout.limits.minWidth == null && layout.limits.minHeight == null) assert.equal(intro.includes("min."), false, layout.slug);
+  }
+  assert.equal(
+    limitIntro({ minWidth: 500, minHeight: 600, maxWidth: 1500, maxHeight: 1500 }, [], "Draairaam"),
+    "Dit type gaat tot 1.500 mm breed en 1.500 mm hoog (Draairaam: min. 500 × 600 mm / max. 1.500 × 1.500 mm).",
+  );
+  assert.equal(limitTypeNote("Vast raam", { maxWidth: 1500 }, []), "(Vast raam: max. 1.500 mm breed)");
+  assert.equal(limitTypeNote("Achterdeur", {}, []), "");
 });
 
 test("the price api rejects a too-large frame and prices a valid one", async () => {

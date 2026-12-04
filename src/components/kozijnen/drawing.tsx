@@ -21,8 +21,13 @@ export function KozijnDrawing({
   plain?: boolean;
   fitHeight?: string;
 }) {
-  const box = drawingBox(config, plain);
-  const svg = workingDrawingSvg(layout, config, prefix ?? layout.slug, plain);
+  const sized = {
+    ...config,
+    width: config.width > 0 ? config.width : layout.defaultWidth,
+    height: config.height > 0 ? config.height : layout.defaultHeight,
+  };
+  const box = drawingBox(sized, plain);
+  const svg = workingDrawingSvg(layout, sized, prefix ?? layout.slug, plain);
   const face = frameFaceMm(layout.slug);
   return (
     <figure className="m-0 bg-white">

@@ -4,11 +4,12 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { pageSeo } from "../src/data/seo/category-pages.ts";
+import { kozijnCartLine, kozijnProperties } from "../src/lib/kozijnen/cart-line.ts";
 import { createKozijnDraftOrder } from "../src/lib/kozijnen/checkout.ts";
 import { PROFILE, SIZE_LIMITS, SLIDING_NAME, publicProfileName } from "../src/lib/kozijnen/config.ts";
 import { hubCopy, hubProfileImage } from "../src/lib/kozijnen/content.ts";
 import { getLayoutBySlug } from "../src/lib/kozijnen/layouts.ts";
-import { FLOW, STEPS, configFromUnknown, defaultConfig, defaultLaminated, flowForStep, parseConfig, resumeVisible, serializeConfig, sizeInRange } from "../src/lib/kozijnen/model.ts";
+import { FLOW, RAL_CODE_MAX, STEPS, colorLabel, configFromUnknown, defaultConfig, defaultLaminated, flowForStep, parseConfig, ralTextOf, resumeVisible, serializeConfig, sizeInRange } from "../src/lib/kozijnen/model.ts";
 import { buildPdf, quotePdfLines } from "../src/lib/kozijnen/pdf.ts";
 import { calculatePrice, internalPrice, optionIdsFor, optionNet, priceBook, pricesFlagActive, publicPrice, saleBlocks, type PriceBook, type PriceInput } from "../src/lib/kozijnen/prices.ts";
 import { shopPriceNote } from "../src/lib/kozijnen/quote.ts";
@@ -222,6 +223,13 @@ test("84 mm white tilt-turn checkpoints match incl and excl", () => {
   assert.equal(Math.round(Math.round(255 * 1.7) * 1.21), 525);
 });
 
+test("a RAL code stays within twenty characters and the colour name does not repeat op aanvraag", () => {
+  assert.equal(RAL_CODE_MAX, 20);
+  assert.equal(ralTextOf(`RAL 7016 ${"x".repeat(40)}`).length, 20);
+  assert.equal(colorLabel("ral"), "RAL naar keuze, op aanvraag");
+  assert.equal(colorLabel("9016"), "Glad wit (RAL 9016)");
+});
+
 test("RAL keeps the window a quote while the other Fillout options round-trip", () => {
   const layout = getLayoutBySlug("draaikiepraam");
   assert.ok(layout);
@@ -265,6 +273,12 @@ test("RAL keeps the window a quote while the other Fillout options round-trip", 
   assert.equal(again.handleColor, "zwart");
   assert.equal(again.ralCodes.kb, "RAL 7016");
   assert.equal(again.ralCodes.vi, "NCS S 0500-N");
+  assert.match(kozijnProperties(config).find((item) => item.name === "Kozijn buiten")?.value ?? "", /RAL 7016/);
+  const line = kozijnCartLine(config, 100);
+  assert.match(line.colorName, /RAL 7016/);
+  assert.match(line.kozijnQuery, /ralkb=/);
+  assert.match(decodeURIComponent(line.kozijnQuery.replace(/\+/g, " ")), /RAL 7016/);
+  assert.equal(text.includes("op aanvraag op aanvraag"), false);
   assert.equal(serializeConfig(again).includes("ralcode"), false);
   assert.equal(serializeConfig(again).includes("roede"), false);
   const layoutForNote = getLayoutBySlug("draaikiepraam");
