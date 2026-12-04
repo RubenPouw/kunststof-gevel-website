@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import type { Sql } from "../src/lib/db/client.ts";
-import { GOOGLE_REVIEW_STAT } from "../src/lib/reviews/config.ts";
-import { googleReviewHref, googleReviewScoreText, googleRowExpired, googleScoreLabel, webwinkelkeurFootnote } from "../src/lib/reviews/format.ts";
+import { GOOGLE_REVIEW_STAT, TRUSTINDEX_REVIEW_STAT } from "../src/lib/reviews/config.ts";
+import { googleReviewHref, googleReviewScoreText, googleRowExpired, googleScoreLabel, trustindexBadgeText, webwinkelkeurBadgeText, webwinkelkeurFootnote } from "../src/lib/reviews/format.ts";
 import {
   mapGoogleReview,
   mapWebwinkelkeurRating,
@@ -131,6 +131,28 @@ test("the static Google line stays separate from WebwinkelKeur", () => {
     "Ook beoordeeld op WebwinkelKeur: 9,8 / 10 (144 beoordelingen)",
   );
   assert.equal(webwinkelkeurFootnote(9.8, 144).includes("\u2014"), false);
+});
+
+test("trustindex badge has no score until a real source is configured", () => {
+  assert.equal(TRUSTINDEX_REVIEW_STAT, null);
+  assert.equal(trustindexBadgeText(null), "Trustindex");
+  assert.equal(/\d/.test(trustindexBadgeText(null)), false);
+  assert.equal(trustindexBadgeText(null).includes("\u2014"), false);
+  assert.equal(trustindexBadgeText({ rating: 3.5, count: 2 }), "Trustindex 3,5 / 5 (2 beoordelingen)");
+  assert.equal(webwinkelkeurBadgeText(9.81, 144), "WebwinkelKeur 9,8 / 10 (144 beoordelingen)");
+  assert.equal(webwinkelkeurBadgeText(9.81, 144).includes("\u2014"), false);
+  const strip = readFileSync(new URL("../src/components/reviews/score-strip.tsx", import.meta.url), "utf8");
+  const config = readFileSync(new URL("../src/lib/reviews/config.ts", import.meta.url), "utf8");
+  assert.match(strip, /TRUSTINDEX_PROFILE_URL/);
+  assert.match(strip, /WEBWINKELKEUR_PROFILE_URL/);
+  assert.match(strip, /rel="noopener"/);
+  assert.match(strip, /target="_blank"/);
+  assert.match(strip, /\/keurmerken\/webwinkelkeur\.png/);
+  assert.match(strip, /\/keurmerken\/trustindex\.png/);
+  assert.match(strip, /flex-wrap/);
+  assert.equal(strip.includes("136"), false);
+  assert.match(config, /TODO/);
+  assert.match(config, /TRUSTINDEX_REVIEW_STAT: \{ rating: number; count: number \} \| null = null/);
 });
 
 test("company schema does not mark up review scores", () => {

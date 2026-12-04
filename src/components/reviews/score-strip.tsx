@@ -2,13 +2,35 @@ import { GoogleReviewsLink } from "@/components/reviews/google-line";
 import { GoogleMark } from "@/components/reviews/google-mark";
 import { ReviewStars } from "@/components/reviews/stars";
 import { buttonVariants } from "@/components/ui/button";
-import { GOOGLE_REVIEW_STAT } from "@/lib/reviews/config";
-import { googleReviewScoreText, webwinkelkeurFootnote } from "@/lib/reviews/format";
+import { GOOGLE_REVIEW_STAT, TRUSTINDEX_PROFILE_URL, TRUSTINDEX_REVIEW_STAT, WEBWINKELKEUR_PROFILE_URL } from "@/lib/reviews/config";
+import { googleReviewScoreText, trustindexBadgeText, webwinkelkeurBadgeText, webwinkelkeurFootnote } from "@/lib/reviews/format";
 import { cn } from "@/lib/utils";
 
 export type WebwinkelkeurScore = { average: number; amount: number };
 
-/** Variant C: Google first and large, WebwinkelKeur as a footnote when live data exists. */
+const sourceBadgeClass =
+  "inline-flex max-w-full items-center gap-1.5 border border-kg-lijn bg-white px-2 py-1 text-[13px] leading-tight text-kg-text-2 no-underline hover:text-kg-navy hover:underline";
+
+function SourceBadge({
+  href,
+  iconSrc,
+  label,
+  ariaLabel,
+}: {
+  href: string;
+  iconSrc: string;
+  label: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noopener" aria-label={ariaLabel} className={sourceBadgeClass}>
+      <img src={iconSrc} alt="" width={18} height={18} className="size-[18px] shrink-0" />
+      <span>{label}</span>
+    </a>
+  );
+}
+
+/** Variant C: Google first and large. WebwinkelKeur en Trustindex als compacte badges. */
 export function ReviewScoreStrip({ webwinkelkeur }: { webwinkelkeur: WebwinkelkeurScore | null }) {
   const score = googleReviewScoreText();
   const count = GOOGLE_REVIEW_STAT.count;
@@ -35,11 +57,21 @@ export function ReviewScoreStrip({ webwinkelkeur }: { webwinkelkeur: Webwinkelke
             Lees alle reviews
           </GoogleReviewsLink>
         </div>
-        {webwinkelkeur ? (
-          <p className="mt-3 border-t border-kg-lijn pt-3 text-[13px] text-kg-text-2">
-            {webwinkelkeurFootnote(webwinkelkeur.average, webwinkelkeur.amount)}
-          </p>
-        ) : null}
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-kg-lijn pt-3">
+          {webwinkelkeur ? (
+            <SourceBadge
+              href={WEBWINKELKEUR_PROFILE_URL}
+              iconSrc="/keurmerken/webwinkelkeur.png"
+              label={webwinkelkeurBadgeText(webwinkelkeur.average, webwinkelkeur.amount)}
+              ariaLabel={webwinkelkeurFootnote(webwinkelkeur.average, webwinkelkeur.amount)}
+            />
+          ) : null}
+          <SourceBadge
+            href={TRUSTINDEX_PROFILE_URL}
+            iconSrc="/keurmerken/trustindex.png"
+            label={trustindexBadgeText(TRUSTINDEX_REVIEW_STAT)}
+          />
+        </div>
       </div>
     </section>
   );
