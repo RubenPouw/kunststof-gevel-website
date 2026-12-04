@@ -1,7 +1,7 @@
 import { getDefaultVariant } from "@/lib/catalog/helpers";
 import type { Product } from "@/lib/catalog/types";
 import { FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
-import { site } from "@/lib/site";
+import { footerSocial, site } from "@/lib/site";
 
 export function absoluteUrl(path: string) {
   if (path === "/") return `${site.origin}/`;
@@ -38,7 +38,7 @@ export function organizationJsonLd() {
       },
     ],
     areaServed: "NL",
-    sameAs: [site.instagram],
+    sameAs: footerSocial.flatMap((item) => (item.href ? [item.href] : [])),
   };
 }
 
