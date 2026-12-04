@@ -63,23 +63,28 @@ export default async function KozijnGroupPage({ params }: Props) {
         </div>
       </header>
       <div className="h-2" style={{ background: "var(--gradient-signal)" }} />
-      <section className="bg-[#E7EEF4]">
-      <ul className="container-kg grid gap-5 py-10 sm:grid-cols-2">
-        {layouts.map((layout) => (
-          <li key={layout.slug}>
-            <Link href={layoutPath(layout)} className="kg-soft-card flex h-full flex-col overflow-hidden no-underline transition duration-150 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgb(27_40_56/0.16)] hover:no-underline">
-              <span className="flex h-44 items-center justify-center bg-[#E7EEF4] px-4">
-                <KozijnDrawing layout={layout} config={defaultConfig(layout)} caption={false} fit plain />
-              </span>
-              <span className="flex flex-1 flex-col p-4">
-                <span className="font-medium text-kg-navy">{layout.title}</span>
-                <span className="mt-1 text-[14px] text-kg-text-2">{layout.summary}</span>
-                <span className={buttonVariants({ size: "sm", className: "mt-4 w-fit" })}>Samenstellen</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section className="bg-kg-kalk" data-kozijn-types="">
+        <ul className="container-kg grid grid-cols-1 items-stretch gap-5 py-10 md:grid-cols-2 xl:grid-cols-3">
+          {layouts.map((layout) => (
+            <li key={layout.slug} className="flex min-w-0">
+              <Link
+                href={layoutPath(layout)}
+                className="kg-type-card kg-soft-card flex h-full w-full min-w-0 flex-1 flex-col overflow-hidden no-underline hover:no-underline"
+              >
+                <span className="block border-b border-kg-lijn bg-white">
+                  <KozijnDrawing layout={layout} config={defaultConfig(layout)} caption={false} tile plain prefix={`${layout.slug}-groep`} />
+                </span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="font-medium text-kg-navy">{layout.title}</span>
+                  <span className="mt-1 text-[14px] leading-normal text-kg-text-2">{layout.summary}</span>
+                  <span className="mt-auto pt-4">
+                    <span className={buttonVariants({ size: "sm", className: "w-fit" })}>Samenstellen</span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
       <div className="h-2" style={{ background: "var(--gradient-signal)" }} />
       <section className="bg-white">

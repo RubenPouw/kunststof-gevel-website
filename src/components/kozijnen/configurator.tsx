@@ -987,10 +987,10 @@ function TypeStep({
   const opens = layout.panes.some((pane) => pane.kind !== "vast" && pane.kind !== "schuif");
   const quiet = !layout.chooseSide && !layout.chooseDirection && !layout.chooseActive && layout.fillings.length === 0 && !opens;
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" data-indeling-stap="">
       <TipHeading tip="indeling">Indeling</TipHeading>
       <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">{publicProfileName(layout.slug)}.</p>
-      <div className={choiceGrid}>
+      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4" data-indeling-kaarten="">
         {siblings.map((item) => {
           const selected = item.slug === layout.slug;
           return (
@@ -999,16 +999,27 @@ function TypeStep({
               href={layoutPath(item)}
               aria-current={selected ? "page" : undefined}
               className={cn(
-                "block overflow-hidden border-2 border-kg-navy no-underline hover:no-underline",
+                "flex h-full min-w-0 flex-col border-2 border-kg-navy no-underline hover:no-underline",
                 selected ? "bg-kg-signal text-kg-navy" : "bg-white text-kg-navy",
               )}
             >
-              <span className="flex h-24 items-center justify-center border-b-2 border-kg-navy bg-white px-2">
-                <KozijnDrawing layout={item} config={defaultConfig(item)} caption={false} prefix={`${item.slug}-type`} fit plain />
+              <span className="block px-3 pt-3">
+                <KozijnDrawing
+                  layout={item}
+                  config={defaultConfig(item)}
+                  caption={false}
+                  prefix={`${item.slug}-type`}
+                  tile
+                  plain
+                  tileHeight={0.84}
+                  tileMaxWidth={0.9}
+                />
               </span>
-              <span className="block px-4 pt-4 text-[16px] leading-snug font-medium text-kg-navy">{item.title}</span>
-              <span className="block px-4 pt-1 text-[14px] leading-snug text-kg-navy">{item.summary}</span>
-              <span className={buttonVariants({ size: "sm", className: "mx-4 mt-3 mb-4 w-fit" })}>{selected ? "Gekozen" : "Kies"}</span>
+              <span className="px-4 pt-3 text-[16px] leading-snug font-medium text-kg-navy">{item.title}</span>
+              <span className="px-4 pt-1 text-[14px] leading-snug text-kg-navy">{item.summary}</span>
+              <span className="mt-auto px-4 pt-4 pb-4">
+                <span className={buttonVariants({ size: "sm", className: "w-fit" })}>{selected ? "Gekozen" : "Kies"}</span>
+              </span>
             </Link>
           );
         })}
