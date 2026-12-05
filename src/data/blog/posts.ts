@@ -2,10 +2,13 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 
 import { incomingPosts } from "./incoming";
 import { migratedPosts } from "./migrated";
+import { plafondPosts } from "./plafond";
 
 export type BlogPost = {
   slug: string;
   title: string;
+  /** Documenttitel zonder het layout-sjabloon, inclusief sitenaam. */
+  documentTitle?: string;
   /** Zichtbare H1. Ontbreekt dit veld, dan is de title de H1. */
   h1?: string;
   description: string;
@@ -419,7 +422,7 @@ const corePosts: BlogPost[] = [
   },
 ];
 
-export const blogPosts: BlogPost[] = [...incomingPosts, ...corePosts, ...migratedPosts].sort((a, b) =>
+export const blogPosts: BlogPost[] = [...plafondPosts, ...incomingPosts, ...corePosts, ...migratedPosts].sort((a, b) =>
   a.date < b.date ? 1 : a.date > b.date ? -1 : 0,
 );
 

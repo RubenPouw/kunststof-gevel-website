@@ -45,6 +45,35 @@ function Paragraphs({ paragraphs }: { paragraphs: string[] }) {
   ));
 }
 
+function SectionTable({ table }: { table: NonNullable<SeoSection["table"]> }) {
+  return (
+    <div className="mt-4 max-w-full overflow-x-auto border border-kg-lijn">
+      <table className="w-full min-w-[36rem] border-collapse text-left text-[15px] leading-[1.45]">
+        <thead>
+          <tr className="bg-kg-kalk">
+            {table.headers.map((header, index) => (
+              <th key={`${header}-${index}`} scope="col" className="border-b border-kg-lijn px-3 py-2 font-medium">
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr key={row.join("|")} className="border-b border-kg-lijn last:border-b-0">
+              {row.map((cell, index) => (
+                <td key={`${row[0]}-${index}`} className="px-3 py-2 align-top text-kg-text-2">
+                  <RichText text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function SectionList({ list }: { list: NonNullable<SeoSection["list"]> }) {
   const Tag = list.ordered ? "ol" : "ul";
   const marker = list.ordered ? "list-decimal" : "list-disc";
@@ -90,6 +119,7 @@ function ArticleBody({
               {section.heading}
             </HeadingTag>
             <Paragraphs paragraphs={section.paragraphs} />
+            {section.table ? <SectionTable table={section.table} /> : null}
             {section.list ? <SectionList list={section.list} /> : null}
             {section.after ? <Paragraphs paragraphs={section.after} /> : null}
             {section.image && section.image.place !== "before" ? <SectionImage image={section.image} /> : null}
@@ -157,7 +187,7 @@ export function SeoArticle({
         </div>
       ) : (
         <div className="grid gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,22rem)]">
-          <div className="space-y-8">
+          <div className="min-w-0 space-y-8">
             <ArticleBody intro={intro} sections={sections} links={links} />
           </div>
           {faqs.length > 0 ? (
