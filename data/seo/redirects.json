@@ -30,6 +30,12 @@
     "reason": "canonical-dakrand"
   },
   {
+    "from": "/carport-plafond-bekleden-kunststof",
+    "to": "/blog/carport-plafond-bekleden-kunststof",
+    "status": "301",
+    "reason": "blogpost"
+  },
+  {
     "from": "/category-sitemap.xml",
     "to": "/sitemap.xml",
     "status": "301",
@@ -358,6 +364,12 @@
     "to": "/offerte",
     "status": "301",
     "reason": "same-job"
+  },
+  {
+    "from": "/overkapping-plafond-kunststof",
+    "to": "/blog/overkapping-plafond-kunststof",
+    "status": "301",
+    "reason": "blogpost"
   },
   {
     "from": "/overstek-en-plafondpanelen",

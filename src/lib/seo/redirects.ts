@@ -162,6 +162,8 @@ export function retiredKgTarget(path: string): string | null {
 
 /** Oude WP-permalink → blog op Render. Eén hop, ook met slash via normalizePath. */
 const blogPostRedirects: Record<string, string> = {
+  "/overkapping-plafond-kunststof": "/blog/overkapping-plafond-kunststof",
+  "/carport-plafond-bekleden-kunststof": "/blog/carport-plafond-bekleden-kunststof",
   "/steenlook-vensterbank": "/blog/steenlook-vensterbank",
   "/keralit-kleuren": "/blog/keralit-kleuren",
   "/kunststof-rabatdelen-monteren": "/blog/kunststof-rabatdelen-monteren",

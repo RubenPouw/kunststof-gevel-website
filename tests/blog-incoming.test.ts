@@ -14,6 +14,8 @@ const ADDED = [
   "kunststof-gevel-schoonmaken-onderhoud",
 ] as const;
 
+const PLAFOND = ["overkapping-plafond-kunststof", "carport-plafond-bekleden-kunststof"] as const;
+
 const UNTOUCHED = [
   "dakkapel-renovatie",
   "wat-kost-kunststof-gevelbekleding",
@@ -34,7 +36,8 @@ const UNTOUCHED = [
 test("the six missing WP posts are on the blog index and the old slugs stay", () => {
   for (const slug of ADDED) assert.ok(getBlogPost(slug), slug);
   for (const slug of UNTOUCHED) assert.ok(getBlogPost(slug), slug);
-  assert.equal(blogPosts.length, ADDED.length + UNTOUCHED.length);
+  assert.equal(blogPosts.length, ADDED.length + UNTOUCHED.length + PLAFOND.length);
+  for (const slug of PLAFOND) assert.ok(getBlogPost(slug), slug);
   const index = blogPosts.map((post) => post.slug);
   assert.ok(index.indexOf("steenlook-vensterbank") < index.indexOf("dakkapel-renovatie"));
 });
