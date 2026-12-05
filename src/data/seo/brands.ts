@@ -7,6 +7,8 @@ export type SeoSection = {
   level?: 2 | 3;
   paragraphs: string[];
   list?: { ordered?: boolean; items: string[] };
+  /** Vergelijking. Koppen en cellen zijn platte tekst, met dezelfde inline links als alinea's. */
+  table?: { headers: string[]; rows: string[][] };
   /** Alinea's na de lijst. */
   after?: string[];
   image?: { src: string; alt: string; place?: "before" | "after" };
