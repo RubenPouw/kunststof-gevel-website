@@ -47,6 +47,21 @@ test("vinyplus brand page owns the term and dakranden stay a separate URL", () =
   assert.equal(BANNED.test(story.lead), false);
 });
 
+test("zierer landing explains steenstrips on a caravan without invented specs", () => {
+  const story = getLandingStory("zierer-steenstrips");
+  assert.ok(story);
+  const section = story.sections.find((item) => item.heading === "Steenstrips op een woonwagen");
+  assert.ok(section);
+  assert.equal(section.level ?? 2, 2);
+  assert.equal(section.paragraphs.length, 1);
+  const text = section.paragraphs.join(" ");
+  assert.match(text, /stenen look zonder metselwerk/);
+  assert.match(text, /licht van gewicht/);
+  assert.equal(text.includes("€"), false);
+  assert.equal(text.includes("—"), false);
+  assert.equal(text.includes("–"), false);
+});
+
 test("the exact homepage anchor renders as a link to /", () => {
   const html = renderToStaticMarkup(
     createElement(RichText, { text: "staat bij [kunststof gevelbekleding](/) op de homepage." }),
@@ -59,7 +74,7 @@ test("the exact homepage anchor renders as a link to /", () => {
 test("homepage meta, canonical and category anchors use the head term", () => {
   assert.equal(homeTitle, "Kunststof gevelbekleding kopen | Kunststof-gevel.nl");
   assert.equal(homeCanonical, "https://www.kunststof-gevel.nl/");
-  assert.equal(homeDescription, "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.");
+  assert.equal(homeDescription, "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen. Bekijk alle gevelpanelen.");
   assert.match(homeSeoText, /circa €200 per m²/);
   assert.equal(BANNED.test(homeSeoText), false);
 

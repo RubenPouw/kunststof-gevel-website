@@ -66,10 +66,10 @@ export const homeTitle = "Kunststof gevelbekleding kopen | Kunststof-gevel.nl";
 export const homeCanonical = "https://www.kunststof-gevel.nl/";
 
 export const homeDescription =
-  "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.";
+  "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen. Bekijk alle gevelpanelen.";
 
 export const homeSeoText =
-  "Kunststof gevelbekleding is onderhoudsarm, kleurvast en gaat tientallen jaren mee zonder schilderen. Je vindt hier panelen, profielen en afwerking van Keralit, VinyPlus en Eurotexx, met advies dat past bij jouw gevel. Bekijk het assortiment per merk, of vergelijk Keralit en VinyPlus. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Eerst de kleur zien? Vraag een gratis kleurstaal aan.";
+  "Kunststof gevelbekleding is onderhoudsarm, kleurvast en gaat tientallen jaren mee zonder schilderen. Je vindt hier gevelpanelen, profielen en afwerking van Keralit, VinyPlus en Eurotexx, met advies dat past bij jouw gevel. Bekijk alle gevelpanelen per merk, of vergelijk Keralit en VinyPlus. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Eerst de kleur zien? Vraag een gratis kleurstaal aan.";
 
 export function homePageMetadata(): Metadata {
   return {

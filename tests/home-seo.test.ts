@@ -27,13 +27,19 @@ test("homepage document title is absolute and does not pick up the site template
   assert.match(read("../src/app/page.tsx"), /<link rel="canonical" href=\{homeCanonical\} \/>/);
   assert.equal(
     homeDescription,
-    "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen.",
+    "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen. Bekijk alle gevelpanelen.",
   );
   assert.equal(
     site.description,
     "Webshop van Pouw Online Group B.V. voor kunststof gevelbekleding, dakranden en kozijnen. Showroom op afspraak in Hedel.",
   );
   assert.match(read("../src/app/page.tsx"), /metadata:\s*Metadata\s*=\s*homePageMetadata\(\)/);
+  assert.match(homeDescription, /gevelpanelen/);
+  assert.equal(homeTitle, HOME_TITLE);
+  assert.equal(hero.heading, HOME_H1);
+  const merken = read("../src/components/home/brand-marquee.tsx");
+  assert.match(merken, /href="\/gevelbekleding"/);
+  assert.match(merken, /Bekijk alle gevelpanelen per merk/);
 });
 
 test("homepage hero has one h1 and keeps the slogan as a subtitle", () => {

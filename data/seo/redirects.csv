@@ -11,6 +11,8 @@ from,to,status,reason
 /duafort-gevelbekleding,/gevelbekleding,301,golive
 /eurotexx-gevelbekleding,/merken/eurotexx,301,brand
 /eurotexx-montage,/hulpstukken,301,montage-brand
+/gevelbekleding/kunststof-gevelbekleding,/gevelbekleding,301,oude-subpagina
+/gevelbekleding/kunststof-gevelbekleding/,/gevelbekleding,301,oude-subpagina
 /herroepingsrecht,/herroepingsrecht,200,same-url
 /hpl-gevelplaat-toepassingen-montage,/hpl-plaat,301,hpl-categorie
 /hpl-plaat,/hpl-plaat,200,hpl-hub
@@ -36,6 +38,8 @@ from,to,status,reason
 /kunststof-gevelbekleding-kiezen,/blog/kunststof-gevelbekleding-kiezen,301,golive
 /kunststof-gevelbekleding-soorten-voordelen,/gevelbekleding,301,keyword-stuffed-overview
 /kunststof-gevelbekleding-van-topkwaliteit-duurzaam-onderhoudsvrij-en-esthetisch,/gevelbekleding,301,keyword-stuffed-overview
+/kunststof-gevelbekleding/keralit-gevelbekleding,/keralit-gevelbekleding,301,ranking-page
+/kunststof-gevelbekleding/keralit-gevelbekleding/,/keralit-gevelbekleding,301,ranking-page
 /kunststof-kozijnen-op-maat-prijs-berekenen-snel-geleverd,/kunststof-kozijnen,301,same-job
 /kunststof-nieuwtjes,/blog,301,blog-index
 /kunststof-rabatdelen,/rabatdelen,301,category-profile
@@ -644,6 +648,8 @@ from,to,status,reason
 /staalaanvraag,/staalaanvraag,200,same-url
 /stalen,/staalaanvraag,301,staalaanvraag
 /steenlook-vensterbank,/blog/steenlook-vensterbank,301,golive
+/steenstrips-woonwagen,/zierer-steenstrips,301,woonwagen-steenstrips
+/steenstrips-woonwagen/,/zierer-steenstrips,301,woonwagen-steenstrips
 /track-order,/contact,301,geen-losse-ordertracking
 /unipanel-bouwpaneel,/merken/unipanel,301,brand
 /unipanel-montage,/hulpstukken,301,montage-brand

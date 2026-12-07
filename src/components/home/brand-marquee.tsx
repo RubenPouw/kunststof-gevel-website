@@ -42,6 +42,12 @@ export function BrandMarquee({ brands }: { brands: Brand[] }) {
           );
         })}
       </div>
+      <Link
+        href="/gevelbekleding"
+        className="mt-4 block border border-kg-lijn bg-kg-kalk px-5 py-4 text-[16px] font-bold tracking-[-0.02em] text-kg-navy no-underline hover:underline"
+      >
+        Bekijk alle gevelpanelen per merk
+      </Link>
     </section>
   );
 }

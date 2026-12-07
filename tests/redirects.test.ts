@@ -29,6 +29,34 @@ test("every crawled URL is a one-hop redirect or the same canonical URL", () => 
   }
 });
 
+test("old nested and woonwagen urls 301 in one hop", () => {
+  const pairs = [
+    ["/steenstrips-woonwagen", "/zierer-steenstrips"],
+    ["/steenstrips-woonwagen/", "/zierer-steenstrips"],
+    ["/gevelbekleding/kunststof-gevelbekleding", "/gevelbekleding"],
+    ["/gevelbekleding/kunststof-gevelbekleding/", "/gevelbekleding"],
+    ["/kunststof-gevelbekleding/keralit-gevelbekleding", "/keralit-gevelbekleding"],
+    ["/kunststof-gevelbekleding/keralit-gevelbekleding/", "/keralit-gevelbekleding"],
+  ];
+  for (const [from, to] of pairs) {
+    const row = lookupRedirect(from);
+    assert.equal(row.status, "301", from);
+    assert.equal(row.to, to, from);
+    const again = lookupRedirect(to);
+    assert.equal(again.status, "200", to);
+    assert.equal(again.to, to, to);
+    const decision = resolveNavigation({
+      host: "www.kunststof-gevel.nl",
+      pathname: from,
+      search: "",
+    });
+    assert.equal(decision.action, "redirect", from);
+    if (decision.action !== "redirect") continue;
+    assert.equal(decision.pathname, to, from);
+    assert.equal(decision.host, null, from);
+  }
+});
+
 test("dakkapel renovatie redirects to the blog in one hop", () => {
   for (const path of ["/dakkapel-renovatie", "/dakkapel-renovatie/"]) {
     const row = lookupRedirect(path);

@@ -72,6 +72,18 @@
     "reason": "montage-brand"
   },
   {
+    "from": "/gevelbekleding/kunststof-gevelbekleding",
+    "to": "/gevelbekleding",
+    "status": "301",
+    "reason": "oude-subpagina"
+  },
+  {
+    "from": "/gevelbekleding/kunststof-gevelbekleding/",
+    "to": "/gevelbekleding",
+    "status": "301",
+    "reason": "oude-subpagina"
+  },
+  {
     "from": "/herroepingsrecht",
     "to": "/herroepingsrecht",
     "status": "200",
@@ -220,6 +232,18 @@
     "to": "/gevelbekleding",
     "status": "301",
     "reason": "keyword-stuffed-overview"
+  },
+  {
+    "from": "/kunststof-gevelbekleding/keralit-gevelbekleding",
+    "to": "/keralit-gevelbekleding",
+    "status": "301",
+    "reason": "ranking-page"
+  },
+  {
+    "from": "/kunststof-gevelbekleding/keralit-gevelbekleding/",
+    "to": "/keralit-gevelbekleding",
+    "status": "301",
+    "reason": "ranking-page"
   },
   {
     "from": "/kunststof-kozijnen-op-maat-prijs-berekenen-snel-geleverd",
@@ -3868,6 +3892,18 @@
     "to": "/blog/steenlook-vensterbank",
     "status": "301",
     "reason": "golive"
+  },
+  {
+    "from": "/steenstrips-woonwagen",
+    "to": "/zierer-steenstrips",
+    "status": "301",
+    "reason": "woonwagen-steenstrips"
+  },
+  {
+    "from": "/steenstrips-woonwagen/",
+    "to": "/zierer-steenstrips",
+    "status": "301",
+    "reason": "woonwagen-steenstrips"
   },
   {
     "from": "/track-order",
