@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/afrekenen", "/account", "/inloggen", "/registreren", "/winkelwagen", "/weergave", "/api/"],
-    },
-    sitemap: "https://www.kunststof-gevel.nl/sitemap.xml",
-  };
+import { robotsPolicy } from "@/lib/seo/robots-policy";
+
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const host = (await headers()).get("host") ?? "";
+  return robotsPolicy(host);
 }

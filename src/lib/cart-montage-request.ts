@@ -2,8 +2,9 @@ import { formatLengthMm, formatNlNumber } from "@/lib/format";
 import { montagePartForLine, montagePartsForLines, type MontagePart } from "@/lib/montage-quote";
 
 /** Zelfde zin als op de categoriepagina's. Geen vaste prijs. */
-export const CART_MONTAGE_INDICATION =
-  "Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.";
+export const MONTAGE_INDICATION_PHRASE = "indicatie circa €200 per m², altijd na een offerte op maat";
+
+export const CART_MONTAGE_INDICATION = `Montage door ons, ${MONTAGE_INDICATION_PHRASE}.`;
 
 export type CartMontageItem = {
   name: string;

@@ -8,6 +8,7 @@ import { staticBrands } from "@/lib/catalog/static";
 import { getCatalog } from "@/lib/catalog";
 import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { clusterList } from "@/data/seo/kozijn-cluster";
+import { listPublishedAntwoordPages } from "@/data/antwoord/pages";
 import { BE_LEAD_PATH } from "@/lib/be-lead";
 import { CONTENT_UPDATED } from "@/lib/seo/dates";
 
@@ -115,5 +116,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/kunststof-kozijnen/kennisbank/hoe-moet-je-meten/formulier`,
       lastModified: contentDate,
     },
+    ...listPublishedAntwoordPages().map((page) => ({
+      url: `${base}/antwoord/${page.slug}`,
+      lastModified: contentDate,
+    })),
   ];
 }

@@ -52,8 +52,9 @@ test("each sprint product has one story, live delivery and sourced specs", () =>
 });
 
 test("sprint JSON-LD keeps the offer on the canonical URL and skips ratings", () => {
-  const product = staticProducts.find((item) => item.slug === "keralit-sponning-143");
-  assert.ok(product);
+  const found = staticProducts.find((item) => item.slug === "keralit-sponning-143");
+  assert.ok(found);
+  const product = { ...found, source: "shopify" as const, priceBasis: "length-incl" as const };
   const story = sprintForProduct(product);
   assert.ok(story);
   const data = productJsonLd(product, "Gevelbekleding", {
@@ -76,6 +77,8 @@ test("a priced product without a real review has an offer and no rating", () => 
   assert.ok(base);
   const priced = {
     ...base,
+    source: "shopify" as const,
+    priceBasis: "length-incl" as const,
     variants: base.variants.map((variant) => ({ ...variant, price: variant.price || 10 })),
     price: base.price || 10,
   } satisfies Product;

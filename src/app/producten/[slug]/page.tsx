@@ -88,13 +88,16 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <JsonLd
-        data={productJsonLd(product, categoryName, story
-          ? {
-              name: story.h1,
-              description: story.description,
-              properties: sprintSpecRows(product, story).map((row) => ({ name: row.label, value: row.value })),
-            }
-          : undefined)}
+        data={productJsonLd(product, categoryName, {
+          includeBrand: true,
+          ...(story
+            ? {
+                name: story.h1,
+                description: story.description,
+                properties: sprintSpecRows(product, story).map((row) => ({ name: row.label, value: row.value })),
+              }
+            : {}),
+        })}
       />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={story ? faqJsonLd(story.faqs) : null} />
