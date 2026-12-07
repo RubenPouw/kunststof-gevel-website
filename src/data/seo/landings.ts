@@ -166,6 +166,12 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     sampleHref: "/staalaanvraag?groep=gevel",
     sections: [
       {
+        heading: "Steenstrips op een woonwagen",
+        paragraphs: [
+          "Steenstrips op een woonwagen geven een stenen look zonder metselwerk. Het paneel is licht van gewicht en vervangt een gemetselde voet.",
+        ],
+      },
+      {
         heading: "Wildverband of grof",
         paragraphs: [
           "U kiest uit twee uitvoeringen. Zierer steenstrips wildverband geven een levendig, natuurlijk patroon. Zierer steenstrip grof geeft een robuuste, grove steenstructuur. Elk pak dekt 3,4 m², zodat u uitrekent hoeveel pakken de gevel nodig heeft.",

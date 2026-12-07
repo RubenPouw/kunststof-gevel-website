@@ -352,6 +352,18 @@ def main() -> None:
     for duplicate, clean in sorted(dup_to_clean.items()):
         add(f"/producten/{duplicate}", f"/producten/{clean}", "shopify-duplicate-handle", 301)
 
+    # Oude paden die niet in de crawl zaten. Slash en zonder slash, één hop.
+    manual = {
+        "/steenstrips-woonwagen": ("/zierer-steenstrips", "woonwagen-steenstrips", 301),
+        "/steenstrips-woonwagen/": ("/zierer-steenstrips", "woonwagen-steenstrips", 301),
+        "/gevelbekleding/kunststof-gevelbekleding": ("/gevelbekleding", "oude-subpagina", 301),
+        "/gevelbekleding/kunststof-gevelbekleding/": ("/gevelbekleding", "oude-subpagina", 301),
+        "/kunststof-gevelbekleding/keralit-gevelbekleding": ("/keralit-gevelbekleding", "ranking-page", 301),
+        "/kunststof-gevelbekleding/keralit-gevelbekleding/": ("/keralit-gevelbekleding", "ranking-page", 301),
+    }
+    for path, (target, reason, status) in manual.items():
+        add(path, target, reason, status)
+
     rows.sort(key=lambda row: row["from"])
     homepage = [row for row in rows if row["to"] in {"/", "/?"} and row["from"] != "/"]
     if homepage:
