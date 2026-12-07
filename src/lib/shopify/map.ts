@@ -329,12 +329,14 @@ function mapVariant(product: ShopifyProduct, variant: ShopifyVariant, index: num
       ?.value ??
     (variant.title !== "Default Title" ? variant.title : "Standaard");
   const length = initialLength(product.title, optionValue(variant, ["lengte", "length", "maat", "size"]));
+  const catalogSku = variant.sku?.trim() ?? "";
   const sku =
-    variant.sku?.trim() ||
+    catalogSku ||
     `${product.handle}-${index + 1}`.toUpperCase().replace(/[^A-Z0-9-]+/g, "-");
 
   return {
     sku,
+    skuFromCatalog: Boolean(catalogSku),
     ean: "",
     colorName: color,
     hex: colorHex(color, product.title),

@@ -140,6 +140,8 @@ export type ProductVariant = {
   sampleId: string;
   image?: ProductImage;
   shopifyVariantId?: string;
+  /** False als Shopify geen SKU had en de pagina een handle-nummer toont. */
+  skuFromCatalog?: boolean;
 };
 
 export type ProductImage = {

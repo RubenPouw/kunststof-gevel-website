@@ -57,6 +57,8 @@ function product(price: number): Product {
     colors: [],
     length: "6000 mm",
     images: [],
+    source: "shopify",
+    priceBasis: "length-incl",
     profileType: "rabat",
     sampleable: false,
   };
