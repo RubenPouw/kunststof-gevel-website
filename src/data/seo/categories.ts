@@ -29,7 +29,7 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
         paragraphs: [
           "Het overzicht van merken, montage en advies staat bij [kunststof gevelbekleding](/) op de homepage.",
           "U kiest een merk, een profiel en een kleur. Rabat, sponning, potdeksel en rondkant dekken de meeste woningen. Steenstrips zijn een aparte familie voor plint en aanbouw.",
-          "Materiaal ligt tussen € 65 en € 120 per m² excl. btw, afhankelijk van profiel, merk en kleur. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+          "Materiaal ligt tussen € 79 en € 145 per m² incl. btw, afhankelijk van profiel, merk en kleur. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "De levensduur zit op 25 tot 35 jaar. Schilderen vervalt. Af en toe reinigen blijft.",
         ],
       },

@@ -13,7 +13,7 @@ export const SHOWROOM_INTERESTS = [
   "Kozijnen",
   "HPL",
   "Vensterbanken",
-  "Montage door Cavemen",
+  "Montage door ons",
 ] as const;
 
 /** Projectfoto uit de repo. Er is geen aparte showroomfoto. */
@@ -60,7 +60,7 @@ export const showroomFaqs = [
   },
   {
     q: "Helpen jullie ook met de berekening en de plaatsing?",
-    a: "Ja. We maken een berekening zodat u weet hoeveel materiaal u nodig heeft, en we geven advies dat bij uw situatie past. Doet u het zelf, dan leggen we uit hoe u te werk gaat. Wilt u het laten plaatsen, dan kan dat via montage door Cavemen, in een offerte.",
+    a: "Ja. We maken een berekening zodat u weet hoeveel materiaal u nodig heeft, en we geven advies dat bij uw situatie past. Doet u het zelf, dan leggen we uit hoe u te werk gaat. Wilt u het laten plaatsen, dan kan dat via montage door ons, in een offerte.",
   },
 ] as const;
 

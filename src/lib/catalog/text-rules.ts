@@ -49,11 +49,15 @@ export function normalizeProductName(name: string) {
 }
 
 /** Strip supplier boilerplate. The shop brand stays, the groothandel not. */
-/** Linerio and Wonderboard are not sold on this site. Strip the names from customer-facing text. */
+/**
+ * Merken die niet op deze site horen. Milinboard blijft staan: \bmilin\b raakt dat woord niet.
+ * Eko4u gaat er vóór Eko af, anders blijft "4u" over.
+ */
 export function withoutRetiredShopBrands(text: string) {
   return text
-    .replace(/\blinerio\b/gi, "")
-    .replace(/\bwonderboard\b/gi, "")
+    .replace(/\beko4u\b/gi, "")
+    .replace(/\b(duafort|canexel|linerio|wonderboard|eko)\b/gi, "")
+    .replace(/\bmilin\b/gi, "")
     .replace(/\s{2,}/g, " ")
     .replace(/\s+([.,;:])/g, "$1")
     .trim();

@@ -20,7 +20,7 @@ export function AdviceBlock() {
         <a href={site.whatsapp}>{adviceWhatsappText()}</a>
       </p>
       <p className="mt-2 text-[13px] leading-snug text-kg-text-2">
-        U krijgt binnen 24 uur bericht. Montage door Cavemen kan via een offerte.
+        U krijgt binnen 24 uur bericht. Montage door ons kan via een offerte.
       </p>
     </aside>
   );

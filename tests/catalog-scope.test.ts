@@ -199,7 +199,8 @@ test("a vensterbank leaves kozijnafwerking, by type, title or handle", () => {
 
 test("milin leaves gevelbekleding for kozijnafwerking without a shopify write", () => {
   const summary = KNOWN_BRANDS.find((brand) => brand.slug === "milin")?.summary ?? "";
-  assert.equal(summary, "Kunststof afwerkprofielen voor kozijnen van Milin.");
+  assert.equal(summary, "Kunststof afwerkprofielen voor kozijnen.");
+  assert.equal(summary.includes("Milin"), false);
   assert.equal(summary.includes("—"), false);
   assert.equal(summary.includes("–"), false);
   assert.equal(summary.includes("gevel"), false);

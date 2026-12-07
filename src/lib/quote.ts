@@ -39,8 +39,11 @@ export type QuoteEstimate = {
   montage: boolean;
 };
 
-/** Zelfde materiaalband als de categorie- en blogtekst, excl. btw. */
-export const materialIndicationPerM2 = { low: 65, high: 120 } as const;
+/**
+ * Materiaalindicatie per m², inclusief btw.
+ * Hele euro's vanuit € 65 en € 120 excl. btw (× 1,21, afgerond).
+ */
+export const materialIndicationPerM2 = { low: 79, high: 145 } as const;
 
 /**
  * Montage-indicatie zoals de site die sinds de prijstekst voert.
@@ -141,7 +144,7 @@ export function quoteDeliveryLines(
     ...(input.postcode?.trim() ? [`Postcode: ${input.postcode.trim()}`] : []),
     `Oppervlak: ${extras.area} m2`,
     `Profiel: ${input.profile}`,
-    `${input.montageForm ? "Montage door Cavemen" : "Montage"}: ${input.wantsMontage ? "ja" : "nee"}`,
+    `${input.montageForm ? "Montage door ons" : "Montage"}: ${input.wantsMontage ? "ja" : "nee"}`,
     `Waar gaat het om: ${parts.length ? parts.join(", ") : "-"}`,
   ];
   if (input.montageForm) {

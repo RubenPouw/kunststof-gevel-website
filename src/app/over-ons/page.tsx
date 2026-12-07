@@ -21,7 +21,7 @@ export default function OverOnsPage() {
           {site.name} is de webshop van {site.company} voor kunststof
           gevelbekleding, dakranden en kozijnafwerking. KvK {site.kvk}, BTW {site.btw}.
           De showroom aan de {site.address} is alleen op afspraak. U bestelt online,
-          of wij rekenen een vaste prijs voor plaatsing.
+          of u vraagt een montage-offerte aan.
         </p>
         <p>
           We werken landelijk, met vaste ploegen en een korte lijst merken die
@@ -30,9 +30,7 @@ export default function OverOnsPage() {
           montagevoorschriften uit ons hoofd kennen.
         </p>
         <p>
-          Particulier of aannemer: dezelfde prijsafspraak. Na opname krijgt u
-          één bedrag, inclusief hoekprofielen, startlatten en afvoer van
-          zaagresten.
+          Particulier of aannemer: montage is een aparte offerte. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.
         </p>
       </div>
 

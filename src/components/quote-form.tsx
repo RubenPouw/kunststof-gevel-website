@@ -417,7 +417,7 @@ function QuoteFields({
         <p className="mt-5 bg-kg-kalk px-4 py-3 text-[14px] text-kg-navy">{indicativeNote}</p>
       ) : liveEstimate ? (
         <p className="mt-5 bg-kg-offwhite px-4 py-3 text-[14px]">
-          Indicatie materiaal, excl. btw:{" "}
+          Indicatie materiaal, incl. btw:{" "}
           <strong className="font-mono text-[22px] font-medium">
             {formatPrice(liveEstimate.low)} tot {formatPrice(liveEstimate.high)}
           </strong>

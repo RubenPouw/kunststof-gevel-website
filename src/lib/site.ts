@@ -98,7 +98,7 @@ export const hero = {
 } as const;
 
 export const heroStats = [
-  { value: "30 jr", label: "levensduur" },
+  { value: "25-35 jr", label: "levensduur" },
   { value: "10 jr", label: "kleurvast" },
   { value: "24 u", label: "bericht" },
 ] as const;
@@ -287,7 +287,7 @@ export const homeGuides = [
     href: "/gevel-en-kozijnen-renoveren",
     kicker: "Kozijn",
     title: "kunststof kozijnen en gevelbekleding",
-    description: "Gevel en kozijnen tegelijk renoveren. Montage door Cavemen, in één offerte.",
+    description: "Gevel en kozijnen tegelijk renoveren. Montage door ons, in één offerte.",
   },
 ] as const;
 

@@ -58,7 +58,7 @@ export default async function OfferteBedanktPage({
             <strong className="font-mono text-[22px] font-medium">
               {formatPrice(low)} tot {formatPrice(high)}
             </strong>{" "}
-            excl. btw. Dit is geen offerte. De vaste prijs volgt na opname.
+            incl. btw. Dit is geen offerte. De vaste prijs volgt na opname.
           </p>
         ) : null}
         <div className="mt-8 flex flex-wrap gap-3">

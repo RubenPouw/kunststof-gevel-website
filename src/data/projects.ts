@@ -110,8 +110,8 @@ export const projects: Project[] = [
     card: "Chalet in houtlook, antraciet kozijnen.",
     rowTitle: "Chalet in Kerrafront houtlook",
     rowText:
-      "Dit chalet is rondom vernieuwd met Kerrafront in houtlook. De kozijnen zijn antraciet. Levering en montage zijn door Cavemen gedaan.",
-    facts: ["Kerrafront", "Houtlook", "Antraciet kozijnen", "Gemonteerd door Cavemen"],
+      "Dit chalet is rondom vernieuwd met Kerrafront in houtlook. De kozijnen zijn antraciet. Levering en montage zijn door ons gedaan.",
+    facts: ["Kerrafront", "Houtlook", "Antraciet kozijnen", "Gemonteerd door ons"],
     article: { href: "/merken/kerrafront", label: "Lees meer over Kerrafront" },
     photos: [
       {
@@ -126,7 +126,7 @@ export const projects: Project[] = [
       },
     ],
     paragraphs: [
-      "Dit chalet is rondom vernieuwd met Kerrafront gevelbekleding. Kerrafront is een lijn van Milin. De gevel is houtlook. De kozijnen zijn antraciet. Levering en montage zijn door ons team gedaan.",
+      "Dit chalet is rondom vernieuwd met Kerrafront gevelbekleding. De gevel is houtlook. De kozijnen zijn antraciet. Levering en montage zijn door ons team gedaan.",
       "De nieuwe huid bestaat uit horizontale panelen met een zichtbare houtnerf en een egale kleur. Antraciet in de kozijnen zet daar een rustig contrast tegen. Het geheel oogt als hout, zonder dat u hoeft te schilderen.",
       "Kunststof gevelbekleding is onderhoudsarm. Vocht trekt niet in het paneel zoals in hout. U reinigt de gevel als hij vuil wordt. Een nieuwe verflaag hoort niet bij het onderhoud.",
       "Op de foto's ziet u de voorgevel en de zijgevel. De panelen lopen door langs de ramen. De antraciet kozijnen houden de lijnen van het chalet. Welk Kerrafront-profiel past, kiest u op de breedte en de naad die u zoekt. Dat staat op de merkpagina.",

@@ -161,7 +161,7 @@ export const incomingPosts: BlogPost[] = [
       alt: "Woning met donkere Keralit gevelbekleding en witte kozijnen",
     },
     intro:
-      "De kleur bepaalt hoe je huis er de komende dertig jaar uitziet. Toch kiezen veel mensen hun gevelbekleding op een klein plaatje op een scherm. Dat gaat vaak mis. Keralit is er in meer dan veertig kleuren, van strakke RAL-tinten tot houtnerf die nauwelijks van echt hout te onderscheiden is. In dit artikel lees je welke Keralit kleuren er zijn, welke kleur bij welk huis past en hoe je voorkomt dat je achteraf spijt krijgt.",
+      "De kleur bepaalt hoe je huis er de komende 25 tot 35 jaar uitziet. Toch kiezen veel mensen hun gevelbekleding op een klein plaatje op een scherm. Dat gaat vaak mis. Keralit is er in meer dan veertig kleuren, van strakke RAL-tinten tot houtnerf die nauwelijks van echt hout te onderscheiden is. In dit artikel lees je welke Keralit kleuren er zijn, welke kleur bij welk huis past en hoe je voorkomt dat je achteraf spijt krijgt.",
     sections: [
       {
         heading: "Keralit kleuren: het overzicht",
@@ -245,7 +245,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Keralit in jouw kleur bestellen",
         paragraphs: [
           "Keralit is onderhoudsarm, rot niet, schilfert niet en hoeft nooit geschilderd te worden. De UV-bestendige toplaag houdt de kleur vast. Bij ons is de prijs altijd de totaalprijs van een volledig paneel, en je hebt je bestelling binnen max. 3 werkdagen op de bouwplaats.",
-          "Liever niet zelf monteren? Montage door Cavemen: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [montage-offerte](/projecten#offerte) aan.",
+          "Liever niet zelf monteren? Montage door ons: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [montage-offerte](/projecten#offerte) aan.",
           "Bekijk alle profielen en kleuren bij [Keralit gevelbekleding](/keralit-gevelbekleding), of ga naar het aanbod [kunststof gevelbekleding](/gevelbekleding).",
         ],
       },
@@ -369,7 +369,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Zelf monteren of laten plaatsen?",
         paragraphs: [
           "Een handige klusser met een helper zet een gemiddelde gevelwand in een paar dagen neer. Het meeste werk zit in het regelwerk en het afwerken rond kozijnen. Heb je daar geen tijd of zin in, of gaat het om een hoge gevel met steigerwerk, dan kun je het laten doen.",
-          "Montage door Cavemen: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [montage-offerte](/projecten#offerte) aan.",
+          "Montage door ons: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [montage-offerte](/projecten#offerte) aan.",
         ],
       },
       {
@@ -658,7 +658,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "6. Montage: zelf doen of laten doen?",
         paragraphs: [
-          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door Cavemen regel je via de [montage-offerte](/projecten#offerte). Alleen materiaal vraag je aan via de [materiaal-offerte](/offerte). Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
+          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door ons regel je via de [montage-offerte](/projecten#offerte). Alleen materiaal vraag je aan via de [materiaal-offerte](/offerte). Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
           "Wie al weet dat de dakrand ook meegaat, plant dat in dezelfde klus. Losse boeidelen later bijwerken kost opnieuw steiger of ladderwerk.",
         ],
         list: {
@@ -704,7 +704,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "Klaar om te kiezen?",
         paragraphs: [
-          "Stuur je gevelmaten, het aantal ramen en hoeken en de kleur die je overweegt. Wij zetten er een complete materiaallijst tegenover, desgewenst met montage door Cavemen. Liever eerst voelen? De showroom in Hedel is op afspraak, of vraag stalen aan via [contact](/contact).",
+          "Stuur je gevelmaten, het aantal ramen en hoeken en de kleur die je overweegt. Wij zetten er een complete materiaallijst tegenover, desgewenst met montage door ons. Liever eerst voelen? De showroom in Hedel is op afspraak, of vraag stalen aan via [contact](/contact).",
         ],
       },
     ],

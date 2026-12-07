@@ -280,7 +280,7 @@ export const brandStories: BrandStory[] = [
         heading: "Montage",
         paragraphs: [
           "Onderaan het startprofiel, daarna de planken, en de ventilatie open houden. Hoeken en naden sluit u met het Profex-profiel dat bij dat model hoort. Meng geen hoek van een ander merk op een Profex-plank.",
-          "Montage door Cavemen kan in dezelfde opdracht als het materiaal. U stuurt maten en foto's mee, wij rekenen planken, hulpstukken en montage in één offerte.",
+          "Montage door ons kan in dezelfde opdracht als het materiaal. U stuurt maten en foto's mee, wij rekenen planken, hulpstukken en montage in één offerte.",
         ],
       },
     ],
@@ -298,8 +298,8 @@ export const brandStories: BrandStory[] = [
         a: "Levering in max. 3 werkdagen wanneer de kleur op voorraad is. Staat een kleur er niet, dan hoort u de levertijd voordat u bestelt.",
       },
       {
-        q: "Kan Cavemen de gevel monteren?",
-        a: "Ja. Montage door Cavemen regelt u via de offerte. Materiaal en montage kunnen in één opdracht.",
+        q: "Kunnen jullie de gevel monteren?",
+        a: "Ja. Montage door ons vraagt u aan via de offerte. Materiaal en montage kunnen in één opdracht.",
       },
       {
         q: "Welke hulpstukken heb ik nodig?",
@@ -309,7 +309,7 @@ export const brandStories: BrandStory[] = [
     links: [
       { href: "/gevelbekleding", label: "Alle gevelbekleding" },
       { href: "/hulpstukken", label: "Accessoires" },
-      { href: "/offerte-montage", label: "Montage door Cavemen" },
+      { href: "/offerte-montage", label: "Montage door ons" },
       { href: "/staalaanvraag", label: "Kleurstalen aanvragen" },
     ],
   },
