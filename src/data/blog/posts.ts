@@ -160,7 +160,7 @@ const corePosts: BlogPost[] = [
         ],
       },
       {
-        heading: "Montage door Cavemen",
+        heading: "Montage door ons",
         paragraphs: [
           "Liever niet zelf op de ladder? Wij monteren de bekleding aan je dakkapel. De prijs hangt af van je situatie, daarom werken wij met een offerte. [Vraag een offerte aan](/offerte) en stuur de maten en een paar foto's mee.",
         ],
@@ -235,7 +235,7 @@ const corePosts: BlogPost[] = [
       {
         heading: "De bandbreedte",
         paragraphs: [
-          "Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+          "Materiaal voor een gangbaar gevelpaneel ligt tussen € 79 en € 145 per m² incl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "Een rechte zijgevel zonder veel hoeken zit onderin. Een woning met topgevels, veel dagkanten en een dakrand erbij zit bovenin. Kleur en merk schuiven de paneelprijs; de achterconstructie schuift de montage.",
         ],
       },
@@ -256,7 +256,7 @@ const corePosts: BlogPost[] = [
     faqs: [
       {
         q: "Is de prijs op de site inclusief btw?",
-        a: "Productprijzen en de m²-indicatie op de productpagina zijn excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+        a: "Productprijzen en de m²-indicatie op de productpagina zijn incl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
       },
     ],
     links: [

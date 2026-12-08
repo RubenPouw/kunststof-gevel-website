@@ -29,7 +29,7 @@ const steps = [
   {
     n: "03",
     title: "Montage",
-    text: "Cavemen plaatst de bekleding. Alleen materiaal vraagt u apart aan.",
+    text: "Wij plaatsen de bekleding. Alleen materiaal vraagt u apart aan.",
   },
 ] as const;
 
@@ -57,13 +57,13 @@ export default function ProjectenPage() {
       <section className="container-kg pt-8 sm:pt-12">
         <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:grid-rows-[auto_minmax(168px,1fr)_auto] lg:gap-x-14 lg:gap-y-6">
           <div className="order-1 lg:col-start-1 lg:row-start-1 lg:order-none">
-            <p className="kicker">Montage door Cavemen</p>
+            <p className="kicker">Montage door ons</p>
             <h1 className="mt-3 max-w-xl text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[56px]">
               Zelf monteren of laten doen?
             </h1>
             <p className="mt-5 max-w-lg text-[17px] leading-relaxed text-kg-text-2">
-              Wij plaatsen uw gevelbekleding vakkundig, inclusief bijv. afvoer van oud materiaal. U krijgt eerst een
-              vrijblijvende prijs toegestuurd en bij akkoord komen wij gelijk inmeten!
+              Wij plaatsen uw gevelbekleding. U krijgt eerst een vrijblijvende prijs. Montage door ons,
+              indicatie circa €200 per m², altijd na een offerte op maat.
             </p>
           </div>
           <MontagePanel

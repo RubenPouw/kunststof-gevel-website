@@ -36,7 +36,7 @@ export default function OffertePage() {
           </li>
           <li>
             <span className="mr-2 font-bold text-brand">✓</span>
-            Indicatie tussen € {materialIndicationPerM2.low} en € {materialIndicationPerM2.high} per m² excl. btw
+            Indicatie tussen € {materialIndicationPerM2.low} en € {materialIndicationPerM2.high} per m² incl. btw
           </li>
           <li>
             <span className="mr-2 font-bold text-brand">✓</span>

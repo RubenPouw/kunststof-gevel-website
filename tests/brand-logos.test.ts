@@ -4,7 +4,7 @@ import test from "node:test";
 
 import { officialBrandLogo } from "../src/lib/catalog/brand-logos.ts";
 
-const HOME_BRANDS = ["milin", "novicell", "heering", "milinboard", "vinyplus", "vinytherm", "keralit", "eurotexx"];
+const HOME_BRANDS = ["novicell", "heering", "milinboard", "vinyplus", "vinytherm", "keralit", "eurotexx"];
 
 function readLogo(src: string) {
   return readFileSync(new URL(`../public${src}`, import.meta.url), "utf8");
@@ -29,7 +29,7 @@ test("florence and unipanel use the manufacturer file, not the site wordmark", (
 });
 
 test("brands without an official mark keep their title", () => {
-  for (const slug of ["werzalit", "hpl", "hpl-compact-exterieur", "hpl-fr", "overig", "profex", "abet", "linerio", "wonderboard"]) {
+  for (const slug of ["werzalit", "hpl", "hpl-compact-exterieur", "hpl-fr", "overig", "profex", "abet", "linerio", "wonderboard", "milin"]) {
     assert.equal(officialBrandLogo(slug), undefined, slug);
   }
 });

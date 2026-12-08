@@ -58,7 +58,7 @@ test("het montageformulier gebruikt de bestaande indicatie en linkt terug", () =
   assert.match(card, /Onze vakmensen monteren gevelbekleding en kozijnen\./);
   assert.equal(card.includes("(Cavemen)"), false);
   assert.match(projecten, /Zelf monteren of laten doen\?/);
-  assert.match(projecten, /Montage door Cavemen/);
+  assert.match(projecten, /Montage door ons/);
   assert.match(projecten, /vrijblijvende prijs/);
   for (const phrase of banned) {
     assert.equal(card.includes(phrase), false, phrase);
@@ -72,7 +72,7 @@ test("de materiaalband komt uit de bestaande tekst, de 95-140 niet meer op de si
     .join("\n");
   assert.match(
     story,
-    new RegExp(`€ ${materialIndicationPerM2.low} en € ${materialIndicationPerM2.high} per m² excl\\. btw`),
+    new RegExp(`€ ${materialIndicationPerM2.low} en € ${materialIndicationPerM2.high} per m² incl\\. btw`),
   );
   const post = getBlogPost("wat-kost-kunststof-gevelbekleding");
   assert.ok(post);

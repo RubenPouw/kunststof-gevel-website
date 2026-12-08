@@ -76,7 +76,7 @@ test("the Profex page names the profiles, the USPs and a one-hop canonical", () 
   const text = [story.lead, story.description, ...story.sections.flatMap((section) => [section.heading, ...section.paragraphs]), ...story.faqs.flatMap((faq) => [faq.q, faq.a])].join("\n");
   assert.equal(text.includes("\u2014") || text.includes("\u2013"), false);
   assert.doesNotMatch(text, /\beko\b|duafort|canexel/i);
-  assert.match(text, /Montage door Cavemen/);
+  assert.match(text, /Montage door ons/);
   assert.ok(story.links.some((link) => link.href === "/gevelbekleding"));
   assert.ok(story.links.some((link) => link.href === "/hulpstukken"));
 

@@ -53,7 +53,7 @@ export default function ShippingPage() {
       <section>
         <h2>Ophalen met een vrachtwagen</h2>
         <p className="mt-3">
-          Lange panelen gaan mee met lengtetransport. Vraagt u ons om een herroepen zending op te halen, dan rekenen we de rit door: € 85 excl. btw voor de retourvracht. Zelf terugsturen mag ook, op uw kosten, droog en in de originele verpakking.
+          Lange panelen gaan mee met lengtetransport. Vraagt u ons om een herroepen zending op te halen, dan rekenen we de rit door: € 102,85 incl. btw voor de retourvracht. Zelf terugsturen mag ook, op uw kosten, droog en in de originele verpakking.
         </p>
         <p className="mt-3">
           Een waardevermindering verrekenen we als het artikel is gebruikt, gezaagd of de verpakking open is. Dat is geen vast percentage. Maatwerk, gezaagde lengtes en artikelen die u onlosmakelijk heeft verwerkt, vallen buiten het herroepingsrecht.

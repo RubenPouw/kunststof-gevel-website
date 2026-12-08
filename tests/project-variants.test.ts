@@ -15,8 +15,10 @@ test("projecten is the indexable montage landing, without preview routes", () =>
   assert.equal(page.includes("ProjectCarousel"), false);
   assert.equal(existsSync(new URL("../src/components/projects/project-carousel.tsx", import.meta.url)), false);
   assert.match(page, /Zelf monteren of laten doen\?/);
-  assert.match(page, /Wij plaatsen uw gevelbekleding vakkundig, inclusief bijv\. afvoer van oud materiaal\./);
-  assert.match(page, /U krijgt eerst een\s+vrijblijvende prijs toegestuurd en bij akkoord komen wij gelijk inmeten!/);
+  assert.match(page, /Wij plaatsen uw gevelbekleding\. U krijgt eerst een vrijblijvende prijs\./);
+  assert.match(page, /indicatie circa €200 per m², altijd na een offerte op maat/);
+  assert.equal(page.includes("afvoer van oud materiaal"), false);
+  assert.equal(page.includes("gelijk inmeten"), false);
   assert.match(page, /canonical: "\/projecten"/);
   assert.equal(page.includes("noindex"), false);
   assert.equal(page.includes("PreviewBar"), false);

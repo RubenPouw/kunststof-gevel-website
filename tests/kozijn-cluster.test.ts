@@ -50,7 +50,7 @@ test("cluster copy keeps the house rules", () => {
   assert.equal(blob.includes("—"), false);
   assert.equal(blob.includes("–"), false);
   assert.equal(/\bCaveman\b/.test(blob), false);
-  assert.match(blob, /Cavemen/);
+  assert.equal(blob.includes("Cavemen"), false);
   for (const word of ["Duafort", "Profex", "Canexel", "Linerio", "Wonderboard", "Milin", "subsidie"]) {
     assert.equal(new RegExp(word, "i").test(blob), false, word);
   }
@@ -104,7 +104,7 @@ test("montage mail carries colour, frame count and the removal question", () => 
   assert.equal(validateQuote(base), null);
   assert.match(validateQuote({ ...base, frameCount: "" }) ?? "", /aantal kozijnen/);
   const lines = quoteDeliveryLines(base, { area: 40, reference: "KG-1", photoNames: [] });
-  assert.equal(lines.some((line) => line === "Montage door Cavemen: ja"), true);
+  assert.equal(lines.some((line) => line === "Montage door ons: ja"), true);
   assert.equal(lines.some((line) => line === "Kleur: Antraciet gevel"), true);
   assert.equal(lines.some((line) => line === "Aantal kozijnen: 4"), true);
   assert.equal(lines.some((line) => line === "Inmeten: klant meet zelf"), true);

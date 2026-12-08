@@ -26,7 +26,7 @@ export default function TermsPage() {
       <section>
         <h2>2. Aanbod en prijzen</h2>
         <p className="mt-3">
-          Prijzen op de site staan exclusief btw, tenzij anders vermeld. Het bedrag in de Shopify-checkout is het bedrag dat u betaalt, inclusief btw en de verzendkosten die daar staan. Een artikel met prijs op aanvraag is geen aanbod en kan niet in de winkelwagen.
+          Prijzen op de site staan inclusief btw, tenzij anders vermeld. Het bedrag in de Shopify-checkout is het bedrag dat u betaalt, inclusief btw en de verzendkosten die daar staan. Een artikel met prijs op aanvraag is geen aanbod en kan niet in de winkelwagen.
         </p>
         <p className="mt-3">
           Een kennelijke vergissing, zoals een prijs van € 0,00, bindt ons niet. We laten het u weten en u kunt de bestelling dan kosteloos laten vervallen.

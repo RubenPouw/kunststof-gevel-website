@@ -138,7 +138,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       },
       {
         q: "Hoeveel jaar garantie zit er op Keralit?",
-        a: "Volgens de fabrikant geeft Keralit 10 jaar fabrieksgarantie op het product en op de kleurechtheid. Die garantie geldt als je opslaat, monteert en onderhoudt volgens de voorschriften. De verwachte levensduur ligt in de praktijk rond de 30 jaar, langer dan de garantieperiode. Bewaar je aankoopgegevens. Volg de montagehandleiding van Keralit, dan blijft de fabrieksgarantie van toepassing.",
+        a: "Volgens de fabrikant geeft Keralit 10 jaar fabrieksgarantie op het product en op de kleurechtheid. Die garantie geldt als je opslaat, monteert en onderhoudt volgens de voorschriften. De verwachte levensduur ligt in de praktijk op 25 tot 35 jaar, langer dan de garantieperiode. Bewaar je aankoopgegevens. Volg de montagehandleiding van Keralit, dan blijft de fabrieksgarantie van toepassing.",
       },
       {
         q: "Isoleert Keralit?",

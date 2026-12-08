@@ -43,7 +43,7 @@ test("project pages use the instagram set, without invented places or measures",
     assert.match(project.article.href, /^\//);
     assert.ok(project.rowText.split(/[.!?]/).filter((sentence) => sentence.trim()).length >= 2);
   }
-  const mounted = projects.filter((project) => project.facts.includes("Gemonteerd door Cavemen"));
+  const mounted = projects.filter((project) => project.facts.includes("Gemonteerd door ons"));
   assert.deepEqual(
     mounted.map((project) => project.slug),
     ["kerrafront-chalet"],

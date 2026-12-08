@@ -10,6 +10,7 @@ import {
   matchHplLine,
   matchProductLine,
   sanitizeDescription,
+  withoutRetiredShopBrands,
   withoutTrespa,
 } from "@/lib/catalog/text-rules";
 import type {
@@ -86,7 +87,7 @@ export function isTerrasplankenProduct(
 }
 
 const KNOWN_BRANDS: Brand[] = [
-  { slug: "milin", name: "Milin", summary: "Kunststof afwerkprofielen voor kozijnen van Milin." },
+  { slug: "milin", name: "Afwerkprofielen", summary: "Kunststof afwerkprofielen voor kozijnen." },
   { slug: "novicell", name: "Novicell", summary: "Houtlook gevelpanelen van Novicell, in fijne en grove nerf." },
   { slug: "heering", name: "Heering", summary: "Kunststof gevelbekleding en profielen van Heering." },
   { slug: "milinboard", name: "Milinboard", summary: "Kunststof vensterbanken en overzetbanken, inclusief eindkappen." },
@@ -297,7 +298,7 @@ export function inferBrand(
   const matched = brandBySlug(matchProductLine(product.vendor) ?? "");
   if (matched) return matched;
 
-  const vendor = withoutTrespa(product.vendor.trim());
+  const vendor = withoutRetiredShopBrands(withoutTrespa(product.vendor.trim()));
   if (vendor && !GENERIC_VENDORS.has(vendor.toLowerCase())) {
     return {
       slug: slugify(vendor),
@@ -407,7 +408,7 @@ export function mapShopifyProduct(
   const inStock = variants.some((variant) => variant.inStock);
   const uniqueLengths = [...new Set(variants.map((variant) => variant.length))];
   const length = uniqueLengths.length === 1 ? uniqueLengths[0] : uniqueLengths.join(" / ");
-  const alt = withoutTrespa(`${brand.name} ${product.title}`);
+  const alt = withoutRetiredShopBrands(withoutTrespa(`${brand.name} ${product.title}`));
   const images = [
     mapImage(product.featuredImage, alt),
     ...product.images.nodes.map((image) => mapImage(image, alt)),
@@ -418,7 +419,7 @@ export function mapShopifyProduct(
 
   return correctVariantImages(enrichProduct({
     slug: product.handle,
-    name: withoutTrespa(product.title),
+    name: withoutRetiredShopBrands(withoutTrespa(product.title)),
     vendor: product.vendor && !GENERIC_VENDORS.has(product.vendor.toLowerCase())
       ? product.vendor
       : brand.name,

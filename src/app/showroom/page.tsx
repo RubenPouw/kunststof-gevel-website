@@ -164,7 +164,7 @@ export default async function ShowroomPage({ searchParams }: Props) {
           <p className="mt-4 text-[15px] leading-[1.5] text-kg-text-2">
             We rekenen samen uit hoeveel materiaal u nodig heeft, zodat u niet te veel of te weinig bestelt. Twijfelt
             u, dan geven we advies dat bij uw situatie past. Doet u het zelf, dan leggen we uit hoe u te werk gaat.
-            Liever laten plaatsen? Dat kan met montage door Cavemen, via een offerte.
+            Liever laten plaatsen? Dat kan met montage door ons, via een offerte.
           </p>
         </div>
       </div>

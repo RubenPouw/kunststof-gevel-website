@@ -18,7 +18,7 @@ const LINE_LABEL: Record<string, string> = {
   thomdeck: "ThomDeck",
   multitexx: "Multitexx",
   heering: "Heering",
-  milin: "Milin",
+  milin: "Afwerkprofielen",
 };
 
 /** Display name for a known sample line. Unknown slugs stay unnamed. */
