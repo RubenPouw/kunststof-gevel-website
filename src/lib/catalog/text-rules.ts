@@ -18,6 +18,7 @@ const PRODUCT_LINES: { slug: string; re: RegExp }[] = [
   { slug: "fronto", re: /\bfronto\b/i },
   { slug: "werzalit", re: /\bwerzalit\b/i },
   { slug: "thomdeck", re: /\bthomdeck\b/i },
+  { slug: "twinson", re: /\btwinson\b/i },
   { slug: "multitexx", re: /\bmultitexx\b/i },
   { slug: "heering", re: /\bheering\b/i },
   { slug: "milin", re: /\bmilin\b/i },

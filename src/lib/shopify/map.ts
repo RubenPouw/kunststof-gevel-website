@@ -39,6 +39,8 @@ export const CATEGORY_COLLECTION_HANDLES: Record<CategorySlug, string[]> = {
   montage: ["montage", "kunststof-profielen", "kunststof-profiel"],
   "hpl-platen": ["hpl-platen", "hpl-plaat", "hpl platen"],
   sandwichpanelen: ["sandwichpanelen"],
+  /** Public URL is /composiet-vlonderplanken. Shopify collection handle stays wand-plafond-en-vloer. */
+  "composiet-vlonderplanken": ["wand-plafond-en-vloer", "terrasplanken"],
 };
 
 export const PRODUCT_TYPE_TO_CATEGORY: Record<string, CategorySlug> = {
@@ -62,7 +64,26 @@ export const PRODUCT_TYPE_TO_CATEGORY: Record<string, CategorySlug> = {
   "hpl plaat": "hpl-platen",
   "hpl platen": "hpl-platen",
   "hpl-plaat": "hpl-platen",
+  "wand plafond en vloer": "composiet-vlonderplanken",
 };
+
+/** Shopify smart collection Terrasplanken: producttype, tag, or the collection handle. */
+const TERRASPLANKEN_TYPE = "wand plafond en vloer";
+const TERRASPLANKEN_TAG = "terrasplanken";
+const TERRASPLANKEN_COLLECTION = "wand-plafond-en-vloer";
+
+function foldLabel(value: string) {
+  return value.trim().toLowerCase().replace(/[-_]+/g, " ").replace(/\s+/g, " ");
+}
+
+export function isTerrasplankenProduct(
+  product: { productType?: string; tags?: readonly string[] },
+  collectionHandles: readonly string[] = [],
+) {
+  if (foldLabel(product.productType ?? "") === TERRASPLANKEN_TYPE) return true;
+  if ((product.tags ?? []).some((tag) => foldLabel(tag) === TERRASPLANKEN_TAG)) return true;
+  return collectionHandles.some((handle) => handle.trim().toLowerCase() === TERRASPLANKEN_COLLECTION);
+}
 
 const KNOWN_BRANDS: Brand[] = [
   { slug: "milin", name: "Milin", summary: "Kunststof afwerkprofielen voor kozijnen van Milin." },
@@ -80,6 +101,7 @@ const KNOWN_BRANDS: Brand[] = [
   { slug: "fronto", name: "Fronto", summary: "Kunststof gevel- en afwerkprofielen." },
   { slug: "werzalit", name: "Werzalit", summary: "Vensterbanken en plaatmateriaal." },
   { slug: "thomdeck", name: "ThomDeck", summary: "Kunststof dek- en afwerkproducten." },
+  { slug: "twinson", name: "Twinson", summary: "Terrasplanken en toebehoren van Twinson." },
   { slug: "multitexx", name: "Multitexx", summary: "Gevelpanelen voor renovatie en nieuwbouw." },
   { slug: "unipanel", name: "Unipanel", summary: "Bouwpanelen en afwerking voor overstek en wand." },
   { slug: "florence", name: "Florence", summary: "Plafondpanelen voor binnen en buiten, met bijpassende profielen." },
@@ -180,6 +202,7 @@ export function inferCategory(
   if (fromTitle === "dakranden" || fromTitle === "plafondpanelen") return fromTitle;
   if (fromType === "vensterbanken" || fromTitle === "vensterbanken") return "vensterbanken";
   if (isKozijnSheet(blob)) return "hpl-platen";
+  if (isTerrasplankenProduct(product, collectionHandles)) return "composiet-vlonderplanken";
   if (fromType) return fromType;
 
   for (const handle of collectionHandles) {
@@ -204,9 +227,11 @@ export function categoryForBrand(category: CategorySlug, brandSlug: string | und
   return category;
 }
 
-/** Stored rows keep their category unless type or title now says dakrand or plafond. */
+/** Stored rows keep their category unless type, title or the terrasplanken tag says otherwise. */
 export function resolvePublicCategory(
-  product: Pick<Product, "category" | "productType" | "name" | "slug" | "brandSlug">,
+  product: Pick<Product, "category" | "productType" | "name" | "slug" | "brandSlug"> & {
+    tags?: readonly string[];
+  },
 ): CategorySlug {
   const blob = `${product.name} ${product.slug.replace(/-/g, " ")} ${product.brandSlug}`;
   if (isSandwichPanelText(blob)) return "sandwichpanelen";
@@ -221,9 +246,11 @@ export function resolvePublicCategory(
           ? "vensterbanken"
           : isKozijnSheet(blob)
             ? "hpl-platen"
-            : fromType
-              ? fromType
-              : product.category;
+            : isTerrasplankenProduct(product)
+              ? "composiet-vlonderplanken"
+              : fromType
+                ? fromType
+                : product.category;
   return categoryForBrand(resolved, product.brandSlug);
 }
 

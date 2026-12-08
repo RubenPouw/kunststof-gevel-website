@@ -325,6 +325,14 @@ export const categoryStories: Record<CategorySlug, CategoryStory> = {
       { href: "/contact", label: "Contact" },
     ],
   },
+  "composiet-vlonderplanken": {
+    slug: "composiet-vlonderplanken",
+    metaTitle: categoryPageSeo["composiet-vlonderplanken"].title,
+    description: categoryPageSeo["composiet-vlonderplanken"].description,
+    sections: [],
+    faqs: [],
+    links: [],
+  },
 };
 
 export async function categoryRouteMetadata(slug: CategorySlug): Promise<Metadata> {

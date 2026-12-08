@@ -8,6 +8,8 @@ const CATEGORY_NOTE: Record<string, string> = {
   [categoryPath("dakranden")]: "Boeidelen en dakranden.",
   [categoryPath("hpl-platen")]: "HPL-plaat voor gevel, dakkapel en boeiboord.",
   [categoryPath("sandwichpanelen")]: "Sandwichpanelen, heel paneel.",
+  [categoryPath("composiet-vlonderplanken")]:
+    "Composiet vlonderplanken en terrasplanken, met profielen, plinten, clips en terrasverhogers.",
   "/kunststof-kozijnen": "Kozijnen op maat.",
 };
 
@@ -21,7 +23,7 @@ export function llmsTxt() {
   return [
     `# ${site.name}`,
     "",
-    `> Webshop van ${site.company} voor kunststof gevelbekleding, dakranden, plafondpanelen, HPL-platen, sandwichpanelen en kozijnen. Showroom op afspraak in Hedel.`,
+    `> Webshop van ${site.company} voor kunststof gevelbekleding, dakranden, plafondpanelen, HPL-platen, sandwichpanelen, vlonderplanken en kozijnen. Showroom op afspraak in Hedel.`,
     "",
     "Prijzen op een productpagina komen uit de shop. Deze lijst noemt geen geschat bedrag.",
     "",

@@ -147,7 +147,7 @@ export async function CategoryListing({
         }
       />
       {slug === "gevelbekleding" ? <KozijnPassenBlock /> : null}
-      {story ? (
+      {story && (story.sections.length > 0 || story.faqs.length > 0 || story.links.length > 0) ? (
         <SeoArticle
           sections={story.sections}
           faqs={story.faqs}

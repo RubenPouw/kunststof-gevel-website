@@ -93,6 +93,16 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
     previousSlugs: [],
     direct: true,
   },
+  "composiet-vlonderplanken": {
+    id: "composiet-vlonderplanken",
+    slug: "composiet-vlonderplanken",
+    title: "Composiet vlonderplanken en terrasplanken",
+    h1: "Composiet vlonderplanken en toebehoren",
+    description:
+      "Composiet terrasplanken van Twinson en ThomDeck, met profielen, plinten, clips en terrasverhogers. Splintervrij en onderhoudsarm. Bestel direct online.",
+    previousSlugs: [],
+    direct: true,
+  },
 };
 
 /** Pages that are not a catalog id, but share this file so Ahrefs copy stays in one commit. */
