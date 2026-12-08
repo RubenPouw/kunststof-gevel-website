@@ -59,8 +59,10 @@ test("a sandwich panel is the title, not the shared Shopify tag", () => {
 test("sandwichpanelen have their own page, menu item and short Dutch copy", () => {
   assert.equal(categoryPath("sandwichpanelen"), "/sandwichpanelen");
   assert.equal(categoryPageSeo.sandwichpanelen.h1, "Sandwichpanelen");
-  assert.equal(productNav.at(-1)?.href, "/sandwichpanelen");
-  assert.equal(productNav.at(-1)?.label, "Sandwichpanelen");
+  const sandwichIndex = productNav.findIndex((item) => item.href === "/sandwichpanelen");
+  assert.equal(productNav[sandwichIndex]?.label, "Sandwichpanelen");
+  assert.equal(productNav[sandwichIndex + 1]?.href, "/merken/unipanel");
+  assert.equal(productNav[sandwichIndex + 1]?.label, "Unipanel bouwpaneel");
 
   const story = getCategoryStory("sandwichpanelen");
   assert.ok(story);
