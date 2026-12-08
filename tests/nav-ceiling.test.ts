@@ -12,7 +12,14 @@ import type { Product } from "../src/lib/catalog/types.ts";
 import { GROUPS } from "../src/lib/kozijnen/layouts.ts";
 import { activeNavHref, kozijnNav, milinAfwerkCrumb, productNav, shopNav } from "../src/lib/site.ts";
 
-const PRODUCT_HREFS = ["/gevelbekleding", "/plafondpanelen", "/boeidelen", "/hpl-plaat", "/sandwichpanelen"];
+const PRODUCT_HREFS = [
+  "/gevelbekleding",
+  "/plafondpanelen",
+  "/boeidelen",
+  "/hpl-plaat",
+  "/sandwichpanelen",
+  "/composiet-vlonderplanken",
+];
 const KOZIJN_HREFS = [
   "/kunststof-kozijnen",
   "/kunststof-kozijnen/ramen",
@@ -52,7 +59,8 @@ test("categories sit under Producten and kozijnen has its own menu", () => {
   assert.equal(productNav[2]?.label, "Dakranden");
   assert.equal(productNav[3]?.label, "HPL platen");
   assert.equal(productNav[4]?.label, "Sandwichpanelen");
-  assert.equal(productNav.at(-1)?.label, "Sandwichpanelen");
+  assert.equal(productNav[5]?.label, "Vlonderplanken");
+  assert.equal(productNav.at(-1)?.label, "Vlonderplanken");
   assert.equal(productNav.some((item) => item.href === "/montage"), false);
 });
 

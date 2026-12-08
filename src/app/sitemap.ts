@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/zierer-steenstrips",
     categoryPath("hpl-platen"),
     categoryPath("sandwichpanelen"),
+    categoryPath("composiet-vlonderplanken"),
     categoryPath("dakranden"),
     pageSeo.boeiKeralit.path,
     pageSeo.boeiVinyplus.path,
