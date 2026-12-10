@@ -44,8 +44,8 @@ test("homepage document title is absolute and does not pick up the site template
 
 test("homepage hero has one h1 and keeps the slogan as a subtitle", () => {
   assert.equal(hero.heading, HOME_H1);
-  assert.equal(hero.title, "Nooit meer schilderen.");
-  assert.equal(hero.subtitle, "Vervang hout door kunststof.");
+  assert.equal(hero.title, "Kunststof gevelbekleding die je nooit meer hoeft te schilderen.");
+  assert.equal(hero.subtitle, "Merken, kleuren en montage door ons op één plek.");
 
   const html = renderToStaticMarkup(createElement(HomeHeroCopy));
   const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
@@ -54,13 +54,16 @@ test("homepage hero has one h1 and keeps the slogan as a subtitle", () => {
   assert.equal(h1Text, HOME_H1);
   assert.equal(h1Text.includes("Nooit meer schilderen"), false);
 
-  const subtitle = html.match(/<p\b[^>]*>([\s\S]*?Nooit meer schilderen\.[\s\S]*?)<\/p>/);
+  const subtitle = html.match(/<p\b[^>]*>([\s\S]*?nooit meer hoeft te schilderen\.[\s\S]*?)<\/p>/);
   assert.ok(subtitle);
   const subtitleText = (subtitle?.[1] ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  assert.equal(subtitleText, "Nooit meer schilderen. Vervang hout door kunststof.");
+  assert.equal(
+    subtitleText,
+    "Kunststof gevelbekleding die je nooit meer hoeft te schilderen. Merken, kleuren en montage door ons op één plek.",
+  );
   assert.match(subtitle?.[0] ?? "", /<span\b/);
   const headings = [...html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)];
-  assert.equal(headings.some((match) => (match[1] ?? "").includes("Nooit meer schilderen")), false);
+  assert.equal(headings.some((match) => (match[1] ?? "").includes("nooit meer hoeft te schilderen")), false);
 
   const visible = [hero.heading, hero.title, hero.subtitle, hero.body].join("\n");
   assert.equal(visible.includes("—"), false);

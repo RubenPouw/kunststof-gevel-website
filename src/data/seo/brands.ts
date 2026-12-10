@@ -144,8 +144,8 @@ export const brandStories: BrandStory[] = [
       {
         heading: "Potdeksel en rabat",
         paragraphs: [
+          "Eurotexx is een van de merken binnen onze [kunststof gevelbekleding](/).",
           "Potdeksel geeft een overlap die lijkt op klassiek hout. Dubbel rabat dekt breder per paneel en is daarmee vlotter te zetten op een lange wand. Beide horen bij dezelfde kleurfamilie, zodat hoeken en dagkanten niet afwijken.",
-          "Eurotexx hoort bij ons assortiment [kunststof gevelbekleding](/), naast Keralit en VinyPlus.",
           "Het tweedelige eindprofiel sluit de zijkant af. Bestel het in de kleur van het paneel, niet in een benaderende RAL van een ander merk.",
         ],
       },
@@ -177,6 +177,7 @@ export const brandStories: BrandStory[] = [
       {
         heading: "Breed paneel",
         paragraphs: [
+          "Kerrafront is een van de merken binnen onze [kunststof gevelbekleding](/).",
           "Een werkende breedte rond de 300 mm dekt een wand in minder lagen dan een smalle sponning. Het beeld is rustiger. Op een topgevel met veel schuine kanten zaagt u meer, en dat zit in het snijverlies van de calculator.",
           "Uni-kleuren en steenkleuren lopen naast elkaar. Een steenkleur vraagt een staal: op een foto valt de nerf vlakker uit dan op de gevel.",
         ],

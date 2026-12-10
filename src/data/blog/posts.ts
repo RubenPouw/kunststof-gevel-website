@@ -226,16 +226,18 @@ const corePosts: BlogPost[] = [
   },
   {
     slug: "wat-kost-kunststof-gevelbekleding",
-    title: "Wat kost kunststof gevelbekleding per m²?",
+    title: "Gevelbekleding kosten per m²: waar hangt de prijs van af?",
+    documentTitle: "Gevelbekleding kosten per m²: waar hangt de prijs van af?",
+    h1: "Kunststof gevelbekleding prijzen: waar hangt de prijs van af?",
     description:
-      "Richtprijzen voor kunststof gevelbekleding: materiaal, montage en wat de prijs opdrijft. Indicatie, geen vaste offerte.",
+      "Kunststof gevelbekleding prijzen hangen af van profiel, kleur en merk. Hier lees je waar de kosten per m² van afhangen. Indicatie, geen vaste offerte.",
     date: "2026-09-29",
     kicker: "Prijs",
     sections: [
       {
         heading: "De bandbreedte",
         paragraphs: [
-          "Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+          "Kunststof gevelbekleding prijzen hangen af van het profiel, de kleur en het merk. Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "Een rechte zijgevel zonder veel hoeken zit onderin. Een woning met topgevels, veel dagkanten en een dakrand erbij zit bovenin. Kleur en merk schuiven de paneelprijs; de achterconstructie schuift de montage.",
         ],
       },
@@ -250,6 +252,7 @@ const corePosts: BlogPost[] = [
         heading: "Hoe u een vaste prijs krijgt",
         paragraphs: [
           "Stuur het oppervlak, de plaats en een paar foto’s via het offerteformulier. Op werkdagen reageren wij binnen 24 uur. De vaste prijs volgt als de opname of de foto’s de hoeken en de ondergrond laten zien.",
+          "De showroom in Hedel is op afspraak. Bekijk ondertussen het aanbod [kunststof gevelbekleding](/).",
         ],
       },
     ],
@@ -267,16 +270,18 @@ const corePosts: BlogPost[] = [
   },
   {
     slug: "keralit-of-vinyplus",
-    title: "Keralit of VinyPlus: welk paneel kiest u?",
+    title: "Keralit of een ander merk? Zo kies je goed",
+    documentTitle: "Keralit of een ander merk? Zo kies je goed",
+    h1: "Keralit of VinyPlus: zo kies je goed",
     description:
-      "Het verschil tussen Keralit en VinyPlus: stijfheid, structuur, prijs en wanneer een staal de knoop doorhakt.",
+      "Keralit of VinyPlus: het verschil in stijfheid, structuur en prijs, en wanneer een staal de knoop doorhakt.",
     date: "2026-09-29",
     kicker: "Merken",
     sections: [
       {
         heading: "Twee systemen, één soort garantie",
         paragraphs: [
-          "Keralit is een stijf paneel met een fijne houtstructuur. VinyPlus is volschuim, met een geborstelde huid en een V-naad. Beide voeren wij met 10 jaar garantie op kleur en vorm bij montage volgens voorschrift.",
+          "Keralit is een stijf paneel met een fijne houtstructuur. VinyPlus is volschuim, met een geborstelde huid en een V-naad. Beide voeren wij met 10 jaar garantie op kleur en vorm bij montage volgens voorschrift. Keralit is in Nederland een van de bekendste merken in [kunststof gevelbekleding](/).",
           "De keuze is geen kwaliteitsladder. Het is een vraag over het beeld en over hoe strak de ondergrond is.",
         ],
       },

@@ -112,13 +112,13 @@ test("reviewed titles and metas stay within the character limits", () => {
   const bankStory = getLandingStory("kunststof-vensterbank");
   assert.ok(bankStory);
   assert.equal(bankStory.description, bankMeta);
-  expectLength("vensterbank meta", bankMeta, 166);
+  expectLength("vensterbank meta", bankMeta, 170);
   assert.match(bankMeta, /^Kunststof vensterbank voor binnen/);
   assert.match(bankMeta, /overzet vensterbank kunststof/);
   assert.equal(/\bbuiten\b/i.test(bankMeta), false);
   assert.equal(
     bankMeta,
-    "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
+    "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. De overzet van 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
   );
 
   const hplMeta = categoryPageSeo["hpl-platen"].description;

@@ -163,7 +163,7 @@ export const plafondPosts: BlogPost[] = [
       },
       {
         q: "Hoe snel heb ik de panelen?",
-        a: "Uit voorraad leveren we binnen maximaal 4 werkdagen.",
+        a: "Uit voorraad leveren we binnen maximaal 3 werkdagen.",
       },
     ],
     links: [
@@ -337,7 +337,7 @@ export const plafondPosts: BlogPost[] = [
       },
       {
         q: "Hoe snel heb ik de panelen?",
-        a: "Uit voorraad leveren we binnen maximaal 4 werkdagen.",
+        a: "Uit voorraad leveren we binnen maximaal 3 werkdagen.",
       },
     ],
     links: [

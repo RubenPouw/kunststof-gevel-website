@@ -573,10 +573,11 @@ export const incomingPosts: BlogPost[] = [
   },
   {
     slug: "kunststof-gevelbekleding-kiezen",
-    title: "Kunststof gevelbekleding kiezen: 7 punten checklist",
-    h1: "Kunststof gevelbekleding kiezen: checklist voor de juiste keuze",
+    title: "Gevelbekleding kiezen: 7 punten checklist",
+    documentTitle: "Gevelbekleding kiezen: 7 punten checklist",
+    h1: "Gevelbekleding kiezen: 7 punten checklist",
     description:
-      "Kunststof gevelbekleding kiezen? Met deze checklist kies je het juiste paneel: type, kleur, dikte, merken en montage. Plus de fouten die je voorkomt.",
+      "Gevelbekleding kiezen? Met deze checklist kies je het juiste paneel: type, kleur, dikte, merken en montage. Plus de fouten die je voorkomt.",
     date: "2026-11-07",
     kicker: "Kiezen",
     image: {
@@ -590,7 +591,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "1. Bepaal eerst het doel van je gevel",
         paragraphs: [
           "Begin niet bij de kleur. Begin bij wat de gevel moet doen. Wil je vooral stoppen met schilderen? Zoek je een strakke renovatie over bestaand metselwerk? Of wil je isolatie meenemen? Dat bepaalt welk systeem je nodig hebt.",
-          "Op [kunststof gevelbekleding](/gevelbekleding) zie je welke richting bij je project past. Twijfel je tussen zelf doen en laten monteren, noteer dat meteen. Dat beïnvloedt welke merken en profielen het handigst zijn.",
+          "Op het [overzicht van gevelpanelen](/gevelbekleding) zie je welke richting bij je project past. Twijfel je tussen zelf doen en laten monteren, noteer dat meteen. Dat beïnvloedt welke merken en profielen het handigst zijn.",
         ],
         list: {
           items: [
@@ -705,6 +706,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Klaar om te kiezen?",
         paragraphs: [
           "Stuur je gevelmaten, het aantal ramen en hoeken en de kleur die je overweegt. Wij zetten er een complete materiaallijst tegenover, desgewenst met montage door Cavemen. Liever eerst voelen? De showroom in Hedel is op afspraak, of vraag stalen aan via [contact](/contact).",
+          "Bekijk het aanbod [kunststof gevelbekleding](/).",
         ],
       },
     ],

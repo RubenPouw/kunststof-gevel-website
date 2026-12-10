@@ -74,7 +74,7 @@ test("only the pillar is added to menu, footer and the homepage card", () => {
   assert.equal(card.title, "kunststof kozijnen en gevelbekleding");
   assert.equal(homeGuides.filter((guide) => guide.href === "/gevel-en-kozijnen-renoveren").length, 1);
   assert.equal(hero.heading, "Kunststof gevelbekleding, dakranden en vensterbanken");
-  assert.equal(hero.title, "Nooit meer schilderen.");
+  assert.equal(hero.title, "Kunststof gevelbekleding die je nooit meer hoeft te schilderen.");
   assert.equal(homeTitle, "Kunststof gevelbekleding kopen | Kunststof-gevel.nl");
   const meta = homePageMetadata();
   assert.deepEqual(meta.title, { absolute: homeTitle });

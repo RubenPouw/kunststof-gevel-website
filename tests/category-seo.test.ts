@@ -11,8 +11,8 @@ test("category slug, title, h1 and description live in one file", () => {
   const seo = categoryPageSeo.vensterbanken;
   assert.equal(seo.slug, "kunststof-vensterbank");
   assert.equal(categoryPath("vensterbanken"), "/kunststof-vensterbank");
-  assert.equal(seo.title, "Kunststof vensterbank | Overzet vensterbank voor binnen");
-  assert.equal(seo.h1, "Kunststof vensterbank en overzet vensterbank voor binnen");
+  assert.equal(seo.title, "Kunststof vensterbank binnen | Overzet vensterbank");
+  assert.equal(seo.h1, "Kunststof vensterbank voor binnen, ook als overzet vensterbank");
   assert.equal(pageSeo.boeiKeralit.h1, "Keralit boeideel en dakranden");
   const meta = categoryMetadata("vensterbanken");
   const title = meta.title;

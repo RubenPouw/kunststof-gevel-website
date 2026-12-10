@@ -35,7 +35,7 @@ export function llmsTxt() {
     "",
     item(
       "/blog/wat-kost-kunststof-gevelbekleding",
-      "Wat kost kunststof gevelbekleding per m²",
+      "Gevelbekleding kosten per m²: waar hangt de prijs van af?",
       "Uitleg van de prijs per m² en de prijs per lengte.",
     ),
     "",
