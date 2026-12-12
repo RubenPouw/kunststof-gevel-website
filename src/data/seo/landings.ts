@@ -57,7 +57,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     description:
       "Keralit gevelbekleding (kunststof Keralit): sponning 143, 167, 190 mm en potdeksel 177 mm, plus profielen. Gratis kleurstaal, op voorraad in max. 3 werkdagen.",
     intro:
-      "Keralit gevelbekleding, ook gezocht als kunststof Keralit, bestel je bij ons als Keralit planken van 600 cm, met de prijs direct bij elk paneel. Kies uit vier modellen: sponning 143, 167 of 190 mm en potdeksel 177 mm, in tientallen kleuren. Alle montageprofielen, schroeven en reiniger bestel je in dezelfde order. Vraag eerst gratis een kleurstaal aan. Op voorraad heb je het binnen max. 3 werkdagen in huis. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+      "Keralit gevelbekleding geeft je gevel de uitstraling van hout, zonder schilderwerk of houtrot. Kies uit Keralit sponning 143, 167 en 190 mm of potdeksel 177 mm, in tientallen kleuren en met 10 jaar garantie. Bij ons bestel je het complete systeem: panelen, montageprofielen, schroeven en reiniger in één bestelling. Op voorraad leveren we in max. 3 werkdagen. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
     sampleHref: "/staalaanvraag?groep=gevel",
     sections: [
       {
@@ -84,14 +84,14 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
         heading: "Profielen voor een strakke afwerking",
         paragraphs: [
           "Je begint met een startprofiel met ventilatie van 22 of 50 mm. Hoeken werk je af met inwendige en uitwendige hoekprofielen, de bovenkant met een eindprofiel. Monteer je verticaal, dan gebruik je het Keralit omrandingsprofiel als onderrand. Het profiel is 4 meter lang en heeft stansgaten, zodat er geen water in blijft staan.",
-          "Maak de gevel af met een dakrand in dezelfde stijl bij de Keralit boeidelen.",
+          "De bijpassende dakrand staat bij de [Keralit boeidelen](/boeidelen/keralit).",
         ],
       },
       {
         heading: "Kleur kiezen en bestellen",
         paragraphs: [
           `Keralit is er in tientallen kleuren, van houtnerf zoals natuur eiken en vergrijsd ceder tot RAL-kleuren zoals antraciet (RAL 7016). Twijfel je? Vraag een gratis kleurstaal aan. Op de kunststof zit 10 jaar garantie. Producten op voorraad heb je binnen max. 3 werkdagen in huis en vanaf ${euroPlain(FREE_SHIPPING_FROM)} is de verzending gratis. Groot project? Vraag een offerte aan.`,
-          "Keralit is een van onze merken [kunststof gevelbekleding](/), naast VinyPlus en Eurotexx.",
+          "Maak je gevel af met een dakrand in dezelfde stijl: bekijk onze [Keralit dakranden en boeidelen](/boeidelen/keralit), of ga terug naar alle [kunststof gevelbekleding](/).",
         ],
       },
     ],
@@ -211,10 +211,9 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     kicker: "Vensterbank",
     title: categoryPageSeo.vensterbanken.h1,
     metaTitle: categoryPageSeo.vensterbanken.title,
-    description:
-      "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
+    description: categoryPageSeo.vensterbanken.description,
     intro:
-      "Zoek je een kunststof vensterbank voor binnen? Op deze pagina vind je overzet vensterbank kunststof van Milinboard, plus vaste kunststof vensterbanken en eindkappen. Met een overzet vensterbank kunststof werk je de oude bank af zonder breekwerk. De uitvoering van 380 mm plaats je direct over de bestaande bank en werk je af met eindkappen. Dit product is bij ons bedoeld voor binnen, niet als buitenbank. Op voorraad leveren we in max. 3 werkdagen.",
+      "Een kunststof vensterbank voor binnen is onderhoudsarm, waterbestendig en krasvast. Met een overzet vensterbank werk je je oude vensterbank af zonder breekwerk: je plaatst hem over de bestaande bank en werkt de zijkanten af met eindkappen. De overzet vensterbank is 380 mm diep, verkrijgbaar in wit of crème en je monteert hem in ongeveer een dagdeel. Onze vensterbanken zijn bedoeld voor binnen.",
     sampleHref: "/staalaanvraag?groep=vensterbank",
     sections: [
       {
@@ -268,7 +267,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       },
       {
         q: "Kan ik een overzet vensterbank zelf monteren, en hoe meet ik hem?",
-        a: "Ja, binnen monteren kan in ongeveer een dagdeel. Meet de lengte op drie punten en bestel op de langste maat. Meet de diepte inclusief de neus, zodat de bank de oude rand dekt. Werk de zijkanten af met eindkappen. Lijm alleen op een schone, droge en stevige oude bank. De stappen staan in [overzet vensterbank meten en monteren](/blog/overzet-vensterbank-meten).",
+        a: "Ja, meet de lengte op drie plekken, maak de oude bank schoon en droog, pas de vensterbank eerst droog, zaag hem op maat en zet hem vast met een lijm die geschikt is voor kunststof. Reken op ongeveer een dagdeel. Let op: onze overzet vensterbanken zijn bedoeld voor binnen, niet als buitenbank. Is de oude bank rot, hol of sterk scheef, kies dan een vaste kunststof vensterbank. Liever laten plaatsen? Kies dan montage door ons en vraag een offerte aan.",
       },
     ],
     links: [

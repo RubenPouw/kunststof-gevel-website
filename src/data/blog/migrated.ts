@@ -16,6 +16,7 @@ export const migratedPosts: BlogPost[] = [
         heading: "Een warme nerf, geen gebeitst hout",
         paragraphs: [
           "Turners eiken is een folie met een lichte, warme nerf. Op een scherm oogt die geler dan op de gevel. Naast grijs metselwerk valt de kleur stiller uit dan naast een witte boei.",
+          "Wil je meer keuze in houtlook? Bekijk dan onze [kunststof gevelbekleding](/) in andere kleuren en merken.",
           "Het paneel blijft VinyPlus: volschuim, met de bijbehorende aluminium hulpstukken. De kleur verandert de montage niet.",
         ],
       },
@@ -49,6 +50,7 @@ export const migratedPosts: BlogPost[] = [
         heading: "Minder naden op dezelfde gevel",
         paragraphs: [
           "167 mm is de werkende breedte. Op een gevel van drie meter hoog zitten er minder horizontale naden in dan bij een deel van 143 mm. Het beeld is rustiger, de montage telt minder lengtes.",
+          "Het 167 mm paneel is onderdeel van ons complete assortiment [Keralit gevelbekleding](/keralit-gevelbekleding), naast alle andere [kunststof gevelbekleding](/) op onze homepage.",
           "Het blijft een Keralit sponningdeel: stijf, met een fijne nerf, en met de Keralit start-, hoek- en eindprofielen. Die profielen zitten niet in de paneelprijs.",
         ],
       },
@@ -216,6 +218,7 @@ export const migratedPosts: BlogPost[] = [
         heading: "Een brede dekking",
         paragraphs: [
           "Quattro is een breed VinyPlus paneel, rond 299 mm werkend. U dekt een vlak met minder naden dan met een rabat van 150 mm. Het beeld is vlakker. De kleur en de nerf kiest u in de variant, niet als los artikel.",
+          "Of je nu bezig bent met een renovatie, een nieuwbouwproject of gewoon een upgrade van je bestaande gevel, bekijk dan onze [kunststof gevelbekleding](/) van Keralit, VinyPlus en Eurotexx.",
           "Hulpstukken blijven van hetzelfde merk: start, buitenhoek, eind en verbinding. Een profiel van een ander merk past niet op de neus.",
         ],
       },

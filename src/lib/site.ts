@@ -69,7 +69,7 @@ export const homeDescription =
   "Kunststof gevelbekleding van Keralit, VinyPlus en Eurotexx. Gratis kleurstaal, 10 jaar garantie, levering in max. 3 werkdagen. Bekijk alle gevelpanelen.";
 
 export const homeSeoText =
-  "Kunststof gevelbekleding is onderhoudsarm, kleurvast en gaat tientallen jaren mee zonder schilderen. Je vindt hier gevelpanelen, profielen en afwerking van Keralit, VinyPlus en Eurotexx, met advies dat past bij jouw gevel. Bekijk alle gevelpanelen per merk, of vergelijk Keralit en VinyPlus. Producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Eerst de kleur zien? Vraag een gratis kleurstaal aan.";
+  "Kunststof gevelbekleding hoef je nooit meer te schilderen. Bij ons bestel je het complete systeem: panelen, profielen en afwerking van Keralit, VinyPlus, Eurotexx en meer. Op het kunststof zit 10 jaar garantie en producten op voorraad leveren we in max. 3 werkdagen. Liever laten plaatsen? Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat. Vraag eerst een gratis kleurstaal aan als je de kleur wilt zien.";
 
 export function homePageMetadata(): Metadata {
   return {
@@ -89,8 +89,8 @@ export function homePageMetadata(): Metadata {
 export const hero = {
   kicker: "Kunststof gevelbekleding · Keralit · VinyPlus · Eurotexx",
   heading: "Kunststof gevelbekleding, dakranden en vensterbanken",
-  title: "Nooit meer schilderen.",
-  subtitle: "Vervang hout door kunststof.",
+  title: "Kunststof gevelbekleding die je nooit meer hoeft te schilderen.",
+  subtitle: "Merken, kleuren en montage door ons op één plek.",
   body: "Kunststof gevelbekleding, dakranden en kozijnafwerking. Showroom op afspraak in Hedel. Zelf monteren of montage via een offerte.",
   cta: "Bekijk voorraad",
   samples: "Kies gratis kleurstalen",

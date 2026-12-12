@@ -57,10 +57,10 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
   vensterbanken: {
     id: "vensterbanken",
     slug: "kunststof-vensterbank",
-    title: "Kunststof vensterbank | Overzet vensterbank voor binnen",
-    h1: "Kunststof vensterbank en overzet vensterbank voor binnen",
+    title: "Kunststof vensterbank binnen | Overzet vensterbank",
+    h1: "Kunststof vensterbank voor binnen, ook als overzet vensterbank",
     description:
-      "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. Milinboard 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
+      "Kunststof vensterbank voor binnen, ook als overzet vensterbank kunststof. De overzet van 380 mm schuif je over de oude bank, met eindkappen. Levering in max. 3 werkdagen.",
     previousSlugs: ["vensterbanken"],
     direct: true,
   },
@@ -120,8 +120,8 @@ export const pageSeo = {
   },
   keralit: {
     path: "/keralit-gevelbekleding",
-    title: "Keralit gevelbekleding kopen | Planken, panelen, profielen",
-    h1: "Keralit gevelbekleding",
+    title: "Keralit gevelbekleding kopen | Sponning en potdeksel",
+    h1: "Keralit gevelbekleding kopen",
   },
   rabatdelen: {
     path: "/rabatdelen",
