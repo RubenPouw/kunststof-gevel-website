@@ -118,7 +118,7 @@ export function AreaCalculator({
             onClick={() => order.ok && onOrder(order.panels)}
             className={cn(buttonVariants({ variant: "primary", size: "sm" }))}
           >
-            Zet {order.ok ? order.panels : ""} panelen in bestelling
+            Zet {order.ok ? order.panels : ""} panelen in winkelwagen
           </button>
           <button
             type="button"

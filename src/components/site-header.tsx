@@ -287,7 +287,7 @@ export function SiteHeader() {
               (pathname === "/staalaanvraag" || pathname.startsWith("/staalaanvraag/")) &&
                 "bg-kg-signal text-kg-navy hover:bg-kg-signal hover:text-kg-navy",
             )}
-            aria-label={`Gratis Samples ${sampleCount} van ${SAMPLE_LIMIT}`}
+            aria-label={`Gratis stalen ${sampleCount} van ${SAMPLE_LIMIT}`}
           >
             <span className="flex pl-1">
               {trayDots.map((hex, index) => (
@@ -298,7 +298,7 @@ export function SiteHeader() {
                 />
               ))}
             </span>
-            <span className="hidden xl:inline">Gratis Samples</span> <span className="font-mono">{sampleCount}/4</span>
+            <span className="hidden xl:inline">Gratis stalen</span> <span className="font-mono">{sampleCount}/4</span>
           </Link>
           <Link
             href={accountHref}
@@ -448,7 +448,7 @@ export function SiteHeader() {
                 (pathname === "/staalaanvraag" || pathname.startsWith("/staalaanvraag/")) && "bg-kg-signal text-kg-navy",
               )}
             >
-              Gratis Samples {sampleCount}/{SAMPLE_LIMIT}
+              Gratis stalen {sampleCount}/{SAMPLE_LIMIT}
             </Link>
             <Link
               href={accountHref}

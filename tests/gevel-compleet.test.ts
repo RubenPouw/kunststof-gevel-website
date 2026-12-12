@@ -243,7 +243,7 @@ test("the landing stays indexable and the copy keeps the house rules", async () 
   assert.equal(blob.includes("–"), false);
   assert.equal(/\bEko\b/.test(blob), false);
   assert.equal(blob.includes(site.phone), true);
-  assert.equal(blob.includes(site.mobileDisplay), true);
+  assert.equal(blob.includes(`${site.phone} of ${site.mobileDisplay}`), false);
   assert.equal(blob.includes("085"), false);
   const entries = await sitemap();
   assert.equal(entries.some((entry) => entry.url === "https://www.kunststof-gevel.nl/gevel-compleet"), true);

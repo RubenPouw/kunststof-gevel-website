@@ -1,4 +1,5 @@
 import { sendAdsConversion } from "./ads";
+import type { EcommerceItem } from "./ecommerce-item";
 import { isAdsConversion, isEventName, sanitizeParams, type EventName, type EventParams } from "./events";
 import { sendGa4 } from "./ga4";
 import { newClientId, type ClickIds } from "./identity";
@@ -9,6 +10,7 @@ export type TrackContext = ClickIds & {
   email?: string;
   phone?: string;
   orderId?: string;
+  items?: EcommerceItem[];
 };
 
 /**
@@ -29,7 +31,7 @@ export async function trackServerEvent(
   try {
     let forwarded = false;
     if (env.TRACKING_GA4_ACTIEF === "true") {
-      const ga = await sendGa4(clientId, name as EventName, clean, env, fetchImpl);
+      const ga = await sendGa4(clientId, name as EventName, clean, env, fetchImpl, ctx.items);
       if (ga.sent) forwarded = true;
     }
     if (env.TRACKING_ADS_ACTIEF === "true" && isAdsConversion(name)) {

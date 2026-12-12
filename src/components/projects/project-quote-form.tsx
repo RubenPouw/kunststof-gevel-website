@@ -280,9 +280,7 @@ function Thanks({ tracked, reference }: { tracked: boolean; reference: string })
         ) : null}
       </p>
       <p className="mt-4 text-[15px]">
-        Liever bellen? <a href={site.phoneHref}>{site.phone}</a>
-        {" of WhatsApp "}
-        <a href={site.whatsapp}>{site.mobileDisplay}</a>.
+        Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
       </p>
     </div>
   );

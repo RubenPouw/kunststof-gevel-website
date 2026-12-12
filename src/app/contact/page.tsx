@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Bel ${site.phone}, app ${site.mobileDisplay} of mail ${site.email}. Showroom op afspraak in Hedel.`,
+  description: `Bel ${site.phone} of mail ${site.email}. Showroom op afspraak in Hedel.`,
   alternates: { canonical: "/contact" },
 };
 
@@ -29,7 +29,6 @@ export default function ContactPage() {
         >
           <p className="text-[13px] text-[var(--color-text-muted)]">Telefoon</p>
           <p className="mt-1 font-heading text-[22px] font-semibold">{site.phone}</p>
-          <p className="text-[13px] text-[var(--color-text-muted)]">WhatsApp {site.mobileDisplay}</p>
         </a>
         <a
           href={site.emailHref}

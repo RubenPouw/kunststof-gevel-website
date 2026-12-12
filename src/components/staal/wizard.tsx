@@ -418,7 +418,7 @@ export function StaalWizard({
           <div className="h-full bg-kg-navy" style={{ width: "100%" }} />
         </div>
         <h1 className="text-[28px] leading-tight font-medium">Bedankt!</h1>
-        <p className="mt-4">Je staal wordt binnen een dag verstuurd.</p>
+        <p className="mt-4">Je staal wordt binnen 3 werkdagen verstuurd.</p>
         <p className="mt-2">We sturen je ook direct een mail met bevestiging.</p>
         {done.reference && done.reference !== "SKIP" ? (
           <p className="mt-4 font-mono text-[13px] text-kg-text-2">Referentie {done.reference}</p>
@@ -604,7 +604,7 @@ export function StaalWizard({
 
           {current.type === "empty" ? (
             <p className="mt-6 text-[15px]">
-              Voor {current.label} staan er nu geen stalen in de catalogus. Bel <a href={site.phoneHref}>{site.phone}</a> of WhatsApp <a href={site.mobileHref}>{site.mobileDisplay}</a>.
+              Voor {current.label} staan er nu geen stalen in de catalogus. Bel <a href={site.phoneHref}>{site.phone}</a>.
             </p>
           ) : null}
 

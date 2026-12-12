@@ -114,6 +114,7 @@ export async function CategoryListing({
   const all = omitUnipanel ? withoutUnipanel(loaded) : loaded;
   const listingFilters = withoutExcludedCategoryBrand(slug, filters);
   const view = prepareListing(all, listingFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
+  const stream = slug === "gevelbekleding";
 
   return (
     <>
@@ -122,7 +123,9 @@ export async function CategoryListing({
         kicker="Assortiment"
         title={h1}
         intro={intro}
-        cards={view.cards}
+        cards={stream ? [] : view.cards}
+        streamInitial={stream}
+        crawlLinks={stream ? view.cards.map((card) => ({ href: `/producten/${card.slug}`, name: card.name })) : []}
         total={view.total}
         totalUnfiltered={view.totalUnfiltered}
         facets={view.facets}

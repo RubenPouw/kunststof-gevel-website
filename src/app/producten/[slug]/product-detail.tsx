@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
-import { GoogleReviewInline } from "@/components/reviews/google-line";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
+import { useVatMode } from "@/components/brand/vat-provider";
 import { AdviceBlock } from "@/components/catalog/advice-block";
 import { CompleteFacade } from "@/components/catalog/complete-facade";
 import { ForgetDrawer } from "@/components/catalog/forget-drawer";
@@ -29,9 +29,9 @@ import { getDefaultVariant, productHasPrice, profileRole } from "@/lib/catalog/h
 import type { Product, ProductVariant } from "@/lib/catalog/types";
 import { colourOptionText } from "@/lib/catalog/colours";
 import type { HeroAsidePhoto } from "@/lib/catalog/hero-aside";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
+import { trackEcommerce } from "@/lib/tracking/ecommerce";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
-import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
+import { exclVat, formatLengthMm } from "@/lib/format";
 import { confirmedLeadTimeWeeks, deliveryIndication, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
@@ -76,6 +76,7 @@ export function ProductDetail({
   initialColor,
   asidePhoto = null,
   brandLogo,
+  reviews,
 }: {
   product: Product;
   related: Product[];
@@ -89,8 +90,11 @@ export function ProductDetail({
   /** Real panel photo used only when this article has no Shopify image. */
   asidePhoto?: HeroAsidePhoto | null;
   brandLogo?: string;
+  reviews?: { google: string; googleHref: string; webwinkelkeur?: string; webwinkelkeurHref?: string };
 }) {
   const router = useRouter();
+  const vatMode = useVatMode();
+  const viewed = useRef("");
   const fallback = getDefaultVariant(product);
   const lengths = uniqueLengths(product).filter((value) => isRealListedLength(value));
   const showLength = lengths.length > 1;
@@ -145,6 +149,25 @@ export function ProductDetail({
     hex: selected.hex,
     ral: selected.ral,
   };
+
+  useEffect(() => {
+    if (!canBuy) return;
+    const key = `${product.slug}:${selected.sku}`;
+    if (viewed.current === key) return;
+    viewed.current = key;
+    trackEcommerce("view_item", {
+      value: selected.price,
+      items: [
+        {
+          item_id: selected.sku,
+          item_name: product.name,
+          item_brand: product.brand,
+          price: selected.price,
+          quantity: 1,
+        },
+      ],
+    });
+  }, [canBuy, product.brand, product.name, product.slug, selected.price, selected.sku]);
 
   function onAdd(count = qty, goCart = true) {
     if (!canBuy) return;
@@ -284,46 +307,60 @@ export function ProductDetail({
             Art. {skuShort} · {product.brand}
           </p>
           <h1 className="display-pdp">{heading ?? product.name}</h1>
+          {reviews ? (
+            <p className="font-mono text-[13px] text-kg-text-2">
+              <a href={reviews.googleHref}>{reviews.google}</a>
+              {reviews.webwinkelkeur ? (
+                <>
+                  {", "}
+                  {reviews.webwinkelkeurHref ? (
+                    <a href={reviews.webwinkelkeurHref}>{reviews.webwinkelkeur}</a>
+                  ) : (
+                    reviews.webwinkelkeur
+                  )}
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {product.slug === "vinyplus-rondkantpaneel-150-mm" || product.slug === "vinyplus-rondkantpaneel-150" ? (
             <p className="text-[15px]">
               <Link href="/merken/vinyplus">Alle VinyPlus gevelbekleding</Link>
             </p>
           ) : null}
 
-          <dl className="grid grid-cols-2 gap-x-4 border-y border-kg-lijn py-3 font-mono text-[14px]">
-            {specs.map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-3 py-1">
-                <dt className="text-kg-text-2">{label}</dt>
-                <dd>{label === "Kleur" ? <ColourName value={value} /> : value}</dd>
-              </div>
-            ))}
-          </dl>
-
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[32px] leading-none font-bold">
                 {canBuy ? <VatPrice incl={selected.price} excl={unitExcl} labeled={false} /> : "Prijs op aanvraag"}
               </p>
-              <GoogleReviewInline className="mt-2" />
               <p className="mt-1 text-[14px] text-kg-text-2">
                 {canBuy ? (
-                  <span className="kg-vat">
-                    <span className="kg-vat-incl">
-                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "incl")}
-                      {priceM2Incl ? ` · ${formatPrice(priceM2Incl)} /m² incl. btw` : ""}
-                    </span>
-                    <span className="kg-vat-excl">
-                      {lengthCaption(sheet ? "3050 × 1300 mm" : selected.length, "excl")}
-                      {priceM2Excl ? ` · ${formatPrice(priceM2Excl)} /m² excl. btw` : ""}
-                    </span>
-                  </span>
+                  <>
+                    <VatLengthCaption length={sheet ? "3050 × 1300 mm" : selected.length} />
+                    {priceM2Incl ? (
+                      <>
+                        {" · "}
+                        <VatPrice
+                          incl={priceM2Incl}
+                          excl={priceM2Excl}
+                          labeled={false}
+                          suffix="/m²"
+                        />
+                      </>
+                    ) : null}
+                  </>
                 ) : (
                   "Niet online te bestellen"
                 )}
               </p>
-              <p className="mt-2 text-[14px] text-kg-text-2">
-                <ShippingEstimate />
-              </p>
+              {canBuy ? (
+                <p className="mt-2 text-[14px] text-kg-text-2">
+                  <ShippingEstimate />
+                </p>
+              ) : null}
+              {vatMode === "excl" ? (
+                <p className="mt-1 font-mono text-[13px] text-kg-navy">Op rekening mogelijk</p>
+              ) : null}
             </div>
             <p className="text-right font-mono text-[13px]">
               <span className="block whitespace-nowrap" style={{ color: status.color }}>
@@ -410,7 +447,7 @@ export function ProductDetail({
                 disabled={!selected.inStock}
                 className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1")}
               >
-                Bestellen · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
+                In winkelwagen
               </button>
             ) : (
               <Link href="/offerte" className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1 no-underline")}>
@@ -441,6 +478,7 @@ export function ProductDetail({
             </p>
           )}
 
+          {showsGevelCompleetLink(product) ? <CompleteFacade panel={product} variant={selected} /> : null}
           {sheet ? (
             <SheetCalculator
               sheetM2={product.sheetM2}
@@ -449,9 +487,16 @@ export function ProductDetail({
               onTake={(count) => setQty(count)}
               onOrder={(count) => onAdd(count)}
             />
-          ) : showsGevelCompleetLink(product) ? (
-            <CompleteFacade panel={product} variant={selected} />
           ) : null}
+
+          <dl className="grid grid-cols-2 gap-x-4 border-y border-kg-lijn py-3 font-mono text-[14px]">
+            {specs.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3 py-1">
+                <dt className="text-kg-text-2">{label}</dt>
+                <dd>{label === "Kleur" ? <ColourName value={value} /> : value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <AdviceBlock />
         </div>
@@ -534,7 +579,7 @@ export function ProductDetail({
         >
           {canBuy ? (
             <>
-              Bestellen · <VatPrice incl={selected.price * qty} excl={unitExcl * qty} />
+              In winkelwagen
             </>
           ) : (
             "Vraag de prijs"

@@ -346,7 +346,7 @@ a.kg-type-card:hover {
 }
 
 .kg-btw-switch button {
-  min-width: 5.6rem;
+  min-width: 6.6rem;
   padding: 0 0.65rem;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -384,6 +384,15 @@ html:not([data-btw="excl"]) .kg-price-excl {
 html[data-btw="excl"] .kg-vat-incl,
 html[data-btw="excl"] .kg-price-incl {
   display: none;
+}
+
+/* If both amounts are still in the DOM, stack them so they cannot glue together. */
+.kg-vat,
+.kg-price {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 a.kg-stalen-cta:hover {

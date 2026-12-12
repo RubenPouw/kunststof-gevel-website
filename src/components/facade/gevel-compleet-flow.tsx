@@ -6,11 +6,11 @@ import { useMemo, useRef, useState } from "react";
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { PlaneSketch } from "@/components/facade/plane-sketch";
 import { ColourName, colourOptionText } from "@/components/catalog/colour-name";
-import { VatPrice } from "@/components/brand/vat-price";
+import { VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { buttonVariants } from "@/components/ui/button";
 import { parseMeters } from "@/lib/area";
 import { useCart } from "@/lib/cart";
-import { lengthCaption, lengthOffer } from "@/lib/catalog/brand-profiles";
+import { lengthOffer } from "@/lib/catalog/brand-profiles";
 import { compareColourLabels } from "@/lib/catalog/colours";
 import { parseLengthMeters } from "@/lib/catalog/text-rules";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
@@ -124,12 +124,7 @@ function LengthVat({ price, length }: { price: number; length: string }) {
       <span className="font-mono text-[15px] font-bold">
         <VatPrice incl={price} excl={exclVat(price)} labeled={false} />
       </span>
-      <span className="mt-0.5 block font-mono text-[12px] text-kg-text-2">
-        <span className="kg-vat">
-          <span className="kg-vat-incl">{lengthCaption(length, "incl")}</span>
-          <span className="kg-vat-excl">{lengthCaption(length, "excl")}</span>
-        </span>
-      </span>
+      <VatLengthCaption length={length} className="mt-0.5 block font-mono text-[12px] text-kg-text-2" />
     </span>
   );
 }
@@ -501,8 +496,7 @@ export function GevelCompleetFlow({
             ))}
           </div>
           <p className="mt-4 text-[15px]">
-            Twijfelt u over een lastige vorm, bel <a href={site.phoneHref}>{site.phone}</a> of{" "}
-            <a href={site.mobileHref}>{site.mobileDisplay}</a>.
+            Twijfelt u over een lastige vorm, bel <a href={site.phoneHref}>{site.phone}</a>.
           </p>
         </section>
       </div>

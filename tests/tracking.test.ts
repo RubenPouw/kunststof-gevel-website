@@ -57,7 +57,12 @@ test("click ids stay first-party and GTM stays off the preview host", () => {
 
 test("sanitize keeps the allowlist and blocks client conversion names", () => {
   assert.equal(isClientEvent("configurator_gestart"), true);
+  assert.equal(isClientEvent("view_item"), true);
+  assert.equal(isClientEvent("add_to_cart"), true);
+  assert.equal(isClientEvent("begin_checkout"), true);
+  assert.equal(isClientEvent("add_shipping_info"), true);
   assert.equal(isClientEvent("offertemand_verzonden"), false);
+  assert.equal(isClientEvent("bestelling"), false);
   assert.deepEqual(sanitizeParams("configurator_afgerond", { type: "draaikiepraam", waarde_excl: 10.239, geheim: 1 }), {
     type: "draaikiepraam",
     waarde_excl: 10.24,
@@ -329,6 +334,26 @@ test("a redirect keeps a valid click id and drops the rest of the query", () => 
   });
   if (dropped.action !== "redirect") return;
   assert.equal(dropped.search.includes("gclid"), false);
+});
+
+test("obvious bots are not forwarded", async () => {
+  let calls = 0;
+  const fetchImpl: typeof fetch = async () => {
+    calls += 1;
+    return new Response(null, { status: 204 });
+  };
+  const env = { TRACKING_GA4_ACTIEF: "true", GA4_MEASUREMENT_ID: "G-TEST", GA4_API_SECRET: "geheim" };
+  const bot = await acceptClientEvent(
+    new Request("https://kunststof-gevel.nl/api/tracking/gebeurtenis", {
+      method: "POST",
+      headers: { "x-forwarded-for": "10.8.8.8", "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
+      body: JSON.stringify({ name: "view_item", params: { value: 10 }, items: [{ item_id: "1", item_name: "Paneel", price: 10, quantity: 1 }] }),
+    }),
+    env,
+    fetchImpl,
+  );
+  assert.equal(bot.status, 204);
+  assert.equal(calls, 0);
 });
 
 test("tracking posts are rate limited per address", async () => {

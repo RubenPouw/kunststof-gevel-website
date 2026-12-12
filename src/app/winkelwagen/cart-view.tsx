@@ -6,14 +6,12 @@ import { useEffect, useState } from "react";
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ColourName } from "@/components/catalog/colour-name";
 import { FacadeComplete } from "@/components/catalog/facade-complete";
-import { ShippingEstimate, VatPrice } from "@/components/brand/vat-price";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { MontageChoice } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import type { CartMontageItem } from "@/lib/cart-montage-request";
 import { resolveCartLine, useCart } from "@/lib/cart";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
-import type { Product } from "@/lib/catalog/types";
 import { deliveryIndication } from "@/lib/lead-time";
 import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
 import { kozijnCartDetails } from "@/lib/kozijnen/cart-line";
@@ -22,13 +20,7 @@ import { montageOverviewLabel } from "@/lib/montage-choice";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-export function CartView({
-  catalog = [],
-  montageEnabled = true,
-}: {
-  catalog?: Product[];
-  montageEnabled?: boolean;
-}) {
+export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }) {
   const {
     lines,
     setQty,
@@ -170,10 +162,7 @@ export function CartView({
                           labeled={false}
                         />
                         {resolved.kind === "product" ? (
-                          <span className="kg-vat mt-1 block text-[12px] text-kg-text-2">
-                            <span className="kg-vat-incl">{lengthCaption(resolved.length, "incl")}</span>
-                            <span className="kg-vat-excl">{lengthCaption(resolved.length, "excl")}</span>
-                          </span>
+                          <VatLengthCaption length={resolved.length} className="mt-1 block text-[12px] text-kg-text-2" />
                         ) : null}
                       </p>
                       <p
@@ -205,7 +194,7 @@ export function CartView({
               </span>
             </label>
           </div>
-          <FacadeComplete lines={lines} catalog={catalog} />
+          <FacadeComplete lines={lines} />
         </div>
 
         <aside
