@@ -8,6 +8,7 @@ import { ProductListing } from "@/components/catalog/product-listing";
 import { SeoArticle } from "@/components/seo/article";
 import { getBrandStory } from "@/data/seo/brands";
 import { getBrand, getProductsByBrand } from "@/lib/catalog";
+import type { BrandHeroVariant } from "@/lib/catalog/brand-hero-variant";
 import { ZIERER_MANUAL } from "@/lib/catalog/manuals";
 import { DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
 import type { ListingFilters, ProductColor } from "@/lib/catalog/types";
@@ -29,14 +30,17 @@ export async function BrandListing({
   filters,
   page,
   presentation = DEFAULT_PRESENTATION,
-  showLogo = true,
+  showLogo = false,
+  heroVariant = "a",
 }: {
   slug: string;
   filters: ListingFilters;
   page: number;
   presentation?: ListingPresentation;
-  /** Logo above the profile block. On unless a caller turns it off. */
+  /** Repeat the mark above the profile cards. Off: the hero already shows it. */
   showLogo?: boolean;
+  /** Merkhero A, B or C. The page reads ?variant=. Default is A. */
+  heroVariant?: BrandHeroVariant;
 }) {
   const brand = await getBrand(slug);
   if (!brand) return null;
@@ -48,7 +52,12 @@ export async function BrandListing({
 
   return (
     <div className="bg-kg-kalk pb-8">
-      <BrandHero brand={brand} intro={story?.lead ?? brand.summary} heading={story?.heading} products={all} />
+      <BrandHero
+        brand={brand}
+        intro={story?.lead ?? brand.summary}
+        heading={story?.heading}
+        variant={heroVariant}
+      />
       <div className="container-kg">
         <BrandProfileBlock products={all} brand={brand} showLogo={showLogo} />
         {story?.profiles?.length ? (
