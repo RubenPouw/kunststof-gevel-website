@@ -95,7 +95,7 @@ export function AppointmentForm({
       if (data.reference) query.set("ref", data.reference);
       router.push(`/showroom?${query.toString()}`);
     } catch {
-      setError(`De aanvraag is niet aangekomen. Bel ${site.phone} of app ${site.mobileDisplay}.`);
+      setError(`De aanvraag is niet aangekomen. Bel ${site.phone}.`);
     } finally {
       setPending(false);
     }
@@ -118,9 +118,7 @@ export function AppointmentForm({
           Showroom: {site.address}. Alleen op afspraak.
         </p>
         <p className="mt-2 text-[15px]">
-          Liever meteen contact? Bel <a href={site.phoneHref}>{site.phone}</a>
-          {" of app "}
-          <a href={site.whatsapp}>{site.mobileDisplay}</a>.
+          Liever meteen contact? Bel <a href={site.phoneHref}>{site.phone}</a>.
         </p>
       </div>
     );

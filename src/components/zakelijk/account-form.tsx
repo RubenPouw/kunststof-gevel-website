@@ -138,7 +138,7 @@ export function ZakelijkAccountForm() {
           ) : null}
           <div className="sm:col-span-2">
             <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary" }))}>
-              {pending ? "Verzenden…" : "Aanvraag versturen"}
+              {pending ? "Verzenden…" : "Zakelijk account aanvragen"}
             </button>
           </div>
         </form>

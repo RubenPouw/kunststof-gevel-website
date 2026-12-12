@@ -337,7 +337,7 @@ async function createKozijnCartCheckout(
       return failure(`De btw-instelling van de winkel is niet gelezen. Er is niets besteld. Bel ${site.phone}.`);
     }
     return failure(
-      `De betaling is niet gestart en er is geen bestelling geplaatst. Bel ${site.phone} of WhatsApp ${site.mobileDisplay}.`,
+      `De betaling is niet gestart en er is geen bestelling geplaatst. Bel ${site.phone}.`,
     );
   }
   if (!isShopifyCheckoutUrl(draft.checkoutUrl)) {
@@ -441,6 +441,6 @@ export async function createShopifyCheckout(input: {
   }
 
   return failure(
-    `De betaling is niet gestart en er is geen bestelling geplaatst. Bel ${site.phone} of WhatsApp ${site.mobileDisplay}.`,
+    `De betaling is niet gestart en er is geen bestelling geplaatst. Bel ${site.phone}.`,
   );
 }

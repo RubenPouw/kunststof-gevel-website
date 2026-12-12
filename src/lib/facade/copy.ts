@@ -69,7 +69,7 @@ export const GEVEL_FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: "Kan ik de kleur eerst zien?",
-    a: "Ja. Vraag gratis kleurstalen aan. U krijgt ze binnen een paar werkdagen in de brievenbus en legt ze tegen de eigen gevel in daglicht.",
+    a: "Ja. Vraag gratis kleurstalen aan. U krijgt ze binnen 3 werkdagen in de brievenbus en legt ze tegen de eigen gevel in daglicht.",
   },
   {
     q: "Kan ik de gevel laten monteren?",
@@ -77,7 +77,7 @@ export const GEVEL_FAQ: readonly { q: string; a: string }[] = [
   },
   {
     q: "Wat als een profiel in deze kleur ontbreekt?",
-    a: `Dan staat dat bij het artikel. U bestelt alleen wat er is. Twijfelt u over een lastige vorm, bel ${site.phone} of ${site.mobileDisplay}.`,
+    a: `Dan staat dat bij het artikel. U bestelt alleen wat er is. Twijfelt u over een lastige vorm, bel ${site.phone}.`,
   },
 ];
 

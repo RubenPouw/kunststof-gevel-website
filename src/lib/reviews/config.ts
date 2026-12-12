@@ -4,6 +4,13 @@ export const WEBWINKELKEUR_PROFILE_URL =
 
 export const WEBWINKELKEUR_SHOP_ID_DEFAULT = "1214873";
 
+/**
+ * Public WebwinkelKeur total when the live summary is not in the database.
+ * Same figures as the API mapping in tests/reviews.test.ts: amount 144, rating_average 9.81
+ * (shown as 9,8). A live summary replaces this.
+ */
+export const WEBWINKELKEUR_PUBLIC = { average: 9.81, amount: 144 } as const;
+
 /** Publieke Trustindex-pagina van kunststof-gevel.nl. Geen widget, geen script. */
 export const TRUSTINDEX_PROFILE_URL = "https://www.trustindex.io/reviews/www.kunststof-gevel.nl";
 

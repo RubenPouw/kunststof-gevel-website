@@ -153,7 +153,7 @@ function Tray({
       >
         Stalen aanvragen
       </button>
-      <p className="mt-2 font-mono text-[13px] text-kg-grind">Gratis · binnen een dag · geen verplichting</p>
+      <p className="mt-2 font-mono text-[13px] text-kg-grind">Gratis · binnen 3 werkdagen · geen verplichting</p>
     </aside>
   );
 }
@@ -344,7 +344,7 @@ export function StaalPicker({
     return (
       <div className="mx-auto max-w-xl">
         <h1 className="text-[28px] leading-tight font-medium">Bedankt!</h1>
-        <p className="mt-4">Je staal wordt binnen een dag verstuurd.</p>
+        <p className="mt-4">Je staal wordt binnen 3 werkdagen verstuurd.</p>
         <p className="mt-2">We sturen je ook direct een mail met bevestiging.</p>
         {done && done !== "SKIP" ? <p className="mt-4 font-mono text-[13px] text-kg-text-2">Referentie {done}</p> : null}
         <button

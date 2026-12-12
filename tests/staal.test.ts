@@ -426,9 +426,9 @@ test("customer mail uses the thank-you sentence and the published phone numbers"
     houseNumber: "6",
     wantsQuote: false,
   });
-  assert.match(text, /Je staal wordt binnen een dag verstuurd/);
+  assert.match(text, /Je staal wordt binnen 3 werkdagen verstuurd/);
   assert.match(text, new RegExp(site.phone.replace(/ /g, " ")));
-  assert.ok(text.includes(site.mobileDisplay));
+  assert.equal(text.includes(site.mobileDisplay), false);
   assert.equal(text.includes("\u2014") || text.includes("\u2013"), false);
   assert.equal(/\p{Extended_Pictographic}/u.test(text), false);
   assert.equal(/085[\s-]*401|06[\s-]*46011057/.test(text), false);

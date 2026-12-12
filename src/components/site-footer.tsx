@@ -36,10 +36,6 @@ export function SiteFooter({ webwinkelkeur = null }: { webwinkelkeur?: Webwinkel
               {site.addressNote}
             </Link>
             <br />
-            <a href={site.mobileHref} className="text-kg-kalk no-underline hover:underline">
-              {site.mobileDisplay}
-            </a>
-            <br />
             {site.hours}
           </p>
           <p className="mt-3 font-mono text-[13px] text-kg-grind">

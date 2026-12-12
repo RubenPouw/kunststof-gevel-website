@@ -52,7 +52,13 @@ export function MontageQuoteCard({
               indicativeNote={draft && draft.montageIncl > 0 ? montageQuoteNote(draft) : undefined}
             />
           ) : (
-            <p className="text-[14px] text-kg-text-2">Formulier laden.</p>
+            <div aria-busy="true" className="grid gap-3">
+              <p className="sr-only">Het formulier wordt geladen.</p>
+              <div className="h-11 animate-pulse bg-kg-lijn" />
+              <div className="h-11 animate-pulse bg-kg-lijn" />
+              <div className="h-28 animate-pulse bg-kg-lijn" />
+              <div className="h-11 w-40 animate-pulse bg-kg-lijn" />
+            </div>
           )}
         </div>
       </div>

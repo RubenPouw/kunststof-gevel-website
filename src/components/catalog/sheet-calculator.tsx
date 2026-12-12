@@ -120,7 +120,7 @@ export function SheetCalculator({
               onClick={() => order.ok && onOrder(order.sheets)}
               className={cn(buttonVariants({ variant: "primary", size: "sm" }))}
             >
-              Zet {order.ok ? order.sheets : ""} {order.ok && order.sheets === 1 ? "plaat" : "platen"} in bestelling
+              Zet {order.ok ? order.sheets : ""} {order.ok && order.sheets === 1 ? "plaat" : "platen"} in winkelwagen
             </button>
           ) : null}
           {onTake ? (

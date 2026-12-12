@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-
-import { readVatMode, setVatMode, type VatMode } from "@/lib/vat-mode";
+import { useVatChoose, useVatMode } from "@/components/brand/vat-provider";
+import type { VatMode } from "@/lib/vat-mode";
 import { cn } from "@/lib/utils";
 
 export function VatSwitch({
@@ -12,38 +11,28 @@ export function VatSwitch({
   tone?: "dark" | "light";
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const mode = useVatMode();
+  const choose = useVatChoose();
 
-  function mark(mode: VatMode) {
-    ref.current?.querySelectorAll("button").forEach((button) => {
-      button.setAttribute("aria-pressed", button.dataset.mode === mode ? "true" : "false");
-    });
-  }
-
-  useLayoutEffect(() => {
-    const mode = readVatMode(document.cookie);
-    document.documentElement.dataset.btw = mode;
-    mark(mode);
-  }, []);
-
-  function choose(mode: VatMode) {
-    setVatMode(mode);
-    mark(mode);
+  function pick(next: VatMode) {
+    choose(next);
   }
 
   return (
-    <div
-      ref={ref}
-      role="group"
-      aria-label="Prijzen tonen"
-      className={cn("kg-btw-switch", tone === "light" && "kg-btw-switch-light", className)}
-    >
-      <button type="button" data-mode="incl" onClick={() => choose("incl")}>
-        Incl. btw
-      </button>
-      <button type="button" data-mode="excl" onClick={() => choose("excl")}>
-        Excl. btw
-      </button>
+    <div className="flex items-center gap-3">
+      <div
+        role="group"
+        aria-label="Particulier of zakelijk"
+        className={cn("kg-btw-switch", tone === "light" && "kg-btw-switch-light", className)}
+      >
+        <button type="button" data-mode="incl" aria-pressed={mode === "incl"} onClick={() => pick("incl")}>
+          Particulier
+        </button>
+        <button type="button" data-mode="excl" aria-pressed={mode === "excl"} onClick={() => pick("excl")}>
+          Zakelijk
+        </button>
+      </div>
+      {mode === "excl" ? <span className="font-mono text-[13px] text-kg-signal">Op rekening mogelijk</span> : null}
     </div>
   );
 }

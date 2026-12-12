@@ -62,7 +62,7 @@ function reference(prefix: "KG" | "ST") {
 
 export function leadDeliveryError() {
   const missing = [...missingMailEnv(), ...missingActiveCampaignEnv()];
-  const reach = `Bel ${site.phone} of WhatsApp ${site.mobileDisplay}, dan nemen we hem zelf op.`;
+  const reach = `Bel ${site.phone}, dan nemen we hem zelf op.`;
   if (!missing.length) return `De aanvraag is niet aangekomen. ${reach}`;
   return `De aanvraag is niet aangekomen. Ontbrekend: ${missing.join(", ")}. ${reach}`;
 }
@@ -195,7 +195,7 @@ export function staalAcTags(lines: string[]) {
 
 function staalMailError() {
   const missing = missingMailEnv();
-  const reach = `Bel ${site.phone} of WhatsApp ${site.mobileDisplay}, dan nemen we hem zelf op.`;
+  const reach = `Bel ${site.phone}, dan nemen we hem zelf op.`;
   if (!missing.length) return `De aanvraag is niet aangekomen. ${reach}`;
   return `De aanvraag is niet aangekomen. Ontbrekend: ${missing.join(", ")}. ${reach}`;
 }
