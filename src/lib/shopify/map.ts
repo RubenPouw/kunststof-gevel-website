@@ -174,6 +174,7 @@ export function categoryFromTitle(title: string): CategorySlug | undefined {
   if (/\bunipanel\b/.test(t) && /(bouwpaneel|sierlijst)/.test(t)) return "dakranden";
   if (/(dakrand|boeideel)/.test(t)) return "dakranden";
   if (/\bflorence\b/.test(t) || /(plafond\s*paneel|buitenplafond|binnenplafond)/.test(t)) return "plafondpanelen";
+  if (isCeilingOrHygienePanel(t)) return "plafondpanelen";
   if (
     /(rabat|sponning|velling|gevelpaneel|wandpaneel|potdeksel|steenstrip|leisteen|gevelbekleding|rondkant|quattro|vario|gevel)/.test(
       t,
@@ -328,6 +329,16 @@ function colorHex(colorName: string, context = "") {
   const key = colorName.trim().toLowerCase();
   if (COLOR_HEX[key]) return COLOR_HEX[key];
   return resolveColour(colorName, context).hex;
+}
+
+/**
+ * Heering boards for a ceiling, a wall or a hygienic room.
+ * Platpaneel, sponningschroot, foodcare and hardschuim are not a gevel system.
+ */
+function isCeilingOrHygienePanel(title: string) {
+  return /platpaneel|paneelplusvulling|paneelvulling|paneel\s+afgerond|sponningschroot|foodcare\s+paneel|foodcare\s+vlak|\bhardschuim\b|extra\s*stabil/.test(
+    title,
+  );
 }
 
 function usableAlt(alt: string | null | undefined, fallback: string) {
