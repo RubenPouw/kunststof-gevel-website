@@ -9,7 +9,7 @@ import {
   shippingEstimateBothCopy,
   shippingEstimateInclCopy,
 } from "../src/lib/format.ts";
-import { readVatMode, VAT_BOOT_SCRIPT, VAT_COOKIE, VAT_STORAGE } from "../src/lib/vat-mode.ts";
+import { readVatMode, resolveVatMode, VAT_BOOT_SCRIPT, VAT_COOKIE, VAT_STORAGE } from "../src/lib/vat-mode.ts";
 
 test("btw choice defaults to incl and reads the cookie", () => {
   assert.equal(readVatMode(null), "incl");
@@ -18,6 +18,17 @@ test("btw choice defaults to incl and reads the cookie", () => {
   assert.equal(readVatMode(`${VAT_COOKIE}=excl`), "excl");
   assert.equal(readVatMode(`foo=1; ${VAT_COOKIE}=incl`), "incl");
   assert.equal(readVatMode(`${VAT_COOKIE}=excl; kg_consent=granted`), "excl");
+});
+
+test("client choice prefers the cookie, then localStorage, then particulier", () => {
+  assert.equal(resolveVatMode(null, null), "incl");
+  assert.equal(resolveVatMode("", undefined), "incl");
+  assert.equal(resolveVatMode("", "excl"), "excl");
+  assert.equal(resolveVatMode(null, "incl"), "incl");
+  assert.equal(resolveVatMode("kg_consent=granted", "nope"), "incl");
+  assert.equal(resolveVatMode(`${VAT_COOKIE}=incl`, "excl"), "incl");
+  assert.equal(resolveVatMode(`${VAT_COOKIE}=excl`, "incl"), "excl");
+  assert.equal(resolveVatMode(`${VAT_COOKIE}=excl; kg_consent=granted`, null), "excl");
 });
 
 test("boot script sets the mode before paint and keeps cookie and storage together", () => {

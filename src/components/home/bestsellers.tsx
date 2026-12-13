@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
-import { useVatMode } from "@/components/brand/vat-provider";
 import { SectionHead } from "@/components/brand/section-head";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,10 +13,17 @@ import { stockLabel } from "@/lib/week";
 import { cn } from "@/lib/utils";
 
 export function Bestsellers({ products }: { products: Product[] }) {
-  const mode = useVatMode();
   return (
     <section className="container-kg section-kg">
-      <SectionHead title="Veel gekozen" aside={mode === "excl" ? "Prijzen excl. btw" : "Prijzen incl. btw"} />
+      <SectionHead
+        title="Veel gekozen"
+        aside={
+          <span className="kg-vat">
+            <span className="kg-vat-incl">Prijzen incl. btw</span>
+            <span className="kg-vat-excl">Prijzen excl. btw</span>
+          </span>
+        }
+      />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {products.slice(0, 4).map((product) => {
           const variant = product.variants[0];

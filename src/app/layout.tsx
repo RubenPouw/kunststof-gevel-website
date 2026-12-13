@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 
@@ -20,7 +19,7 @@ import { organizationJsonLd } from "@/lib/seo/schema";
 import { site } from "@/lib/site";
 import { CLICK_CAPTURE_SCRIPT } from "@/lib/tracking/capture-script";
 import { gtmDataLayerScript, gtmLoaderScript, gtmMarkupId, gtmNoscriptHtml } from "@/lib/tracking/gtm";
-import { VAT_BOOT_SCRIPT, VAT_COOKIE, type VatMode } from "@/lib/vat-mode";
+import { VAT_BOOT_SCRIPT } from "@/lib/vat-mode";
 
 import "./globals.css";
 
@@ -68,7 +67,6 @@ export default async function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   const webwinkelkeur = await getWebwinkelkeurScore();
   const gtmId = gtmMarkupId(process.env.GTM_ID);
-  const vatMode: VatMode = (await cookies()).get(VAT_COOKIE)?.value === "excl" ? "excl" : "incl";
   return (
     <html
       lang="nl"
@@ -92,7 +90,7 @@ export default async function RootLayout({
           </defs>
         </svg>
         <JsonLd data={organizationJsonLd()} />
-        <VatProvider initial={vatMode}>
+        <VatProvider>
         <AccountProvider>
           <CartProvider>
             <SampleTrayProvider>

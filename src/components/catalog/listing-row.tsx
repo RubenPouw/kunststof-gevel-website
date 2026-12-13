@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { ShippingEstimate } from "@/components/brand/vat-price";
-import { useVatMode } from "@/components/brand/vat-provider";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { ColourSwatch } from "@/components/catalog/colour-swatch";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { colourOptionText } from "@/lib/catalog/colours";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import {
@@ -27,7 +25,7 @@ import {
 } from "@/lib/catalog/listing-row-choice";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
-import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
+import { formatLengthMm } from "@/lib/format";
 import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
@@ -37,7 +35,6 @@ const controlClass = "h-11 w-full min-w-0 border border-kg-navy bg-white px-2 fo
 
 export function ListingRow({ card }: { card: ListingCardModel }) {
   const cart = useCart();
-  const vatMode = useVatMode();
   const lengthSelectRef = useRef<HTMLSelectElement>(null);
   const [index, setIndex] = useState(card.activeIndex);
   const [length, setLength] = useState("");
@@ -245,15 +242,13 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
           {variant && incl > 0 ? (
             <span className="block">
               <span className="block text-[18px] leading-none font-medium text-kg-navy">
-                {formatPrice(vatMode === "excl" ? exclVat(incl) : incl)}
+                <VatPrice incl={incl} labeled={false} />
               </span>
-              <span className="mt-1 block text-[12px] text-kg-text-2">
-                {lengthCaption(captionLength, vatMode === "excl" ? "excl" : "incl")}
-              </span>
+              <VatLengthCaption length={captionLength} className="mt-1 block text-[12px] text-kg-text-2" />
             </span>
           ) : buttonLabel === "Kies lengte" && fromPrice ? (
             <span className="block text-[18px] leading-none font-medium text-kg-navy">
-              vanaf {formatPrice(vatMode === "excl" ? exclVat(fromPrice) : fromPrice)}
+              vanaf <VatPrice incl={fromPrice} labeled={false} />
             </span>
           ) : (
             <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
