@@ -90,9 +90,7 @@ export default function ProjectenPage() {
               </li>
             </ul>
             <p className="mt-5 text-[15px] text-kg-text-2">
-              Liever bellen? <a href={site.phoneHref}>{site.phone}</a>
-              {" of WhatsApp "}
-              <a href={site.whatsapp}>{site.mobileDisplay}</a>.
+              Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
             </p>
           </div>
         </div>

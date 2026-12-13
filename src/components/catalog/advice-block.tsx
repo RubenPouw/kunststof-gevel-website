@@ -1,3 +1,4 @@
+import { montageIndicationCopy } from "@/lib/quote";
 import { site } from "@/lib/site";
 
 export function adviceWhatsappText() {
@@ -13,14 +14,9 @@ export function AdviceBlock() {
       </p>
       <p className="mt-3 font-mono text-[15px]">
         <a href={site.phoneHref}>{site.phone}</a>
-        {" · "}
-        <a href={site.mobileHref}>{site.mobileDisplay}</a>
-      </p>
-      <p className="mt-2 text-[15px]">
-        <a href={site.whatsapp}>{adviceWhatsappText()}</a>
       </p>
       <p className="mt-2 text-[13px] leading-snug text-kg-text-2">
-        U krijgt binnen 24 uur bericht. Montage door Cavemen kan via een offerte.
+        U krijgt binnen 24 uur bericht. {montageIndicationCopy}
       </p>
     </aside>
   );

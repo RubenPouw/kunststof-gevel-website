@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/catalog/types";
+import { formatPrice } from "@/lib/format";
 
 /** Bevestigde levertijd. Geen andere termijn in sprintteksten. */
 export const SPRINT_DELIVERY = "max. 3 werkdagen";
@@ -55,7 +56,7 @@ export const productSprints: SprintStory[] = [
     slugs: ["keralit-sponningdeel-143mm", "keralit-sponning-143"],
     title: "Keralit sponningdeel 143 mm kopen | Kunststof-gevel.nl",
     h1: "Keralit sponningdeel 143 mm",
-    description: `Keralit sponningdeel 143 mm (artikel 2814) kopen. Werkende breedte 143 mm, lengte 6 m. Inclusief hulpstukken en advies. ${deliveryTail}`,
+    description: `Nooit meer schilderen met Keralit sponningdeel 143 mm. Compleet met hulpstukken. ${deliveryTail}`,
     crumbs: [home, gevel],
     intro: [
       "Dit is het meest toegepaste Keralit sponningdeel: een brede sponning die u horizontaal of verticaal monteert. Alle kleuren staan op deze ene pagina. U kiest de kleur in de kiezer, niet via een aparte landingspagina.",
@@ -137,7 +138,7 @@ export const productSprints: SprintStory[] = [
     slugs: ["vinyplus-rabatdeel-150-mm", "vinyplus-rabatdeel-150-mm-1"],
     title: "Vinyplus rabat 150 mm kopen | Kunststof-gevel.nl",
     h1: "Vinyplus rabat 150 mm",
-    description: `Vinyplus rabat 150 mm werkend. Alle kleuren op één pagina. Bestel het paneel en de bijpassende profielen. ${deliveryTail}`,
+    description: `VinyPlus rabat 150 mm, nooit meer schilderen. Alle kleuren op één pagina, met bijpassende profielen. ${deliveryTail}`,
     crumbs: [home, gevel],
     intro: [
       "VinyPlus rabat 150 mm is het smalle rabatdeel. Alle kleuren staan op deze URL. U kiest de kleur in de kiezer. Er is geen aparte pagina per kleur.",
@@ -191,7 +192,7 @@ export const productSprints: SprintStory[] = [
     slugs: ["vinyplus-vario-299mm", "vinyplus-vario-299mm-1"],
     title: "Vinyplus Vario 299 mm gevelpaneel kopen | Kunststof-gevel.nl",
     h1: "Vinyplus Vario 299 mm gevelpaneel",
-    description: `Vinyplus Vario 299 mm: extra breed gevelpaneel. Geschikt voor nieuwbouw en renovatie. Inclusief bijpassende profielen. ${deliveryTail}`,
+    description: `VinyPlus Vario 299 mm is extra breed en hoeft u niet te schilderen. Inclusief bijpassende profielen. ${deliveryTail}`,
     crumbs: [home, gevel],
     intro: [
       "VinyPlus Vario is het extra brede gevelpaneel, 299 mm werkend. U dekt een vlak met minder naden dan met het rabat van 150 mm. De kleuren kiest u op deze pagina.",
@@ -248,7 +249,7 @@ export const productSprints: SprintStory[] = [
     slugs: ["keralit-dakrandpaneel-250mm", "keralit-dakrand-paneel-250"],
     title: "Keralit boeideel 250 mm kopen | Dakrandpaneel 6 m",
     h1: "Keralit boeideel 250 mm (dakrandpaneel)",
-    description: `Keralit boeideel 250 mm (artikel 2825), ook wel dakrandpaneel. Lengte 6 m. Kies 250 mm als die breedte uw dakrand dekt. ${deliveryTail}`,
+    description: `Keralit boeideel 250 mm dekt de dakrand af, zonder schilderwerk. Lengte 6 m. ${deliveryTail}`,
     crumbs: [home, boei, boeiKeralit],
     intro: [
       "Kies 250 mm als die breedte uw bestaande dakrand dekt. Smaller is 200 mm. Bredere dakranden pakt u met 300 of 350 mm. Meet de hoogte van de boei en neem de maat die het vlak volledig afdekt.",
@@ -319,7 +320,7 @@ export const productSprints: SprintStory[] = [
     slugs: ["milinboard-overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380", "milinboard-overzetvensterbank-380-mm-1"],
     title: "Overzet vensterbank 380 mm kopen | Kunststof-gevel.nl",
     h1: "Overzet vensterbank 380 mm",
-    description: `Overzet vensterbank 380 mm. Plaats je over de bestaande vensterbank, zonder sloop. Inclusief bijpassende eindkappen. ${deliveryTail}`,
+    description: `Overzet vensterbank 380 mm schuift u over de oude bank, zonder sloop. Inclusief eindkappen. ${deliveryTail}`,
     crumbs: [home, bank],
     intro: [
       "Een overzet vensterbank is een dun profiel dat u over de bestaande bank verlijmt. De oude bank blijft zitten. U hoeft niet te hakken of te breken. Dat past bij renovatie in huis.",
@@ -392,7 +393,7 @@ export const productSprints: SprintStory[] = [
     ],
     title: "HPL plaat 3050 x 1300 x 6 mm kopen | Kunststof-gevel.nl",
     h1: "HPL plaat 3050 x 1300 x 6 mm",
-    description: `HPL plaat 3050 x 1300 x 6 mm, materiaal HPL. Hele plaat, ongeveer 3,965 m². Voor gevels en dakranden. ${deliveryTail}`,
+    description: `HPL plaat 6 mm voor gevel en dakrand, onderhoudsarm en heel geleverd. ${deliveryTail}`,
     crumbs: [home, hpl],
     intro: [
       "De hoofdterm HPL plaat hoort op de HPL-pagina. Deze URL is de plaat van 3050 x 1300 x 6 mm. U bestelt de plaat heel. Wij zagen niet op maat.",
@@ -460,6 +461,37 @@ export const productSprints: SprintStory[] = [
     ],
   },
 ];
+
+function lowestPositivePrice(product: Pick<Product, "price" | "variants">) {
+  const values = [product.price, ...product.variants.map((variant) => variant.price)].filter((price) => price > 0);
+  return values.length ? Math.min(...values) : 0;
+}
+
+function clipMeta(value: string) {
+  const clean = value.replace(/\s+/g, " ").trim();
+  if (clean.length <= 160) return clean;
+  const cut = clean.slice(0, 157).trimEnd().replace(/[, ]+$/, "");
+  return cut.endsWith(".") ? cut : `${cut}.`;
+}
+
+function fallbackMeta(product: Product) {
+  const benefit =
+    product.category === "gevelbekleding" || product.category === "dakranden" || product.category === "plafondpanelen"
+      ? `${product.name}. Nooit meer schilderen.`
+      : `${product.name}.`;
+  return product.inStock ? `${benefit} ${SPRINT_DELIVERY_SENTENCE}` : `${benefit} Prijs en levertijd staan bij het artikel.`;
+}
+
+/** Meta description: one sentence with a benefit and, when the catalog has a price, that price. */
+export function shoppingMetaDescription(product: Product) {
+  const story = sprintForProduct(product);
+  const base = story?.description ?? fallbackMeta(product);
+  const price = lowestPositivePrice(product);
+  if (!(price > 0)) return clipMeta(base);
+  const priced = `Vanaf ${formatPrice(price)} incl. btw. `;
+  const next = base.includes(deliveryTail) ? base.replace(deliveryTail, `${priced}${deliveryTail}`) : `${base} ${priced}`.trim();
+  return clipMeta(next);
+}
 
 export function sprintForProduct(product: Pick<Product, "slug" | "aliasSlugs">) {
   return productSprints.find(

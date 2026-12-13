@@ -1,10 +1,17 @@
 /**
  * Namen en parameters die we naar buiten sturen.
- * De client mag alleen de twee configuratorgebeurtenissen posten.
+ * De client mag configurator- en e-commercegebeurtenissen posten.
  * Offerte, staal en bestelling komen uit de server zelf.
  */
 
-export const CLIENT_EVENTS = ["configurator_gestart", "configurator_afgerond"] as const;
+export const CLIENT_EVENTS = [
+  "configurator_gestart",
+  "configurator_afgerond",
+  "view_item",
+  "add_to_cart",
+  "begin_checkout",
+  "add_shipping_info",
+] as const;
 
 export const SERVER_EVENTS = ["offertemand_verzonden", "staalaanvraag_verzonden", "bestelling"] as const;
 
@@ -18,9 +25,21 @@ const PARAMS: Record<EventName, readonly string[]> = {
   offertemand_verzonden: ["aantal_kozijnen", "typen", "totaalwaarde"],
   staalaanvraag_verzonden: ["aantal_stalen"],
   bestelling: ["order_id", "waarde"],
+  view_item: ["currency", "value", "item_id", "item_name", "item_brand", "quantity"],
+  add_to_cart: ["currency", "value", "item_id", "item_name", "item_brand", "quantity"],
+  begin_checkout: ["currency", "value"],
+  add_shipping_info: ["currency", "value", "shipping_tier"],
 };
 
-const NUMBER_PARAMS = new Set(["waarde_excl", "aantal_kozijnen", "totaalwaarde", "aantal_stalen", "waarde"]);
+const NUMBER_PARAMS = new Set([
+  "waarde_excl",
+  "aantal_kozijnen",
+  "totaalwaarde",
+  "aantal_stalen",
+  "waarde",
+  "value",
+  "quantity",
+]);
 
 export type EventParams = Record<string, string | number>;
 

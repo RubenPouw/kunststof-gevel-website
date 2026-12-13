@@ -1,10 +1,9 @@
 import Link from "next/link";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { VatPrice } from "@/components/brand/vat-price";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { productHasPrice } from "@/lib/catalog/helpers";
 import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
@@ -55,13 +54,12 @@ export function ProductCard({
           {productHasPrice(product) ? (
             <>
               <VatPrice incl={incl} labeled={false} />
-              <span className="kg-vat mt-1 block text-[12px] text-kg-text-2">
-                <span className="kg-vat-incl">
-                  {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "incl")}
-                </span>
-                <span className="kg-vat-excl">
-                  {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "excl")}
-                </span>
+              <VatLengthCaption
+                length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
+                className="mt-1 block text-[12px] text-kg-text-2"
+              />
+              <span className="mt-1 block text-[12px] text-kg-text-2">
+                <ShippingEstimate />
               </span>
             </>
           ) : (

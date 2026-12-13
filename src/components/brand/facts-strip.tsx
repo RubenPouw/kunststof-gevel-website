@@ -12,6 +12,7 @@ export function FactsStrip({
 }) {
   const pathname = usePathname() ?? "/";
   if (pathname === "/afrekenen" || pathname.startsWith("/afrekenen/")) return null;
+  const homeMobile = pathname === "/";
   const items = uspForPath(pathname).map((item, index) =>
     index === 0 && articleCount ? { ...item, k: String(articleCount) } : item,
   );
@@ -19,7 +20,7 @@ export function FactsStrip({
 
   return (
     <div
-      className="bevel-24 print:hidden"
+      className={homeMobile ? "bevel-24 print:hidden max-md:hidden" : "bevel-24 print:hidden"}
       style={{ background: "var(--gradient-signal)" }}
     >
       <div className="container-kg flex flex-wrap gap-x-6 gap-y-2 py-3.5 font-mono text-[13px] text-kg-navy sm:text-[14px]">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 
 import { beginCheckout } from "@/app/afrekenen/actions";
@@ -12,6 +12,7 @@ import { resolveCartLine, useCart } from "@/lib/cart";
 import { montageOverviewLabel } from "@/lib/montage-choice";
 import { formatPrice, roundMoney } from "@/lib/format";
 import { site } from "@/lib/site";
+import { trackEcommerce, type EcommerceItem } from "@/lib/tracking/ecommerce";
 import { cn } from "@/lib/utils";
 
 export function CheckoutForm({
@@ -42,6 +43,39 @@ export function CheckoutForm({
   useEffect(() => {
     if (state.checkoutUrl) window.location.assign(state.checkoutUrl);
   }, [state.checkoutUrl]);
+
+  const checkoutItems = useMemo<EcommerceItem[]>(
+    () =>
+      lines.slice(0, 10).flatMap((line) => {
+        const resolved = resolveCartLine(line);
+        if (!resolved) return [];
+        return [
+          {
+            item_id: line.variantSku,
+            item_name: resolved.name,
+            item_brand: resolved.brand || undefined,
+            price: resolved.unitIncl,
+            quantity: line.qty,
+          },
+        ];
+      }),
+    [lines],
+  );
+  const checkoutValue = checkoutItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  useEffect(() => {
+    if (!checkoutItems.length) return;
+    trackEcommerce("begin_checkout", { value: checkoutValue, items: checkoutItems });
+  }, [checkoutItems, checkoutValue]);
+
+  useEffect(() => {
+    if (step !== 2 || !checkoutItems.length) return;
+    trackEcommerce("add_shipping_info", {
+      value: checkoutValue,
+      items: checkoutItems,
+      shipping_tier: pickup ? "Afhalen" : "Verzending",
+    });
+  }, [checkoutItems, checkoutValue, pickup, step]);
 
   if (lines.length === 0) {
     return (

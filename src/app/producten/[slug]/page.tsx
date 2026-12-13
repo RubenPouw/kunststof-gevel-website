@@ -5,11 +5,13 @@ import { Suspense } from "react";
 import { ProductDetail } from "@/app/producten/[slug]/product-detail";
 import { ProductDetailFromUrl } from "@/app/producten/[slug]/product-detail-from-url";
 import { ProductSprintArticle } from "@/components/catalog/product-sprint-article";
-import { ReviewBar } from "@/components/reviews/review-bar";
 import { JsonLd } from "@/components/seo/json-ld";
 import { categoryPath } from "@/data/seo/category-pages";
 import { milinAfwerkCrumb } from "@/lib/site";
-import { sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
+import { shoppingMetaDescription, sprintForProduct, sprintSpecRows, SPRINT_DELIVERY_SENTENCE } from "@/data/seo/product-sprint";
+import { GOOGLE_REVIEW_STAT, WEBWINKELKEUR_PROFILE_URL, WEBWINKELKEUR_PUBLIC } from "@/lib/reviews/config";
+import { formatDutchScore, googleReviewHref, googleReviewScoreText } from "@/lib/reviews/format";
+import { getWebwinkelkeurScore } from "@/lib/reviews/read";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
 import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
@@ -34,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProduct(slug);
   if (!product) return { title: "Product" };
   const story = sprintForProduct(product);
-  const description = story?.description ?? product.description.replace(/\s+/g, " ").trim().slice(0, 160);
+  const description = shoppingMetaDescription(product);
   const title = story?.title ?? product.name;
   const canonical = `/producten/${product.slug}`;
   return {
@@ -60,6 +62,14 @@ export default async function ProductPage({ params }: Props) {
   const companions = isCladdingPanel(product) ? companionProducts(product, products) : [];
   const category = await getCategory(product.category);
   const story = sprintForProduct(product);
+  const description = shoppingMetaDescription(product);
+  const webwinkelkeur = (await getWebwinkelkeurScore()) ?? WEBWINKELKEUR_PUBLIC;
+  const reviews = {
+    google: `Google ${googleReviewScoreText()}/${GOOGLE_REVIEW_STAT.count}`,
+    googleHref: googleReviewHref(),
+    webwinkelkeur: `WebwinkelKeur ${formatDutchScore(webwinkelkeur.average)}/${new Intl.NumberFormat("nl-NL").format(webwinkelkeur.amount)}`,
+    webwinkelkeurHref: WEBWINKELKEUR_PROFILE_URL,
+  };
 
   const afwerkCrumb = milinAfwerkCrumb(product);
   const categoryName =
@@ -84,6 +94,7 @@ export default async function ProductPage({ params }: Props) {
     deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
     asidePhoto: panelPhotoForProduct(product, products),
     brandLogo: officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug),
+    reviews,
   };
   return (
     <>
@@ -93,7 +104,7 @@ export default async function ProductPage({ params }: Props) {
           ...(story
             ? {
                 name: story.h1,
-                description: story.description,
+                description,
                 properties: sprintSpecRows(product, story).map((row) => ({ name: row.label, value: row.value })),
               }
             : {}),
@@ -101,7 +112,6 @@ export default async function ProductPage({ params }: Props) {
       />
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={story ? faqJsonLd(story.faqs) : null} />
-      <ReviewBar />
       <Suspense fallback={<ProductDetail {...detail} />}>
         <ProductDetailFromUrl {...detail} />
       </Suspense>

@@ -202,15 +202,17 @@ test("variant C shows Google from the static total and keeps WebwinkelKeur as a 
   assert.equal(usp.includes("Google 4,9 / 5"), false);
   assert.equal(usp.includes("128"), false);
 
+  const reviewAt = product.indexOf("reviews.google");
   const priceAt = product.indexOf("font-mono text-[32px]");
-  const lineAt = product.indexOf("<GoogleReviewInline");
   const shipAt = product.indexOf("<ShippingEstimate");
-  assert.ok(priceAt >= 0 && lineAt > priceAt && shipAt > lineAt);
+  assert.ok(reviewAt >= 0 && priceAt > reviewAt && shipAt > priceAt);
+  assert.equal(product.includes("<GoogleReviewInline"), false);
 
   assert.ok(category.indexOf("<ReviewBar") < category.indexOf("<ProductListing"));
-  for (const source of [home, reviews, pdp, cart, checkout]) {
+  for (const source of [home, reviews, cart, checkout]) {
     assert.match(source, /<ReviewBar/);
   }
+  assert.equal(pdp.includes("<ReviewBar"), false);
   assert.match(footer, /<ReviewScoreStrip/);
 });
 

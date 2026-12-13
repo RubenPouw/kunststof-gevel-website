@@ -164,7 +164,7 @@ export async function deliverKozijnQuotes(
   if (!emailOk && !acOk) {
     return {
       ok: false as const,
-      error: `De aanvraag is niet aangekomen. Bel ${site.phone} of WhatsApp ${site.mobileDisplay}.`,
+      error: `De aanvraag is niet aangekomen. Bel ${site.phone}.`,
     };
   }
   return { ok: true as const, reference: ref, path: layoutPath({ group: layout?.group ?? "ramen", slug: config.layout }) };

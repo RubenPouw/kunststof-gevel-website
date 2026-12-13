@@ -1,28 +1,23 @@
+"use client";
+
 import Link from "next/link";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { VatPrice } from "@/components/brand/vat-price";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
+import { useVatMode } from "@/components/brand/vat-provider";
 import { SectionHead } from "@/components/brand/section-head";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
 import { cn } from "@/lib/utils";
 
 export function Bestsellers({ products }: { products: Product[] }) {
+  const mode = useVatMode();
   return (
     <section className="container-kg section-kg">
-      <SectionHead
-        title="Veel gekozen"
-        aside={
-          <span className="kg-vat">
-            <span className="kg-vat-incl">Prijzen incl. btw</span>
-            <span className="kg-vat-excl">Prijzen excl. btw</span>
-          </span>
-        }
-      />
+      <SectionHead title="Veel gekozen" aside={mode === "excl" ? "Prijzen excl. btw" : "Prijzen incl. btw"} />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {products.slice(0, 4).map((product) => {
           const variant = product.variants[0];
@@ -52,13 +47,12 @@ export function Bestsellers({ products }: { products: Product[] }) {
                   <span style={{ color: status.color }}>{status.text}</span>
                   <span className="text-right">
                     <VatPrice incl={variant?.price ?? product.price} labeled={false} />
-                    <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
-                      <span className="kg-vat-incl">
-                        {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "incl")}
-                      </span>
-                      <span className="kg-vat-excl">
-                        {lengthCaption(product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length, "excl")}
-                      </span>
+                    <VatLengthCaption
+                      length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
+                      className="mt-1 block text-[12px] font-normal text-kg-text-2"
+                    />
+                    <span className="mt-1 block text-[12px] font-normal text-kg-text-2">
+                      <ShippingEstimate />
                     </span>
                   </span>
                 </div>
@@ -67,7 +61,7 @@ export function Bestsellers({ products }: { products: Product[] }) {
                     href={`/producten/${product.slug}`}
                     className={cn(buttonVariants({ variant: "primary", size: "sm" }), "flex-1 no-underline hover:no-underline")}
                   >
-                    In bestelling
+                    In winkelwagen
                   </Link>
                   {product.sampleable && color ? (
                     <SampleAddButton

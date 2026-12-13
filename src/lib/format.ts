@@ -67,6 +67,11 @@ export function shippingEstimateInclCopy() {
   return `Verzending ${formatPrice(SHIPPING_FLAT)} incl. btw. Gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)} incl. btw. Het bedrag in de checkout is leidend.`;
 }
 
+/** Korte regel direct bij de prijs. Zelfde bedragen als de incl.-indicatie, altijd zichtbaar. */
+export function shippingBesidePriceCopy() {
+  return `Verzending ${formatPrice(SHIPPING_FLAT)}, gratis vanaf € ${FREE_SHIPPING_FROM}`;
+}
+
 export function shippingEstimateBothCopy() {
   return `Verzending ${formatPrice(exclVat(SHIPPING_FLAT))} excl. btw (${formatPrice(SHIPPING_FLAT)} incl. 21% btw). Gratis vanaf ${formatPrice(exclVat(FREE_SHIPPING_FROM))} excl. btw (${formatPrice(FREE_SHIPPING_FROM)} incl. 21% btw). Het bedrag in de checkout is leidend.`;
 }

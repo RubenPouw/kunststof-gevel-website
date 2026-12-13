@@ -28,6 +28,8 @@ export function CategoryPage({
   emptyMessage,
   sampleHref,
   belowIntro,
+  streamInitial = false,
+  crawlLinks = [],
 }: {
   kicker: string;
   title: string;
@@ -51,6 +53,9 @@ export function CategoryPage({
   emptyMessage?: React.ReactNode;
   sampleHref?: string;
   belowIntro?: React.ReactNode;
+  /** Load the first page from the catalog API so the HTML stays small. */
+  streamInitial?: boolean;
+  crawlLinks?: { href: string; name: string }[];
 }) {
   return (
     <div className="bg-kg-kalk">
@@ -94,7 +99,19 @@ export function CategoryPage({
         photoGrid={photoGrid}
         cardsOnly={cardsOnly}
         emptyMessage={emptyMessage}
+        streamInitial={streamInitial}
       />
+      {crawlLinks.length > 0 ? (
+        <noscript>
+          <ul>
+            {crawlLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href}>{link.name}</a>
+              </li>
+            ))}
+          </ul>
+        </noscript>
+      ) : null}
     </div>
     </div>
   );

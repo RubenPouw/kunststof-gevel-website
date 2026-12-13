@@ -42,7 +42,9 @@ export default async function HomePage() {
       <link rel="canonical" href={homeCanonical} />
       <meta property="og:url" content={homeCanonical} />
       <JsonLd data={faqJsonLd(faqs)} />
-      <ReviewBar />
+      <div className="max-md:hidden">
+        <ReviewBar />
+      </div>
       <HomeHero />
       <AssortmentGrid counts={counts} total={products.length} />
       <BrandMarquee brands={brands} />

@@ -28,7 +28,7 @@ export function customerStaalText(input: {
   dimensions?: string;
 }) {
   return [
-    "Bedankt. Je staal wordt binnen een dag verstuurd.",
+    "Bedankt. Je staal wordt binnen 3 werkdagen verstuurd.",
     "",
     `Referentie: ${oneLine(input.reference)}`,
     "",
@@ -42,7 +42,7 @@ export function customerStaalText(input: {
     `Prijsindicatie: ${input.wantsQuote ? "ja" : "nee"}`,
     ...(input.dimensions?.trim() ? [`Afmetingen / m²: ${oneLine(input.dimensions)}`] : []),
     "",
-    `Vragen? Bel ${site.phone} of WhatsApp ${site.mobileDisplay}.`,
+    `Vragen? Bel ${site.phone}.`,
     site.name,
     site.company,
   ].join("\n");

@@ -46,8 +46,6 @@ export function FaqReviews() {
           <p className="mt-2 text-[15px] leading-[1.5] text-kg-text-2">{site.addressNote}. {site.hours}.</p>
           <p className="mt-4 font-mono text-[14px]">
             <a href={site.phoneHref}>{site.phone}</a>
-            {" · "}
-            <a href={site.whatsapp}>WhatsApp {site.mobileDisplay}</a>
           </p>
           <p className="mt-4">
             <Link href="/showroom">Showroom Hedel, afspraak maken</Link>

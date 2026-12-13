@@ -16,6 +16,7 @@ import { isFacadePanel } from "@/lib/catalog/derive";
 import { exclVat, inclVat, quoteShipping, type ShippingQuote } from "@/lib/format";
 import { montagePostcodeResult, type MontagePostcodeResult } from "@/data/montage-postcodes";
 import { parseMontageKeuze, type MontageKeuze } from "@/lib/montage-choice";
+import { trackEcommerce } from "@/lib/tracking/ecommerce";
 
 export { FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
 
@@ -202,6 +203,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
           )
         : [...current, line],
     );
+    const resolved = resolveLine(line);
+    const unit = resolved?.unitIncl ?? (typeof line.price === "number" ? line.price : 0);
+    if (unit > 0) {
+      trackEcommerce("add_to_cart", {
+        value: unit * line.qty,
+        items: [
+          {
+            item_id: line.variantSku,
+            item_name: resolved?.name ?? line.name ?? line.productSlug,
+            item_brand: resolved?.brand || undefined,
+            price: unit,
+            quantity: line.qty,
+          },
+        ],
+      });
+    }
   }, []);
 
   const setQty = useCallback((variantSku: string, qty: number) => {

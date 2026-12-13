@@ -27,6 +27,10 @@ Bij afrekenen, en alleen na toestemming, gaan het browserkenmerk en de klikcode 
 
 | Gebeurtenis | Bron | Parameters | Google Ads |
 | --- | --- | --- | --- |
+| `view_item` | Browser, op de productpagina, na toestemming | `currency`, `value`, `items` (prijs incl. btw) | Nee. Alleen GA4. |
+| `add_to_cart` | Browser, bij toevoegen aan de winkelwagen | `currency`, `value`, `items` | Nee. Alleen GA4. |
+| `begin_checkout` | Browser, op `/afrekenen` zodra de wagen regels heeft | `currency`, `value`, `items` | Nee. Alleen GA4. |
+| `add_shipping_info` | Browser, op stap Levering | `currency`, `value`, `items`, `shipping_tier` (`Afhalen` of `Verzending`) | Nee. Alleen GA4. |
 | `configurator_gestart` | Browser, zodra de configurator klaarstaat en er toestemming is | `type` | Nee. Alleen GA4. |
 | `configurator_afgerond` | Browser, op de stap Overzicht | `type`, `waarde_excl` als de prijsvlag aan staat en er een bedrag is | Nee. Alleen GA4. |
 | `offertemand_verzonden` | Server, na een geslaagde kozijnofferte | `aantal_kozijnen` (nu 1), `typen`, `totaalwaarde` als die bekend is | Ja. Dit is het primaire zakelijke conversiedoel. |
@@ -40,7 +44,7 @@ Er is nog geen mandje met meerdere kozijnen. `aantal_kozijnen` is daarom 1 en `t
 | Pad | Wie |
 | --- | --- |
 | `POST /api/tracking/toestemming` | De banner. Body: `choice` plus de klikcodes. |
-| `POST /api/tracking/gebeurtenis` | Alleen `configurator_gestart` en `configurator_afgerond`. Antwoord `204`. Zonder toestemming gebeurt er niets. |
+| `POST /api/tracking/gebeurtenis` | `configurator_gestart`, `configurator_afgerond`, `view_item`, `add_to_cart`, `begin_checkout` en `add_shipping_info`. Antwoord `204`. Zonder toestemming gebeurt er niets. Een overduidelijke bot (user-agent of `navigator.webdriver`) wordt niet doorgestuurd en de pagina blijft gewoon werken. |
 | `POST /api/tracking/shopify` | Shopify `orders/create`, dezelfde HMAC als `/api/inkomend`. Andere topics krijgen `200` en worden genegeerd. |
 
 De bestelling gaat alleen door als het orderattribuut `_kg_consent` de waarde `granted` heeft. Registreer de webhook zelf in Shopify op `https://www.kunststof-gevel.nl/api/tracking/shopify` (of het Render-adres zolang de site daar draait). Deze repo registreert geen webhooks.

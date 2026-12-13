@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
+import { ShippingEstimate } from "@/components/brand/vat-price";
+import { useVatMode } from "@/components/brand/vat-provider";
 import { ColourName } from "@/components/catalog/colour-name";
 import { ColourSwatch } from "@/components/catalog/colour-swatch";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
@@ -35,6 +37,7 @@ const controlClass = "h-11 w-full min-w-0 border border-kg-navy bg-white px-2 fo
 
 export function ListingRow({ card }: { card: ListingCardModel }) {
   const cart = useCart();
+  const vatMode = useVatMode();
   const lengthSelectRef = useRef<HTMLSelectElement>(null);
   const [index, setIndex] = useState(card.activeIndex);
   const [length, setLength] = useState("");
@@ -240,33 +243,27 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
 
         <div className="min-w-0 text-right font-mono">
           {variant && incl > 0 ? (
-            <span className="kg-price">
-              <span className="kg-price-incl block">
-                <span className="block text-[18px] leading-none font-medium text-kg-navy">{formatPrice(incl)}</span>
-                <span className="mt-1 block text-[12px] text-kg-text-2">
-                  {formatPrice(exclVat(incl))} excl. btw · {lengthCaption(captionLength, "incl")}
-                </span>
+            <span className="block">
+              <span className="block text-[18px] leading-none font-medium text-kg-navy">
+                {formatPrice(vatMode === "excl" ? exclVat(incl) : incl)}
               </span>
-              <span className="kg-price-excl block">
-                <span className="block text-[18px] leading-none font-medium text-kg-navy">{formatPrice(exclVat(incl))}</span>
-                <span className="mt-1 block text-[12px] text-kg-text-2">
-                  {formatPrice(incl)} incl. btw · {lengthCaption(captionLength, "excl")}
-                </span>
+              <span className="mt-1 block text-[12px] text-kg-text-2">
+                {lengthCaption(captionLength, vatMode === "excl" ? "excl" : "incl")}
               </span>
             </span>
           ) : buttonLabel === "Kies lengte" && fromPrice ? (
-            <span className="kg-price">
-              <span className="kg-price-incl block text-[18px] leading-none font-medium text-kg-navy">
-                vanaf {formatPrice(fromPrice)}
-              </span>
-              <span className="kg-price-excl block text-[18px] leading-none font-medium text-kg-navy">
-                vanaf {formatPrice(exclVat(fromPrice))}
-              </span>
+            <span className="block text-[18px] leading-none font-medium text-kg-navy">
+              vanaf {formatPrice(vatMode === "excl" ? exclVat(fromPrice) : fromPrice)}
             </span>
           ) : (
             <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
           )}
           {variant && incl > 0 ? <SquareMetrePrice incl={perM2} /> : null}
+          {variant && incl > 0 ? (
+            <p className="mt-1 text-[12px] font-normal text-kg-text-2">
+              <ShippingEstimate />
+            </p>
+          ) : null}
         </div>
 
         {canBuy ? (

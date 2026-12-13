@@ -116,7 +116,6 @@ export function ChatButton() {
               WhatsApp
             </a>
             <a href={site.emailHref}>{site.email}</a>
-            <a href={site.phoneHref}>{site.phone}</a>
           </div>
         </div>
       ) : null}

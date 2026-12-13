@@ -10,7 +10,7 @@ test("header drops the landline, renames samples, and uses signal yellow", () =>
   const header = read("../src/components/site-header.tsx");
   assert.equal(header.includes("site.phone"), false);
   assert.equal(header.includes("030 227 1397"), false);
-  assert.match(header, /Gratis Samples/);
+  assert.match(header, /Gratis stalen/);
   assert.equal(/>Stalen</.test(header), false);
   assert.equal(header.includes("hover:bg-kg-navy-2"), false);
   assert.equal(header.includes("hover:bg-kg-kalk"), false);

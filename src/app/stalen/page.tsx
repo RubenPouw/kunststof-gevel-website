@@ -4,7 +4,7 @@ import { SampleRequestForm } from "@/app/stalen/sample-form";
 
 export const metadata: Metadata = {
   title: "Kleurstalen",
-  description: "Vraag tot vier gratis kleurstalen aan. Binnen twee werkdagen thuis, zonder verplichting.",
+  description: "Vraag tot vier gratis kleurstalen aan. Binnen 3 werkdagen thuis, zonder verplichting.",
   alternates: { canonical: "/stalen" },
 };
 

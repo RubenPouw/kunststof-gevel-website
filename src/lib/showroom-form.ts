@@ -22,7 +22,7 @@ export const SHOWROOM_PHOTO = {
   alt: "Uitbouw met VinyPlus Quattro in lichte houtlook, horizontaal geplaatst",
 } as const;
 
-export const SHOWROOM_DESCRIPTION = `Alleen op afspraak aan de ${site.address}. Zie en voel gevelpanelen, kleuren, dakranden en HPL. Bel ${site.phone} of app ${site.mobileDisplay}.`;
+export const SHOWROOM_DESCRIPTION = `Alleen op afspraak aan de ${site.address}. Zie en voel gevelpanelen, kleuren, dakranden en HPL. Bel ${site.phone}.`;
 
 /** Afspraak in de agenda van info@. Geen losse openingstijden verzonnen. */
 export const SHOWROOM_SLOT_MINUTES = 45;
@@ -48,7 +48,7 @@ export const showroomLinks = [
 export const showroomFaqs = [
   {
     q: "Moet ik een afspraak maken voor de showroom?",
-    a: `Ja. De showroom aan de ${site.address} is alleen op afspraak. Stuur het formulier, bel ${site.phone} of app ${site.mobileDisplay}. Het formulier is een aanvraag. Wij bevestigen de dag.`,
+    a: `Ja. De showroom aan de ${site.address} is alleen op afspraak. Stuur het formulier of bel ${site.phone}. Het formulier is een aanvraag. Wij bevestigen de dag.`,
   },
   {
     q: "Wat kan ik in de showroom zien en voelen?",
@@ -249,7 +249,7 @@ export function showroomCustomerText(input: ShowroomInput, reference: string) {
   lines.push(
     "",
     `Showroom: ${site.address}. Alleen op afspraak.`,
-    `Vragen? Bel ${site.phone} of WhatsApp ${site.mobileDisplay}.`,
+    `Vragen? Bel ${site.phone}.`,
     site.name,
     site.company,
   );

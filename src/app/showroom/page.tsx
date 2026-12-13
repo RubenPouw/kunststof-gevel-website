@@ -117,12 +117,9 @@ export default async function ShowroomPage({ searchParams }: Props) {
             </a>
           </div>
           <div>
-            <p className="font-mono text-[13px] text-kg-text-2">Bellen of appen</p>
+            <p className="font-mono text-[13px] text-kg-text-2">Bellen</p>
             <p className="mt-2 text-[22px] leading-tight font-bold tracking-[-0.03em]">
               <a href={site.phoneHref}>{site.phone}</a>
-            </p>
-            <p className="mt-1 text-[15px]">
-              <a href={site.whatsapp}>App {site.mobileDisplay}</a>
             </p>
           </div>
           <div>

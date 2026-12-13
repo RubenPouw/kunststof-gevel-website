@@ -5,11 +5,10 @@ import { useState } from "react";
 
 import { CardSwatches } from "@/components/catalog/card-swatches";
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { VatPrice } from "@/components/brand/vat-price";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import { describeMeasure } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
@@ -94,15 +93,14 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
             {priced ? (
               <>
                 <VatPrice incl={incl} labeled={false} />
-                <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
-                  <span className="kg-vat-incl">
-                    {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length, "incl")}
-                  </span>
-                  <span className="kg-vat-excl">
-                    {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length, "excl")}
-                  </span>
-                </span>
+                <VatLengthCaption
+                  length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length}
+                  className="mt-1 block text-[12px] font-normal text-kg-text-2"
+                />
                 <SquareMetrePrice incl={perM2} />
+                <p className="mt-1 text-[12px] font-normal text-kg-text-2">
+                  <ShippingEstimate />
+                </p>
               </>
             ) : (
               "Prijs op aanvraag"
@@ -114,7 +112,7 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
             href={`/producten/${card.slug}`}
             className={cn(buttonVariants({ variant: "primary", size: "sm" }), "h-10 no-underline hover:no-underline")}
           >
-            {priced ? "In bestelling" : "Bekijk"}
+            {priced ? "In winkelwagen" : "Bekijk"}
           </Link>
           {card.sampleable && selected ? (
             <SampleAddButton

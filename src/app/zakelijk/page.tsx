@@ -5,6 +5,8 @@ import { ReviewStars } from "@/components/reviews/stars";
 import { buttonVariants } from "@/components/ui/button";
 import { ZakelijkAccountForm } from "@/components/zakelijk/account-form";
 import { aannemerGoogleReview } from "@/data/sourced-google-reviews";
+import { ORDER_DISCOUNT_INCL, ORDER_DISCOUNT_THRESHOLD_INCL } from "@/lib/catalog/volume-discount";
+import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -33,6 +35,22 @@ export default function ZakelijkPage() {
     <div className="container-kg max-w-3xl py-12 sm:py-16">
       <p className="kicker">Zakelijk</p>
       <h1 className="mt-2">Voor aannemers die vaker bestellen</h1>
+      <ul className="mt-6 grid gap-2 text-[16px] text-[var(--color-text-soft)]">
+        <li>Op rekening mogelijk, na een zakelijk account.</li>
+        <li>
+          Verzending {formatPrice(SHIPPING_FLAT)}, gratis vanaf € {FREE_SHIPPING_FROM}.
+        </li>
+        <li>
+          {formatPrice(ORDER_DISCOUNT_INCL)} korting vanaf {formatPrice(ORDER_DISCOUNT_THRESHOLD_INCL)} incl. btw op het
+          materiaal.
+        </li>
+        <li>Levering in max. 3 werkdagen. 10 jaar garantie op kleur.</li>
+      </ul>
+      <p className="mt-6">
+        <a href="#zakelijk-account" className={cn(buttonVariants({ variant: "primary" }), "no-underline hover:no-underline")}>
+          Zakelijk account aanvragen
+        </a>
+      </p>
       <p className="mt-6 text-[var(--color-text-soft)]">
         Met een zakelijk account maakt u vaste prijsafspraken met ons. Uw eerdere bestellingen staan overzichtelijk bij
         elkaar, en hetzelfde materiaal bestelt u opnieuw met één klik. Dat scheelt tijd bij elk volgend project.

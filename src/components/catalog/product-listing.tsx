@@ -44,6 +44,7 @@ export function ProductListing({
   photoGrid = false,
   cardsOnly = false,
   emptyMessage,
+  streamInitial = false,
 }: {
   cards: ListingCardModel[];
   total: number;
@@ -62,10 +63,13 @@ export function ProductListing({
   /** Product cards in a grid, without the filter sidebar or the list view. */
   cardsOnly?: boolean;
   emptyMessage?: React.ReactNode;
+  /** First page comes from /api/catalogus so the category HTML stays small. */
+  streamInitial?: boolean;
 }) {
   const [cards, setCards] = useState(initialCards);
   const [total, setTotal] = useState(initialTotal);
   const [facets, setFacets] = useState(initialFacets);
+  const [streamReady, setStreamReady] = useState(!streamInitial);
   const [filters, setFilters] = useState(initialFilters);
   const [view, setView] = useState(initialView);
   const [sort, setSort] = useState(initialSort);
@@ -74,6 +78,26 @@ export function ProductListing({
   const busy = useRef(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const presentation: ListingPresentation = { view, sort };
+
+  useEffect(() => {
+    if (!streamInitial) return;
+    const controller = new AbortController();
+    fetch(catalogusQuery(basePath, initialFilters, page, { view: initialView, sort: initialSort }), {
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { cards?: ListingCardModel[]; total?: number; facets?: ListingFacets } | null) => {
+        if (!body || controller.signal.aborted) return;
+        if (Array.isArray(body.cards)) setCards(body.cards);
+        if (typeof body.total === "number") setTotal(body.total);
+        if (body.facets) setFacets(body.facets);
+        setStreamReady(true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStreamReady(true);
+      });
+    return () => controller.abort();
+  }, [basePath, initialFilters, initialSort, initialView, page, streamInitial]);
 
   const replaceFromApi = useCallback(
     async (nextFilters: ListingFilters, pagina: number, nextPresentation: ListingPresentation, push: boolean) => {
@@ -201,6 +225,19 @@ export function ProductListing({
     />
   ) : null;
   const productWord = total === 1 ? "product" : "producten";
+
+  if (streamInitial && !streamReady) {
+    return (
+      <div id="producten" className="scroll-mt-[calc(var(--kg-chrome)+16px)]" aria-busy="true">
+        <p className="sr-only">Producten laden.</p>
+        <div className="grid gap-4">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="h-28 animate-pulse border border-kg-lijn bg-white" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div id="producten" className="scroll-mt-[calc(var(--kg-chrome)+16px)]">

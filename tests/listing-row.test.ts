@@ -185,10 +185,8 @@ test("één kleur blijft tekst en meerdere lengtes starten op Kies lengte", asyn
     );
     assert.equal(buttonText(view.host), "Kies lengte");
     assert.equal(lowestLengthPrice(verkeerswit.lengths), 9.25);
-    const fromIncl = view.host.querySelector(".kg-price-incl");
-    const fromExcl = view.host.querySelector(".kg-price-excl");
-    assert.equal(fromIncl?.textContent?.trim(), "vanaf € 9,25");
-    assert.equal(fromExcl?.textContent?.trim(), "vanaf € 7,64");
+    assert.match(view.host.textContent ?? "", /vanaf € 9,25/);
+    assert.equal((view.host.textContent ?? "").includes("€ 7,64"), false);
 
     const cartButton = [...view.host.querySelectorAll("button")].find((item) => item.textContent?.trim() === "Kies lengte");
     assert.ok(cartButton);
@@ -205,8 +203,11 @@ test("één kleur blijft tekst en meerdere lengtes starten op Kies lengte", asyn
       length.dispatchEvent(new Event("change", { bubbles: true }));
     });
     assert.equal(buttonText(view.host), "In winkelwagen");
-    assert.equal(view.host.querySelector(".kg-price-incl")?.textContent?.includes("vanaf"), false);
-    assert.match(view.host.querySelector(".kg-price-incl")?.textContent ?? "", /€ 20,55/);
+    const price = [...view.host.querySelectorAll(".min-w-0.text-right span")].find((node) =>
+      node.className.includes("text-[18px]"),
+    );
+    assert.equal(price?.textContent?.includes("vanaf"), false);
+    assert.match(price?.textContent ?? "", /€ 20,55/);
     const addButton = [...view.host.querySelectorAll("button")].find((item) => item.textContent?.trim() === "In winkelwagen");
     assert.ok(addButton);
     await act(async () => {

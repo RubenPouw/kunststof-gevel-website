@@ -119,11 +119,11 @@ test("een geslaagde montage-aanvraag leegt het formulier en zet de bestelknoppen
     await submitRequest();
 
     const after = aside();
-    assert.equal(calls.length, 1);
-    assert.equal(calls[0]?.url, "/api/offerte");
-    assert.equal(calls[0]?.method, "POST");
-    assert.equal(calls[0]?.body.email, "jan@example.com");
-    assert.equal(calls[0]?.body.wantsMontage, true);
+    const posts = calls.filter((call) => call.url === "/api/offerte");
+    assert.equal(posts.length, 1);
+    assert.equal(posts[0]?.method, "POST");
+    assert.equal(posts[0]?.body.email, "jan@example.com");
+    assert.equal(posts[0]?.body.wantsMontage, true);
     assert.equal(document.getElementById("montage-email"), null);
     assert.equal(document.getElementById("montage-naam"), null);
     assert.equal(after.textContent?.includes("Offerte aanvragen incl. montage"), false);

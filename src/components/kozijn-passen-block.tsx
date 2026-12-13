@@ -9,7 +9,7 @@ export function KozijnPassenBlock({ plain = false }: { plain?: boolean }) {
         Passen je kozijnen nog?
       </h2>
       <p className="mt-3 max-w-2xl text-[16px] leading-normal text-kg-text-2">
-        Een nieuwe gevel op oude kozijnen vraagt om een kloppende aansluiting en een kleur die u eerst naast elkaar legt. Cavemen kan gevel en kozijnen in één ronde monteren. Bekijk de kozijnen, of vraag gevel en kozijnen in één offerte aan.
+        Een nieuwe gevel op oude kozijnen vraagt om een kloppende aansluiting en een kleur die u eerst naast elkaar legt. Wij monteren gevel en kozijnen in één ronde. Bekijk de kozijnen, of vraag gevel en kozijnen in één offerte aan.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href="/kunststof-kozijnen" className={buttonVariants({ size: "sm" })}>

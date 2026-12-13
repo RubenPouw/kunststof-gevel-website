@@ -37,7 +37,7 @@ export default async function StalenBedanktPage({
         <h1 className="mt-4">Aanvraag ontvangen</h1>
         <p className="mt-3 text-[var(--color-text-soft)]">
           Referentie <span className="font-semibold text-kg-ink">{reference}</span>. {n} staal
-          {n === "1" ? "" : "en"} gaan binnen twee werkdagen naar u onderweg. Bevestiging naar {email || site.email}.
+          {n === "1" ? "" : "en"} gaan binnen 3 werkdagen naar u onderweg. Bevestiging naar {email || site.email}.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/gevelbekleding" className={buttonVariants({ variant: "secondary", size: "lg" })}>

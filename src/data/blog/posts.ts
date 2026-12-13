@@ -409,7 +409,7 @@ const corePosts: BlogPost[] = [
       {
         heading: "Hoe de aanvraag loopt",
         paragraphs: [
-          "Kies de kleuren in de tray op de site, vul adres en telefoon in en verstuur. U krijgt een referentie op het scherm. Bewaar die als u belt over de zending. De stalen gaan binnen twee werkdagen de deur uit. Een staal is geen order.",
+          "Kies de kleuren in de tray op de site, vul adres en telefoon in en verstuur. U krijgt een referentie op het scherm. Bewaar die als u belt over de zending. De stalen gaan binnen 3 werkdagen de deur uit. Een staal is geen order.",
         ],
       },
     ],

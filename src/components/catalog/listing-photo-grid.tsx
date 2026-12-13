@@ -1,9 +1,8 @@
 import Link from "next/link";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { VatPrice } from "@/components/brand/vat-price";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { productAlt } from "@/lib/seo/alt";
@@ -57,15 +56,14 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
         {priced ? (
           <>
             <VatPrice incl={incl} labeled={false} />
-            <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
-              <span className="kg-vat-incl">
-                {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length, "incl")}
-              </span>
-              <span className="kg-vat-excl">
-                {lengthCaption(card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length, "excl")}
-              </span>
-            </span>
+            <VatLengthCaption
+              length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length}
+              className="mt-1 block text-[12px] font-normal text-kg-text-2"
+            />
             <SquareMetrePrice incl={perM2} />
+            <span className="mt-1 block text-[12px] font-normal text-kg-text-2">
+              <ShippingEstimate />
+            </span>
           </>
         ) : (
           "Prijs op aanvraag"

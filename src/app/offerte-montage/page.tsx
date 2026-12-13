@@ -14,7 +14,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: "Offerte montage",
     description:
-      "Vraag vrijblijvend een montage-offerte aan. Cavemen monteert gevelbekleding en kozijnen.",
+      "Vraag vrijblijvend een montage-offerte aan. indicatie circa €200 per m², altijd na een offerte op maat.",
     alternates: { canonical: "/offerte-montage" },
     ...(prefilled ? { robots: { index: false, follow: true } } : {}),
   };
