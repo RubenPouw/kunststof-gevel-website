@@ -105,7 +105,8 @@ test("strip copy names the choice and skips banned words", () => {
   const hubAt = listing.indexOf("<HplHubPage");
   assert.ok(stripAt > 0 && hubAt > stripAt);
   assert.equal(brandPage.includes("logo=1"), false);
-  assert.match(readFileSync(new URL("../src/components/catalog/brand-listing.tsx", import.meta.url), "utf8"), /showLogo = true/);
+  assert.match(readFileSync(new URL("../src/components/catalog/brand-listing.tsx", import.meta.url), "utf8"), /showLogo = false/);
+  assert.match(readFileSync(new URL("../src/components/catalog/brand-hero.tsx", import.meta.url), "utf8"), /officialBrandLogo/);
 });
 
 test("the category listing drops the Onze merken carousel and the homepage keeps its bar", () => {

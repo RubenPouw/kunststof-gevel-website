@@ -38,7 +38,7 @@ export function BrandProfileBlock({
   const columns = selection.products.length > 4 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4";
 
   return (
-    <section className="my-8" aria-labelledby="profielblok-titel">
+    <section className="mt-4 mb-8" aria-labelledby="profielblok-titel">
       {showLogo ? (
         <div className="mb-4 flex h-12 items-center">
           {logo ? (

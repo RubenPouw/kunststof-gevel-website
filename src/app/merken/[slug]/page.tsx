@@ -4,10 +4,14 @@ import { notFound } from "next/navigation";
 import { BrandListing } from "@/components/catalog/brand-listing";
 import { getBrandStory } from "@/data/seo/brands";
 import { getBrand, getProductsByBrand, listBrands } from "@/lib/catalog";
+import { parseBrandHeroVariant } from "@/lib/catalog/brand-hero-variant";
 import { PAGE_SIZE } from "@/lib/catalog/listing";
 import { staticBrands } from "@/lib/catalog/static";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string | string[] }>;
+};
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -36,9 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function BrandPage({ params }: Props) {
+export default async function BrandPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const listing = await BrandListing({ slug, filters: {}, page: 1 });
+  const query = await searchParams;
+  const listing = await BrandListing({
+    slug,
+    filters: {},
+    page: 1,
+    heroVariant: parseBrandHeroVariant(query.variant),
+  });
   if (!listing) notFound();
   return listing;
 }

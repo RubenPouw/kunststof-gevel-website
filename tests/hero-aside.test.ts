@@ -68,12 +68,14 @@ function panel(options: {
   };
 }
 
-test("the hero switch defaults to a real panel photo", () => {
+test("product pages still use a real panel photo, brand pages do not", () => {
   assert.equal(HERO_ASIDE_MODE, "photo");
+  const product = readFileSync(new URL("../src/app/producten/[slug]/product-detail.tsx", import.meta.url), "utf8");
+  assert.equal(product.includes("HeroAside"), true);
   const hero = readFileSync(new URL("../src/components/catalog/brand-hero.tsx", import.meta.url), "utf8");
   assert.equal(hero.includes("repeating-linear-gradient"), false);
   assert.equal(hero.includes("#2f3236"), false);
-  assert.equal(hero.includes("HeroAside"), true);
+  assert.equal(hero.includes("HeroAside"), false);
 });
 
 test("a brand hero uses the first profile panel that has an own-store photo", () => {
