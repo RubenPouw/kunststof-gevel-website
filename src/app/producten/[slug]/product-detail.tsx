@@ -30,7 +30,7 @@ import { colourOptionText } from "@/lib/catalog/colours";
 import type { HeroAsidePhoto } from "@/lib/catalog/hero-aside";
 import { trackEcommerce } from "@/lib/tracking/ecommerce";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
-import { exclVat, formatLengthMm } from "@/lib/format";
+import { centsToEuros, exclVat, formatLengthMm, pdpAmounts } from "@/lib/format";
 import { confirmedLeadTimeWeeks, deliveryIndication, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
@@ -124,7 +124,8 @@ export function ProductDetail({
   const sheet = product.saleUnit === "sheet";
   const cladding = isCladdingPanel(product);
   const canBuy = productHasPrice(product) && selected.price > 0;
-  const unitExcl = exclVat(selected.price);
+  const unit = pdpAmounts(selected.price);
+  const unitExcl = centsToEuros(unit.exclCents);
   const priceM2Incl = canBuy
     ? pricePerSquareMetre({
         priceIncl: selected.price,
@@ -329,7 +330,7 @@ export function ProductDetail({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[32px] leading-none font-bold">
-                {canBuy ? <VatPrice incl={selected.price} excl={unitExcl} labeled={false} /> : "Prijs op aanvraag"}
+                {canBuy ? <VatPrice incl={centsToEuros(unit.inclCents)} excl={unitExcl} /> : "Prijs op aanvraag"}
               </p>
               <p className="mt-1 text-[14px] text-kg-text-2">
                 {canBuy ? (
@@ -338,12 +339,7 @@ export function ProductDetail({
                     {priceM2Incl ? (
                       <>
                         {" · "}
-                        <VatPrice
-                          incl={priceM2Incl}
-                          excl={priceM2Excl}
-                          labeled={false}
-                          suffix="/m²"
-                        />
+                        <VatPrice incl={priceM2Incl} excl={priceM2Excl} suffix="/m²" />
                       </>
                     ) : null}
                   </>

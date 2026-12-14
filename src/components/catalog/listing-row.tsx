@@ -242,13 +242,13 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
           {variant && incl > 0 ? (
             <span className="block">
               <span className="block text-[18px] leading-none font-medium text-kg-navy">
-                <VatPrice incl={incl} labeled={false} />
+                <VatPrice incl={incl} />
               </span>
               <VatLengthCaption length={captionLength} className="mt-1 block text-[12px] text-kg-text-2" />
             </span>
           ) : buttonLabel === "Kies lengte" && fromPrice ? (
             <span className="block text-[18px] leading-none font-medium text-kg-navy">
-              vanaf <VatPrice incl={fromPrice} labeled={false} />
+              vanaf <VatPrice incl={fromPrice} />
             </span>
           ) : (
             <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>

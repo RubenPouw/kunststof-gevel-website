@@ -4,8 +4,8 @@ import { VatPrice } from "@/components/brand/vat-price";
 export function SquareMetrePrice({ incl }: { incl: number | undefined }) {
   if (!incl || incl <= 0) return null;
   return (
-    <span className="mt-1 block font-mono text-[12px] text-kg-text-2">
-      ± <VatPrice incl={incl} labeled={false} suffix="/m²" />
+    <span className="mt-1 block font-mono text-[15px] text-kg-text-2">
+      ± <VatPrice incl={incl}  suffix="/m²" />
     </span>
   );
 }

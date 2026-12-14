@@ -6,7 +6,7 @@ import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { HPL_SHEET_M2, parseMeters, sheetOrder } from "@/lib/area";
 import { VatPrice } from "@/components/brand/vat-price";
-import { exclVat, formatNlNumber, roundMoney } from "@/lib/format";
+import { centsToEuros, formatNlNumber, lineFromUnitIncl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -98,8 +98,8 @@ export function SheetCalculator({
             <>
               {" · "}
               <VatPrice
-                incl={roundMoney(order.sheets * unitIncl)}
-                excl={roundMoney(order.sheets * exclVat(unitIncl))}
+                incl={centsToEuros(lineFromUnitIncl(unitIncl, order.sheets).inclCents)}
+                excl={centsToEuros(lineFromUnitIncl(unitIncl, order.sheets).exclCents)}
               />
             </>
           ) : (

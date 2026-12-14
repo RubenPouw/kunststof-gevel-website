@@ -11,9 +11,9 @@ import { MontageChoice } from "@/components/cart/montage-choice";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import type { CartMontageItem } from "@/lib/cart-montage-request";
-import { resolveCartLine, useCart } from "@/lib/cart";
+import { moneyForCartLine, resolveCartLine, useCart } from "@/lib/cart";
 import { deliveryIndication } from "@/lib/lead-time";
-import { formatLengthMm, formatPrice, inclVat, roundMoney } from "@/lib/format";
+import { centsToEuros, formatLengthMm, formatPrice, orderFromParts, sumMoney } from "@/lib/format";
 import { kozijnCartDetails } from "@/lib/kozijnen/cart-line";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { montageOverviewLabel } from "@/lib/montage-choice";
@@ -25,7 +25,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
     lines,
     setQty,
     remove,
-    subtotal,
+    materialIncl,
     montageKeuze,
     setMontageKeuze,
     montagePostcode,
@@ -60,11 +60,13 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
       order.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }, [montageSent]);
-  const shipping = pickup ? 0 : shippingQuote.shippingExcl;
-  const volume = quoteOrderDiscount(inclVat(subtotal));
-  const net = subtotal - volume.discountExcl + shipping;
-  const vat = inclVat(net) - net;
-  const totalIncl = inclVat(net);
+  const priced = lines.flatMap((line) => moneyForCartLine(line)?.money ?? []);
+  const material = sumMoney(priced);
+  const volume = quoteOrderDiscount(materialIncl);
+  const order = orderFromParts(material, volume.discountIncl, pickup ? 0 : shippingQuote.shippingIncl);
+  const net = centsToEuros(order.total.exclCents);
+  const vat = centsToEuros(order.total.vatCents);
+  const totalIncl = centsToEuros(order.total.inclCents);
 
   return (
     <div className="container-kg py-10">
@@ -92,8 +94,11 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
               </div>
               <ul>
                 {lines.map((line) => {
-                  const resolved = resolveCartLine(line);
-                  if (!resolved) return null;
+                  const row = moneyForCartLine(line);
+                  if (!row) return null;
+                  const resolved = row.resolved;
+                  const lineIncl = centsToEuros(row.money.inclCents);
+                  const lineExcl = centsToEuros(row.money.exclCents);
                   const lead =
                     resolved.kind === "kozijn"
                       ? `${PROFILE.leadTimeWeeks} weken`
@@ -122,7 +127,9 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
                           ) : null}
                           <p className="font-mono text-[13px] text-kg-navy">
                             {resolved.skuLabel}
-                            {resolved.length && resolved.kind === "product"
+                            {resolved.length &&
+                            resolved.kind === "product" &&
+                            !resolved.skuLabel.includes(formatLengthMm(resolved.length))
                               ? ` · ${formatLengthMm(resolved.length)}`
                               : ""}
                           </p>
@@ -156,11 +163,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
                         aria-label={`Aantal ${resolved.name}`}
                       />
                       <p className="text-right font-mono text-[14px] tabular-nums">
-                        <VatPrice
-                          incl={roundMoney(resolved.unitIncl * line.qty)}
-                          excl={roundMoney(resolved.unitExcl * line.qty)}
-                          labeled={false}
-                        />
+                        <VatPrice incl={lineIncl} excl={lineExcl} stacked />
                         {resolved.kind === "product" ? (
                           <VatLengthCaption length={resolved.length} className="mt-1 block text-[12px] text-kg-text-2" />
                         ) : null}
@@ -211,7 +214,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
             <div className="flex justify-between gap-3">
               <dt>Materiaal</dt>
               <dd>
-                <VatPrice incl={inclVat(subtotal)} excl={subtotal} />
+                <VatPrice incl={centsToEuros(order.material.inclCents)} excl={centsToEuros(order.material.exclCents)} />
               </dd>
             </div>
             {volume.applied ? (
@@ -233,7 +236,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
               <dd>
                 {pickup ? (
                   "afhalen"
-                ) : shipping ? (
+                ) : order.shipping.inclCents ? (
                   <VatPrice incl={shippingQuote.shippingIncl} excl={shippingQuote.shippingExcl} />
                 ) : (
                   "gratis"
@@ -261,29 +264,16 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
               <VatPrice incl={totalIncl} excl={net} labeled={false} />
             </span>
           </div>
-          <p className="kg-vat-excl mt-2 font-mono text-[13px] text-kg-text-2">
-            Totaal incl. 21% btw {formatPrice(totalIncl)}
-          </p>
           {!pickup && shippingQuote.remainingIncl > 0 && lines.length > 0 ? (
-            <p className="mt-2 font-mono text-[13px] text-kg-text-2">
+            <p className="mt-2 text-[15px]">
               Nog <VatPrice incl={shippingQuote.remainingIncl} excl={shippingQuote.remainingExcl} /> tot gratis
-              verzending
+              verzending.
             </p>
           ) : null}
-          {lines.length > 0 && !volume.codeApplied && volume.baseIncl > 0 && !volume.applied ? (
-            <p className="mt-2 font-mono text-[13px] text-kg-text-2">
-              Nog <VatPrice incl={volume.remainingIncl} excl={volume.remainingExcl} /> tot €75 korting op uw bestelling
-            </p>
-          ) : null}
-          {volume.applied ? (
-            <p className="mt-2 font-mono text-[13px] text-kg-text-2">
-              Korting vanaf €2.500: -<VatPrice incl={volume.discountIncl} excl={volume.discountExcl} />
-            </p>
-          ) : null}
-          {lines.length > 0 && !volume.codeApplied ? (
-            <p className="mt-2 text-[13px] leading-snug text-kg-text-2">
-              Grote bestelling? Vanaf €2.500 krijgt u €75 korting. Grote orders kunnen we efficiënter inkopen en in één
-              keer leveren, en dat voordeel geven we aan u door.
+          {lines.length > 0 && !volume.codeApplied && !volume.applied && volume.nextKortingIncl > 0 ? (
+            <p className="mt-2 text-[15px]">
+              Nog <VatPrice incl={volume.remainingIncl} excl={volume.remainingExcl} /> tot{" "}
+              <VatPrice incl={volume.nextKortingIncl} /> korting.
             </p>
           ) : null}
           {montageQuote ? null : (

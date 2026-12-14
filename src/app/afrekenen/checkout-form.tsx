@@ -5,12 +5,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 
 import { beginCheckout } from "@/app/afrekenen/actions";
-import { shippingEstimateBothCopy, VatBoth } from "@/components/brand/vat-price";
+import { VatBoth } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
-import { resolveCartLine, useCart } from "@/lib/cart";
+import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
+import { moneyForCartLine, useCart } from "@/lib/cart";
 import { montageOverviewLabel } from "@/lib/montage-choice";
-import { formatPrice, roundMoney } from "@/lib/format";
+import { centsToEuros, formatPrice, orderFromParts, sumMoney } from "@/lib/format";
 import { site } from "@/lib/site";
 import { trackEcommerce, type EcommerceItem } from "@/lib/tracking/ecommerce";
 import { cn } from "@/lib/utils";
@@ -28,17 +29,19 @@ export function CheckoutForm({
   pickupDefault?: boolean;
   montageEnabled?: boolean;
 }) {
-  const { lines, subtotal, shippingQuote, montageKeuze, montageArea } = useCart();
+  const { lines, materialIncl, shippingQuote, montageKeuze, montageArea } = useCart();
   const montageOpen = montageEnabled && montageArea === "inside";
   const [step, setStep] = useState<1 | 2>(1);
   const [customerType, setCustomerType] = useState<"particulier" | "zakelijk">("particulier");
   const [pickup, setPickup] = useState(pickupDefault);
   const [country, setCountry] = useState<"NL" | "BE">("NL");
   const [state, action, pending] = useActionState(beginCheckout, { error: null, checkoutUrl: null });
-  const shipping = pickup ? 0 : shippingQuote.shippingExcl;
-  const net = subtotal + shipping;
-  const vat = roundMoney(net * 0.21);
-  const totalIncl = roundMoney(net + vat);
+  const material = sumMoney(lines.flatMap((line) => moneyForCartLine(line)?.money ?? []));
+  const volume = quoteOrderDiscount(materialIncl);
+  const order = orderFromParts(material, volume.discountIncl, pickup ? 0 : shippingQuote.shippingIncl);
+  const net = centsToEuros(order.total.exclCents);
+  const vat = centsToEuros(order.total.vatCents);
+  const totalIncl = centsToEuros(order.total.inclCents);
 
   useEffect(() => {
     if (state.checkoutUrl) window.location.assign(state.checkoutUrl);
@@ -47,8 +50,9 @@ export function CheckoutForm({
   const checkoutItems = useMemo<EcommerceItem[]>(
     () =>
       lines.slice(0, 10).flatMap((line) => {
-        const resolved = resolveCartLine(line);
-        if (!resolved) return [];
+        const row = moneyForCartLine(line);
+        if (!row) return [];
+        const resolved = row.resolved;
         return [
           {
             item_id: line.variantSku,
@@ -206,13 +210,13 @@ export function CheckoutForm({
 
             <aside className="border border-kg-lijn bg-kg-kalk p-5">
               <h2 className="text-[22px]">Samenvatting</h2>
-              <p className="mt-2 text-[14px] text-kg-text-2">{shippingEstimateBothCopy()}</p>
               <ul className="mt-3 space-y-3 text-[14px]">
                 {lines.map((line) => {
-                  const resolved = resolveCartLine(line);
-                  if (!resolved) return null;
-                  const lineExcl = roundMoney(resolved.unitExcl * line.qty);
-                  const lineIncl = roundMoney(resolved.unitIncl * line.qty);
+                  const row = moneyForCartLine(line);
+                  if (!row) return null;
+                  const resolved = row.resolved;
+                  const lineExcl = centsToEuros(row.money.exclCents);
+                  const lineIncl = centsToEuros(row.money.inclCents);
                   const detail = resolved.kind === "kozijn" ? resolved.skuLabel : line.variantSku;
                   return (
                     <li key={line.variantSku} className="flex items-start justify-between gap-4">
@@ -227,22 +231,25 @@ export function CheckoutForm({
               {montageOpen ? (
                 <p className="mt-4 font-mono text-[13px]">{montageOverviewLabel(montageKeuze)}</p>
               ) : null}
-              <p className="mt-4 font-mono text-[13px]">
+              <p className="mt-4 text-[15px]">
                 {pickup ? (
                   "Afhalen in Hedel: geen verzending."
-                ) : shipping ? (
-                  <>
-                    Verzending deze bestelling {formatPrice(shippingQuote.shippingExcl)} excl. btw (
-                    {formatPrice(shippingQuote.shippingIncl)} incl. 21% btw)
-                  </>
+                ) : order.shipping.inclCents ? (
+                  <span className="inline-flex items-baseline gap-2">
+                    Verzending
+                    <VatBoth incl={shippingQuote.shippingIncl} excl={shippingQuote.shippingExcl} />
+                  </span>
                 ) : (
-                  "Verzending deze bestelling: gratis"
+                  "Verzending deze bestelling: gratis."
                 )}
-                {!pickup && shippingQuote.remainingIncl > 0
-                  ? `. Nog ${formatPrice(shippingQuote.remainingExcl)} excl. btw (${formatPrice(shippingQuote.remainingIncl)} incl. 21% btw) tot gratis verzending`
-                  : ""}
               </p>
               <dl className="mt-4 space-y-2 border-t border-kg-lijn pt-4 font-mono text-[14px]">
+                {volume.applied ? (
+                  <div className="flex justify-between gap-3">
+                    <dt>Korting</dt>
+                    <dd>-{formatPrice(volume.discountExcl)}</dd>
+                  </div>
+                ) : null}
                 <div className="flex justify-between gap-3">
                   <dt>Totaal excl. btw</dt>
                   <dd>{formatPrice(net)}</dd>

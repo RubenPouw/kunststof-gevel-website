@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ZakelijkAccountForm } from "@/components/zakelijk/account-form";
 import { aannemerGoogleReview } from "@/data/sourced-google-reviews";
 import { ORDER_DISCOUNT_INCL, ORDER_DISCOUNT_THRESHOLD_INCL } from "@/lib/catalog/volume-discount";
-import { formatPrice, FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
+import { exclVat, formatPrice, FREE_SHIPPING_FROM, SHIPPING_FLAT } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -41,15 +41,26 @@ export default function ZakelijkPage() {
           Verzending {formatPrice(SHIPPING_FLAT)}, gratis vanaf € {FREE_SHIPPING_FROM}.
         </li>
         <li>
-          {formatPrice(ORDER_DISCOUNT_INCL)} korting vanaf {formatPrice(ORDER_DISCOUNT_THRESHOLD_INCL)} incl. btw op het
-          materiaal.
+          <span className="kg-vat">
+            <span className="kg-vat-incl">
+              {formatPrice(ORDER_DISCOUNT_INCL)} korting vanaf {formatPrice(ORDER_DISCOUNT_THRESHOLD_INCL)} incl. btw op
+              het materiaal.
+            </span>
+            <span className="kg-vat-excl">
+              {formatPrice(exclVat(ORDER_DISCOUNT_INCL))} korting vanaf {formatPrice(exclVat(ORDER_DISCOUNT_THRESHOLD_INCL))}{" "}
+              excl. btw op het materiaal.
+            </span>
+          </span>
         </li>
         <li>Levering in max. 3 werkdagen. 10 jaar garantie op kleur.</li>
       </ul>
-      <p className="mt-6">
+      <p className="mt-6 flex flex-wrap gap-3">
         <a href="#zakelijk-account" className={cn(buttonVariants({ variant: "primary" }), "no-underline hover:no-underline")}>
           Zakelijk account aanvragen
         </a>
+        <Link href="/zakelijk/snelbestellen" className={cn(buttonVariants({ variant: "outline" }), "no-underline hover:no-underline")}>
+          Snelbestellen
+        </Link>
       </p>
       <p className="mt-6 text-[var(--color-text-soft)]">
         Met een zakelijk account maakt u vaste prijsafspraken met ons. Uw eerdere bestellingen staan overzichtelijk bij

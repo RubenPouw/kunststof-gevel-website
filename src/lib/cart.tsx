@@ -13,7 +13,17 @@ import { labelColour } from "@/lib/catalog/colours";
 import { getVariant } from "@/lib/catalog/helpers";
 import { getStaticProduct } from "@/lib/catalog/static";
 import { isFacadePanel } from "@/lib/catalog/derive";
-import { exclVat, inclVat, quoteShipping, type ShippingQuote } from "@/lib/format";
+import {
+  centsToEuros,
+  exclVat,
+  inclVat,
+  lineFromUnitExcl,
+  lineFromUnitIncl,
+  quoteShipping,
+  sumMoney,
+  type LineMoney,
+  type ShippingQuote,
+} from "@/lib/format";
 import { montagePostcodeResult, type MontagePostcodeResult } from "@/data/montage-postcodes";
 import { parseMontageKeuze, type MontageKeuze } from "@/lib/montage-choice";
 import { trackEcommerce } from "@/lib/tracking/ecommerce";
@@ -54,6 +64,8 @@ type ResolvedLine = {
   unitIncl: number;
   /** Unit price excl. btw */
   unitExcl: number;
+  /** incl: Shopify-stukprijs. excl: kozijn, bron is het excl.-bedrag. */
+  basis: "incl" | "excl";
   hex: string;
   image?: string;
   length: string;
@@ -67,6 +79,8 @@ type CartContextValue = {
   lines: CartLine[];
   count: number;
   subtotal: number;
+  /** Som van de regels incl. btw, vóór korting en verzending. */
+  materialIncl: number;
   remainingForFreeShipping: number;
   shippingQuote: ShippingQuote;
   montageKeuze: MontageKeuze | null;
@@ -75,6 +89,7 @@ type CartContextValue = {
   setMontagePostcode: (value: string) => void;
   montageArea: MontagePostcodeResult;
   add: (line: CartLine) => void;
+  addMany: (lines: CartLine[]) => void;
   setQty: (variantSku: string, qty: number) => void;
   remove: (variantSku: string) => void;
   clear: () => void;
@@ -140,6 +155,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
       colorName: labelColour(line.colorName ?? ""),
       unitIncl: inclVat(line.price),
       unitExcl: line.price,
+      basis: "excl",
       hex: line.hex ?? "#3b3f42",
       length: line.length ?? "",
       areaM2: 0,
@@ -166,6 +182,7 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
     colorName: labelColour(line.colorName ?? variant?.colorName ?? ""),
     unitIncl: priceIncl,
     unitExcl: exclVat(priceIncl),
+    basis: "incl",
     hex: line.hex ?? variant?.hex ?? "#c9c4b8",
     image: line.image ?? product?.images[0]?.url,
     length: line.length ?? variant?.length ?? "",
@@ -176,13 +193,43 @@ function resolveLine(line: CartLine): ResolvedLine | undefined {
   };
 }
 
-function lineTotalExcl(line: CartLine) {
+export function moneyForCartLine(line: CartLine): { resolved: ResolvedLine; money: LineMoney } | undefined {
   const resolved = resolveLine(line);
-  return resolved ? resolved.unitExcl * line.qty : 0;
+  if (!resolved) return undefined;
+  const money =
+    resolved.basis === "excl"
+      ? lineFromUnitExcl(resolved.unitExcl, line.qty)
+      : lineFromUnitIncl(resolved.unitIncl, line.qty);
+  return { resolved, money };
 }
 
 export function resolveCartLine(line: CartLine) {
   return resolveLine(line);
+}
+
+function mergeLine(current: CartLine[], line: CartLine) {
+  const existing = current.find((item) => item.variantSku === line.variantSku);
+  return existing
+    ? current.map((item) => (item.variantSku === line.variantSku ? { ...item, qty: item.qty + line.qty } : item))
+    : [...current, line];
+}
+
+function trackAdd(line: CartLine) {
+  const resolved = resolveLine(line);
+  const unit = resolved?.unitIncl ?? (typeof line.price === "number" ? line.price : 0);
+  if (unit <= 0) return;
+  trackEcommerce("add_to_cart", {
+    value: unit * line.qty,
+    items: [
+      {
+        item_id: line.variantSku,
+        item_name: resolved?.name ?? line.name ?? line.productSlug,
+        item_brand: resolved?.brand || undefined,
+        price: unit,
+        quantity: line.qty,
+      },
+    ],
+  });
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -194,31 +241,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const montageArea = montagePostcodeResult(postcodeRaw);
 
   const add = useCallback((line: CartLine) => {
-    const current = parseLines(readRaw());
-    const existing = current.find((item) => item.variantSku === line.variantSku);
-    persist(
-      existing
-        ? current.map((item) =>
-            item.variantSku === line.variantSku ? { ...item, qty: item.qty + line.qty } : item,
-          )
-        : [...current, line],
-    );
-    const resolved = resolveLine(line);
-    const unit = resolved?.unitIncl ?? (typeof line.price === "number" ? line.price : 0);
-    if (unit > 0) {
-      trackEcommerce("add_to_cart", {
-        value: unit * line.qty,
-        items: [
-          {
-            item_id: line.variantSku,
-            item_name: resolved?.name ?? line.name ?? line.productSlug,
-            item_brand: resolved?.brand || undefined,
-            price: unit,
-            quantity: line.qty,
-          },
-        ],
-      });
-    }
+    persist(mergeLine(parseLines(readRaw()), line));
+    trackAdd(line);
+  }, []);
+
+  const addMany = useCallback((incoming: CartLine[]) => {
+    if (!incoming.length) return;
+    let next = parseLines(readRaw());
+    for (const line of incoming) next = mergeLine(next, line);
+    persist(next);
+    for (const line of incoming) trackAdd(line);
   }, []);
 
   const setQty = useCallback((variantSku: string, qty: number) => {
@@ -241,12 +273,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => {
     const count = lines.reduce((sum, line) => sum + line.qty, 0);
-    const subtotal = lines.reduce((sum, line) => sum + lineTotalExcl(line), 0);
-    const shippingQuote = quoteShipping(subtotal, lines.length > 0);
+    const material = sumMoney(lines.flatMap((line) => moneyForCartLine(line)?.money ?? []));
+    const subtotal = centsToEuros(material.exclCents);
+    const materialIncl = centsToEuros(material.inclCents);
+    const shippingQuote = quoteShipping(subtotal, lines.length > 0, materialIncl);
     return {
       lines,
       count,
       subtotal,
+      materialIncl,
       remainingForFreeShipping: shippingQuote.remainingExcl,
       shippingQuote,
       montageKeuze,
@@ -255,11 +290,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setMontagePostcode,
       montageArea,
       add,
+      addMany,
       setQty,
       remove,
       clear,
     };
-  }, [add, clear, lines, montageArea, montageKeuze, postcodeRaw, remove, setMontageKeuze, setMontagePostcode, setQty]);
+  }, [add, addMany, clear, lines, montageArea, montageKeuze, postcodeRaw, remove, setMontageKeuze, setMontagePostcode, setQty]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

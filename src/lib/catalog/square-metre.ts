@@ -1,3 +1,5 @@
+import { roundMoney } from "@/lib/format";
+
 import { parseLengthMeters } from "./text-rules";
 
 /** Metres from a stored length. 150 mm and "stuk" are not a length. */
@@ -25,12 +27,12 @@ export function pricePerSquareMetre(input: {
   if (!(input.priceIncl > 0)) return undefined;
   if (input.sheetM2 && input.sheetM2 > 0) {
     const perM2 = input.priceIncl / input.sheetM2;
-    return Number.isFinite(perM2) && perM2 > 0 ? Math.round(perM2 * 100) / 100 : undefined;
+    return Number.isFinite(perM2) && perM2 > 0 ? roundMoney(perM2) : undefined;
   }
   const meters = lengthToMeters(input.length);
   if (!input.workingWidthMm || input.workingWidthMm < 80 || !meters) return undefined;
   const area = (input.workingWidthMm / 1000) * meters;
   const perM2 = area > 0 ? input.priceIncl / area : Number.NaN;
   if (!Number.isFinite(perM2) || perM2 <= 0) return undefined;
-  return Math.round(perM2 * 100) / 100;
+  return roundMoney(perM2);
 }
