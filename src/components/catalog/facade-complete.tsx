@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { CartLine } from "@/lib/cart";
+import { FASE2_GEVEL_COMPLEET } from "@/lib/facade/config";
 import { CART_COMPLETE_BUTTON, CART_COMPLETE_TEXT, GEVEL_TITLE } from "@/lib/facade/copy";
 import { gevelCompleetHref } from "@/lib/facade/link";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ export function FacadeComplete({ lines }: { lines: CartLine[] }) {
   const key = lines.map((line) => line.productSlug).join(",");
 
   useEffect(() => {
-    if (!key) {
+    if (!FASE2_GEVEL_COMPLEET || !key) {
       setCladding([]);
       return;
     }
@@ -31,7 +32,7 @@ export function FacadeComplete({ lines }: { lines: CartLine[] }) {
   }, [key]);
 
   const line = lines.find((item) => cladding.includes(item.productSlug));
-  if (!line) return null;
+  if (!FASE2_GEVEL_COMPLEET || !line) return null;
 
   return (
     <section className="mt-10 border border-kg-lijn bg-white p-5">
