@@ -18,7 +18,7 @@ export function SampleAddButton({
   label?: string;
   caption?: string;
   variant?: "outline" | "secondary";
-  size?: "xs" | "sm" | "default";
+  size?: "sm" | "default";
 }) {
   const { has, toggle, count } = useSamples();
   const selected = has(sample.id);
