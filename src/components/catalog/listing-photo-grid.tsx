@@ -32,18 +32,18 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
   const href = `/producten/${card.slug}`;
 
   return (
-    <article className="kg-soft-card flex h-full min-w-0 flex-col p-3">
+    <article className="kg-soft-card flex h-full min-w-0 flex-col p-2">
       <Link href={href} className="block text-inherit no-underline hover:no-underline">
         <ProductPhoto
           image={swatch?.image}
           alt={productAlt(card, swatch?.name)}
           sizes="(min-width: 1280px) 280px, (min-width: 640px) 30vw, 45vw"
           fallback={swatch?.hex}
-          className="kg-card-photo"
+          className="kg-card-photo kg-grid-photo"
         />
       </Link>
-      <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.brand}</p>
-      <h3 className="mt-1 text-[16px] leading-snug font-medium break-words">
+      <p className="mt-1.5 font-mono text-[12px] text-kg-text-2">{card.brand}</p>
+      <h3 className="mt-0.5 text-[15px] leading-tight font-medium break-words">
         <Link href={href} className="text-inherit no-underline hover:no-underline">
           {card.name}
         </Link>
@@ -52,7 +52,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
       {card.swatches.length > 1 ? (
         <p className="mt-1 font-mono text-[12px] text-kg-text-2">{card.swatches.length} kleuren</p>
       ) : null}
-      <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
+      <p className="mt-auto border-t border-kg-lijn pt-1.5 text-right font-mono text-[16px]">
         {priced ? (
           <>
             <VatPrice incl={incl} labeled={false} />
@@ -76,7 +76,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
 /** Photo cards in a 3:2 frame, same rhythm as the HPL colour wall. */
 export function ListingPhotoGrid({ cards }: { cards: ListingCardModel[] }) {
   return (
-    <ul className="mt-4 grid list-none grid-cols-2 gap-3 xl:grid-cols-3">
+    <ul className="mt-2 grid list-none grid-cols-2 gap-2 lg:grid-cols-4">
       {cards.map((card) => (
         <li key={card.slug} className="min-w-0">
           <ListingPhotoCard card={card} />

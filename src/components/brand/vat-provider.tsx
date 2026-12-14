@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 
-import { setVatMode, type VatMode } from "@/lib/vat-mode";
+import { resolveVatMode, setVatMode, VAT_COOKIE, VAT_STORAGE, type VatMode } from "@/lib/vat-mode";
 
 type VatContextValue = {
   mode: VatMode;
@@ -14,8 +14,29 @@ const VatContext = createContext<VatContextValue>({
   choose: () => {},
 });
 
-export function VatProvider({ initial, children }: { initial: VatMode; children: ReactNode }) {
-  const [mode, setMode] = useState<VatMode>(initial);
+function storedVatMode() {
+  try {
+    return globalThis.localStorage?.getItem(VAT_STORAGE) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function cookieHasVatMode() {
+  return new RegExp(`(?:^|;\\s*)${VAT_COOKIE}=(incl|excl)(?:;|$)`).test(document.cookie);
+}
+
+/** Default is particulier. The real choice is read on the client, before paint. */
+export function VatProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<VatMode>("incl");
+
+  useLayoutEffect(() => {
+    const stored = storedVatMode();
+    const next = resolveVatMode(document.cookie, stored);
+    document.documentElement.dataset.btw = next;
+    setMode(next);
+    if (!cookieHasVatMode() && stored === next) setVatMode(next);
+  }, []);
 
   function choose(next: VatMode) {
     setVatMode(next);

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
-import { useVatMode } from "@/components/brand/vat-provider";
 import { AdviceBlock } from "@/components/catalog/advice-block";
 import { CompleteFacade } from "@/components/catalog/complete-facade";
 import { ForgetDrawer } from "@/components/catalog/forget-drawer";
@@ -93,7 +92,6 @@ export function ProductDetail({
   reviews?: { google: string; googleHref: string; webwinkelkeur?: string; webwinkelkeurHref?: string };
 }) {
   const router = useRouter();
-  const vatMode = useVatMode();
   const viewed = useRef("");
   const fallback = getDefaultVariant(product);
   const lengths = uniqueLengths(product).filter((value) => isRealListedLength(value));
@@ -358,9 +356,7 @@ export function ProductDetail({
                   <ShippingEstimate />
                 </p>
               ) : null}
-              {vatMode === "excl" ? (
-                <p className="mt-1 font-mono text-[13px] text-kg-navy">Op rekening mogelijk</p>
-              ) : null}
+              <p className="kg-vat-excl mt-1 font-mono text-[13px] text-kg-navy">Op rekening mogelijk</p>
             </div>
             <p className="text-right font-mono text-[13px]">
               <span className="block whitespace-nowrap" style={{ color: status.color }}>

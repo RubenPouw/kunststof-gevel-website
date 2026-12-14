@@ -27,7 +27,7 @@ export default function VinyplusDakrandenPage() {
         intro: page.description,
       }}
       belowIntro={
-        <p className="mt-4 max-w-2xl text-kg-text-2">
+        <p className="mt-2 max-w-2xl text-[15px] leading-snug text-kg-text-2">
           Gevelpanelen van hetzelfde merk vind je bij <Link href="/merken/vinyplus">VinyPlus gevelbekleding</Link>.
         </p>
       }

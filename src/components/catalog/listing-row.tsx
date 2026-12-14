@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
-import { ShippingEstimate } from "@/components/brand/vat-price";
-import { useVatMode } from "@/components/brand/vat-provider";
+import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { ColourSwatch } from "@/components/catalog/colour-swatch";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
-import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { colourOptionText } from "@/lib/catalog/colours";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import {
@@ -27,7 +25,7 @@ import {
 } from "@/lib/catalog/listing-row-choice";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
-import { exclVat, formatLengthMm, formatPrice } from "@/lib/format";
+import { formatLengthMm } from "@/lib/format";
 import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
@@ -37,7 +35,6 @@ const controlClass = "h-11 w-full min-w-0 border border-kg-navy bg-white px-2 fo
 
 export function ListingRow({ card }: { card: ListingCardModel }) {
   const cart = useCart();
-  const vatMode = useVatMode();
   const lengthSelectRef = useRef<HTMLSelectElement>(null);
   const [index, setIndex] = useState(card.activeIndex);
   const [length, setLength] = useState("");
@@ -126,9 +123,34 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
       ? "@min-[640px]:grid-cols-[7.5rem_minmax(8.5rem,1fr)_10.5rem]"
       : "@min-[420px]:grid-cols-2 @min-[640px]:grid-cols-[minmax(7.5rem,1fr)_7.5rem_8.5rem_10.5rem]";
 
+  const priceLine = (
+    <>
+      {variant && incl > 0 ? (
+        <span className="block">
+          <span className="block text-[18px] leading-none font-medium text-kg-navy">
+            <VatPrice incl={incl} labeled={false} />
+          </span>
+          <VatLengthCaption length={captionLength} className="mt-1 block text-[12px] text-kg-text-2" />
+        </span>
+      ) : buttonLabel === "Kies lengte" && fromPrice ? (
+        <span className="block text-[18px] leading-none font-medium text-kg-navy">
+          vanaf <VatPrice incl={fromPrice} labeled={false} />
+        </span>
+      ) : (
+        <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
+      )}
+      {variant && incl > 0 ? <SquareMetrePrice incl={perM2} /> : null}
+      {variant && incl > 0 ? (
+        <p className="mt-1 text-[12px] font-normal text-kg-text-2">
+          <ShippingEstimate />
+        </p>
+      ) : null}
+    </>
+  );
+
   return (
-    <article className="@container kg-soft-card flex w-full min-w-0 flex-col gap-3 p-4">
-      <div className="flex min-w-0 gap-3">
+    <article className="@container kg-soft-card flex w-full min-w-0 flex-col gap-2 p-3">
+      <div className="flex min-w-0 gap-2">
         <Link href={`/producten/${card.slug}`} className="shrink-0 text-inherit no-underline hover:no-underline">
           <ProductPhoto
             image={image}
@@ -136,17 +158,18 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
             sizes="72px"
             fallback={swatch?.hex}
             bevel={8}
-            className="size-[72px]"
+            className="size-14"
             imageClassName="p-1"
           />
         </Link>
         <div className="min-w-0 flex-1">
           {sku ? <p className="font-mono text-[13px] break-words text-kg-text-2">Art. {sku}</p> : null}
-          <h3 className="mt-0.5 text-[16px] leading-snug font-medium break-words">
+          <h3 className="mt-0.5 text-[15px] leading-tight font-medium break-words">
             <Link href={`/producten/${card.slug}`} className="text-inherit no-underline hover:no-underline">
               {card.name}
             </Link>
           </h3>
+          <div className="mt-1 font-mono @min-[640px]:hidden">{priceLine}</div>
           {lengthChoices.length > 0 && card.workingWidthMm ? (
             <p className="mt-1 font-mono text-[13px] text-kg-text-2">{card.workingWidthMm} mm werkend</p>
           ) : null}
@@ -186,7 +209,7 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
         </div>
       </div>
 
-      <div className={cn("grid min-w-0 grid-cols-1 items-center gap-3", wideControls)}>
+      <div className={cn("grid min-w-0 grid-cols-1 items-center gap-2", wideControls)}>
         {lengthMode === "select" ? (
           <label className="block min-w-0">
             <span className="sr-only">Lengte</span>
@@ -241,30 +264,7 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
           </button>
         </div>
 
-        <div className="min-w-0 text-right font-mono">
-          {variant && incl > 0 ? (
-            <span className="block">
-              <span className="block text-[18px] leading-none font-medium text-kg-navy">
-                {formatPrice(vatMode === "excl" ? exclVat(incl) : incl)}
-              </span>
-              <span className="mt-1 block text-[12px] text-kg-text-2">
-                {lengthCaption(captionLength, vatMode === "excl" ? "excl" : "incl")}
-              </span>
-            </span>
-          ) : buttonLabel === "Kies lengte" && fromPrice ? (
-            <span className="block text-[18px] leading-none font-medium text-kg-navy">
-              vanaf {formatPrice(vatMode === "excl" ? exclVat(fromPrice) : fromPrice)}
-            </span>
-          ) : (
-            <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
-          )}
-          {variant && incl > 0 ? <SquareMetrePrice incl={perM2} /> : null}
-          {variant && incl > 0 ? (
-            <p className="mt-1 text-[12px] font-normal text-kg-text-2">
-              <ShippingEstimate />
-            </p>
-          ) : null}
-        </div>
+        <div className="hidden min-w-0 text-right font-mono @min-[640px]:block">{priceLine}</div>
 
         {canBuy ? (
           <button

@@ -1,9 +1,8 @@
-import Link from "next/link";
-
-import { CategoryBrandStrip } from "@/components/catalog/category-brand-strip";
+import { CategoryHeader } from "@/components/catalog/category-header";
 import { ProductListing } from "@/components/catalog/product-listing";
 import { ReviewBar } from "@/components/reviews/review-bar";
 import { SheetCalculator } from "@/components/catalog/sheet-calculator";
+import { brandsForCategoryStrip } from "@/lib/catalog/category-brands";
 import { DEFAULT_PRESENTATION, type ListingCardModel, type ListingFacets, type ListingPresentation } from "@/lib/catalog/listing";
 import type { Brand, ListingFilters } from "@/lib/catalog/types";
 
@@ -57,62 +56,60 @@ export function CategoryPage({
   streamInitial?: boolean;
   crawlLinks?: { href: string; name: string }[];
 }) {
+  const brands = brandsForCategoryStrip(brandOptions);
   return (
     <div className="bg-kg-kalk">
-    <div className="container-kg pt-10 sm:pt-12">
-      <p className="font-mono text-[13px] text-kg-text-2">{kicker}</p>
-      <h1 className="display-plp mt-2 max-w-3xl">{title}</h1>
-      <p className="mt-4 max-w-2xl text-kg-text-2">{intro}</p>
-      {belowIntro}
-      {sampleHref ? (
-        <p className="mt-4">
-          <Link href={sampleHref}>Gratis kleurstalen aanvragen</Link>
-        </p>
-      ) : null}
-      <CategoryBrandStrip brands={brandOptions} />
+      <CategoryHeader
+        kicker={kicker}
+        title={title}
+        intro={intro}
+        brands={brands}
+        sampleHref={sampleHref}
+        belowIntro={belowIntro}
+      />
 
       {sheetCalculator ? (
-        <div className="mt-8 max-w-3xl">
+        <div className="container-kg mt-3 max-w-3xl">
           <SheetCalculator />
         </div>
       ) : null}
-    </div>
 
-    <div className="mt-8">
-      <ReviewBar />
-    </div>
+      <div className="mt-1 md:mt-4">
+        <ReviewBar mobileLine />
+      </div>
 
-    <div className="container-kg pt-8 pb-10 sm:pb-12">
-      <ProductListing
-        cards={cards}
-        total={total}
-        totalUnfiltered={totalUnfiltered}
-        facets={facets}
-        page={page}
-        pageSize={pageSize}
-        brands={brandOptions}
-        filters={filters}
-        basePath={basePath}
-        view={presentation.view}
-        sort={presentation.sort}
-        showStockChip={showStockChip}
-        photoGrid={photoGrid}
-        cardsOnly={cardsOnly}
-        emptyMessage={emptyMessage}
-        streamInitial={streamInitial}
-      />
-      {crawlLinks.length > 0 ? (
-        <noscript>
-          <ul>
-            {crawlLinks.map((link) => (
-              <li key={link.href}>
-                <a href={link.href}>{link.name}</a>
-              </li>
-            ))}
-          </ul>
-        </noscript>
-      ) : null}
-    </div>
+      <div className="container-kg pt-2 pb-10 md:pt-3 md:pb-12">
+        <ProductListing
+          cards={cards}
+          total={total}
+          totalUnfiltered={totalUnfiltered}
+          facets={facets}
+          page={page}
+          pageSize={pageSize}
+          brands={brands}
+          filters={filters}
+          basePath={basePath}
+          view={presentation.view}
+          sort={presentation.sort}
+          showStockChip={showStockChip}
+          photoGrid={photoGrid}
+          cardsOnly={cardsOnly}
+          emptyMessage={emptyMessage}
+          streamInitial={streamInitial}
+          tight
+        />
+        {crawlLinks.length > 0 ? (
+          <noscript>
+            <ul>
+              {crawlLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href}>{link.name}</a>
+                </li>
+              ))}
+            </ul>
+          </noscript>
+        ) : null}
+      </div>
     </div>
   );
 }

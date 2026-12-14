@@ -9,42 +9,47 @@ function logoSrc(slug: string) {
   return officialBrandLogo(slug) ?? brandLogoSrc(slug);
 }
 
-/** Logo tiles for the brands that have products in this category. Each tile opens the brand page. */
+/** Compact brand chips. Each chip opens the brand page. */
 export function CategoryBrandStrip({ brands }: { brands: Brand[] }) {
   const tiles = brandsForCategoryStrip(brands);
   if (!tiles.length) return null;
 
   return (
-    <section className="mt-8" aria-labelledby="kies-je-merk">
-      <h2 id="kies-je-merk" className="text-[22px] font-bold tracking-[-0.03em]">
+    <div className="flex min-w-0 flex-1 items-center gap-2 md:contents">
+      <p id="kies-je-merk" className="shrink-0 font-mono text-[13px] leading-none text-kg-text-2">
         {CATEGORY_BRAND_COPY.title}
-      </h2>
-      <ul className="mt-4 flex flex-wrap gap-3">
+      </p>
+      <ul
+        aria-labelledby="kies-je-merk"
+        className="m-0 flex min-w-0 list-none gap-1.5 overflow-x-auto p-0 [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      >
         {tiles.map((brand) => {
           const logo = logoSrc(brand.slug);
           return (
-            <li key={brand.slug}>
+            <li key={brand.slug} className="shrink-0">
               <Link
                 href={`/merken/${brand.slug}`}
-                className="kg-soft-card flex h-[76px] w-[148px] items-center justify-center px-3 no-underline hover:no-underline"
+                aria-label={logo ? brand.name : undefined}
+                className="inline-flex h-8 items-center border border-kg-lijn bg-white px-2 no-underline hover:border-kg-navy hover:no-underline"
               >
                 {logo ? (
                   <Image
                     src={logo}
-                    alt={brand.name}
-                    width={120}
-                    height={40}
+                    alt=""
+                    width={88}
+                    height={20}
                     unoptimized
-                    className="max-h-10 w-auto max-w-[7.5rem] object-contain"
+                    style={{ width: "auto" }}
+                    className="h-5 max-w-[5.5rem] object-contain"
                   />
                 ) : (
-                  <span className="text-center text-[15px] leading-tight font-bold text-kg-navy">{brand.name}</span>
+                  <span className="text-[13px] leading-none font-medium text-kg-navy">{brand.name}</span>
                 )}
               </Link>
             </li>
           );
         })}
       </ul>
-    </section>
+    </div>
   );
 }

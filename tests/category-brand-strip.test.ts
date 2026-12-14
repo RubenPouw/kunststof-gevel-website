@@ -31,7 +31,11 @@ test("the strip keeps only the brands that have products in the category", () =>
   const dakrand = brandsForCategoryStrip(brandsIn("dakranden")).map((item) => item.slug);
   assert.equal(dakrand.includes("milexx"), true);
   assert.equal(dakrand.includes("kerrafront"), false);
-  assert.equal(brandsForCategoryStrip(brandsIn("vensterbanken")).map((item) => item.slug).includes("milinboard"), true);
+  assert.equal(brandsForCategoryStrip(brandsIn("vensterbanken")).map((item) => item.slug).includes("milinboard"), false);
+  assert.equal(
+    brandsForCategoryStrip(brandsIn("vensterbanken")).some((item) => /milin/i.test(`${item.slug} ${item.name}`)),
+    false,
+  );
   assert.equal(brandsForCategoryStrip(brandsIn("vensterbanken")).some((item) => item.slug === "keralit"), false);
   assert.deepEqual(brandsForCategoryStrip(brandsIn("hpl-platen")), []);
 });
@@ -46,6 +50,10 @@ test("blocked brands, the leftover bucket and a repeated slug stay out", () => {
     brand("linerio", "Linerio"),
     brand("wonderboard", "Wonderboard"),
     brand("eko-rabat", "Eko"),
+    brand("eko4u", "Eko4u"),
+    brand("eko-4u", "Eko 4u"),
+    brand("milin", "Milin"),
+    brand("milinboard", "Milinboard"),
     brand("zierer", "Zierer"),
   ]);
   assert.deepEqual(
@@ -92,16 +100,25 @@ test("strip copy names the choice and skips banned words", () => {
   for (const word of BANNED) assert.equal(text.includes(word), false, word);
 
   const source = readFileSync(new URL("../src/components/catalog/category-brand-strip.tsx", import.meta.url), "utf8");
+  const header = readFileSync(new URL("../src/components/catalog/category-header.tsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/components/catalog/category-page.tsx", import.meta.url), "utf8");
   const listing = readFileSync(new URL("../src/components/catalog/category-listing.tsx", import.meta.url), "utf8");
+  const intro = readFileSync(new URL("../src/components/catalog/category-intro.tsx", import.meta.url), "utf8");
   const brandPage = readFileSync(new URL("../src/app/merken/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(source, /\/merken\/\$\{brand\.slug\}/);
   assert.match(source, /CATEGORY_BRAND_COPY\.title/);
   assert.match(source, /kies-je-merk/);
   assert.equal(source.includes("—"), false);
-  assert.match(page, /<CategoryBrandStrip/);
-  assert.match(listing, /<CategoryBrandStrip/);
-  const stripAt = listing.indexOf("<CategoryBrandStrip");
+  assert.match(header, /<CategoryBrandStrip/);
+  assert.match(header, /Gratis kleurstalen aanvragen/);
+  assert.match(intro, /Lees meer/);
+  assert.match(intro, /line-clamp-1/);
+  assert.match(intro, /md:line-clamp-2/);
+  assert.equal(intro.includes("—"), false);
+  assert.match(page, /<CategoryHeader/);
+  assert.match(page, /<ReviewBar mobileLine/);
+  assert.match(listing, /<CategoryHeader/);
+  const stripAt = listing.indexOf("<CategoryHeader");
   const hubAt = listing.indexOf("<HplHubPage");
   assert.ok(stripAt > 0 && hubAt > stripAt);
   assert.equal(brandPage.includes("logo=1"), false);

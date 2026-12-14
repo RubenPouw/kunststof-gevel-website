@@ -186,7 +186,9 @@ test("één kleur blijft tekst en meerdere lengtes starten op Kies lengte", asyn
     assert.equal(buttonText(view.host), "Kies lengte");
     assert.equal(lowestLengthPrice(verkeerswit.lengths), 9.25);
     assert.match(view.host.textContent ?? "", /vanaf € 9,25/);
-    assert.equal((view.host.textContent ?? "").includes("€ 7,64"), false);
+    const fromPrice = [...view.host.querySelectorAll("span")].find((node) => node.className.includes("text-[18px]"));
+    assert.match(fromPrice?.querySelector(".kg-vat-incl")?.textContent ?? "", /€ 9,25/);
+    assert.match(fromPrice?.querySelector(".kg-vat-excl")?.textContent ?? "", /€ 7,64/);
 
     const cartButton = [...view.host.querySelectorAll("button")].find((item) => item.textContent?.trim() === "Kies lengte");
     assert.ok(cartButton);

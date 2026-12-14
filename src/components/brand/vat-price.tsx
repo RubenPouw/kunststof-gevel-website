@@ -1,13 +1,13 @@
-"use client";
-
 import { lengthCaption } from "@/lib/catalog/brand-profiles";
 import { exclVat, formatPrice, shippingBesidePriceCopy } from "@/lib/format";
-import { useVatMode } from "@/components/brand/vat-provider";
 import { cn } from "@/lib/utils";
 
 export { shippingEstimateBothCopy, shippingEstimateInclCopy } from "@/lib/format";
 
-/** One amount for the active mode. Particulier is incl., zakelijk is excl. */
+/**
+ * Both amounts stay in the HTML. The head script sets data-btw before paint
+ * and CSS shows one, so the switch does not shift the layout.
+ */
 export function VatPrice({
   incl,
   excl,
@@ -21,15 +21,19 @@ export function VatPrice({
   labeled?: boolean;
   className?: string;
 }) {
-  const mode = useVatMode();
   const net = excl ?? exclVat(incl);
-  const amount = mode === "excl" ? net : incl;
-  const label = labeled ? (mode === "excl" ? " excl. btw" : " incl. btw") : "";
   return (
     <span className={cn("kg-vat", className)}>
-      {formatPrice(amount)}
-      {suffix}
-      {label}
+      <span className="kg-vat-incl">
+        {formatPrice(incl)}
+        {suffix}
+        {labeled ? " incl. btw" : null}
+      </span>
+      <span className="kg-vat-excl">
+        {formatPrice(net)}
+        {suffix}
+        {labeled ? " excl. btw" : null}
+      </span>
     </span>
   );
 }
@@ -58,7 +62,7 @@ export function ShippingEstimate({ className }: { className?: string }) {
   return <span className={className}>{shippingBesidePriceCopy()}</span>;
 }
 
-/** Length caption for the active mode. One line, so the two amounts cannot glue. */
+/** Length caption for both modes. One line is visible, so the two amounts cannot glue. */
 export function VatLengthCaption({
   length,
   className,
@@ -66,6 +70,10 @@ export function VatLengthCaption({
   length: string | undefined;
   className?: string;
 }) {
-  const mode = useVatMode();
-  return <span className={className}>{lengthCaption(length, mode === "excl" ? "excl" : "incl")}</span>;
+  return (
+    <span className={cn("kg-vat", className)}>
+      <span className="kg-vat-incl">{lengthCaption(length, "incl")}</span>
+      <span className="kg-vat-excl">{lengthCaption(length, "excl")}</span>
+    </span>
+  );
 }

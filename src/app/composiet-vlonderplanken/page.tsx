@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function ComposietVlonderplankenPage() {
-  return <CategoryListing slug="composiet-vlonderplanken" filters={{}} page={1} cardsOnly />;
+  return <CategoryListing slug="composiet-vlonderplanken" filters={{}} page={1} />;
 }

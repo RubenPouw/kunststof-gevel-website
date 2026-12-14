@@ -241,6 +241,22 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%);
 }
 
+/* Category H1 only. Unlayered so it wins over the base h1 size. */
+.category-title {
+  margin: 16px 0 0;
+  max-width: none;
+  font: 700 32px / 1.05 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 767px) {
+  .category-title {
+    margin-top: 4px;
+    font: 700 26px / 1.08 var(--font-heading);
+    letter-spacing: -0.03em;
+  }
+}
+
 /* Homepage H1 only. Unlayered so it wins over the base h1 size. */
 .home-h1 {
   font: 700 44px / 1.05 var(--font-heading);
@@ -332,6 +348,16 @@ a.kg-type-card:hover {
 
 .kg-card-photo img {
   object-fit: contain;
+}
+
+/* Category and brand grids. Shorter than the 3:2 card photo, image stays contained. */
+.kg-grid-photo {
+  aspect-ratio: 3 / 1;
+}
+
+.kg-grid-photo img {
+  object-fit: contain;
+  object-position: center;
 }
 
 .kg-soft-card.brand-row-tile[aria-current="true"] {

@@ -22,6 +22,8 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 3600;
 export const dynamicParams = true;
+/** Fail the build if a shared layout reads request data again. */
+export const dynamic = "error";
 
 export async function generateStaticParams() {
   const products = await listProducts();

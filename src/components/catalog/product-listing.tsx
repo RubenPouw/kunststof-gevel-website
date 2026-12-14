@@ -45,6 +45,7 @@ export function ProductListing({
   cardsOnly = false,
   emptyMessage,
   streamInitial = false,
+  tight = false,
 }: {
   cards: ListingCardModel[];
   total: number;
@@ -65,6 +66,8 @@ export function ProductListing({
   emptyMessage?: React.ReactNode;
   /** First page comes from /api/catalogus so the category HTML stays small. */
   streamInitial?: boolean;
+  /** Less space above the first product row on category pages. */
+  tight?: boolean;
 }) {
   const [cards, setCards] = useState(initialCards);
   const [total, setTotal] = useState(initialTotal);
@@ -252,7 +255,8 @@ export function ProductListing({
       )}
       <div
         className={cn(
-          "mt-8 grid min-w-0 gap-10",
+          tight ? "mt-2" : "mt-8",
+          "grid min-w-0 gap-10",
           cardsOnly ? "" : "lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] lg:gap-5",
         )}
       >
@@ -324,13 +328,13 @@ export function ProductListing({
           ) : photoGrid ? (
             <ListingPhotoGrid cards={cards} />
           ) : cardsOnly || view === "raster" ? (
-            <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            <div className={cn(tight ? "mt-2" : "mt-4", "grid grid-cols-2 gap-2 lg:grid-cols-4")}>
               {cards.map((card) => (
                 <ListingCard key={card.slug} card={card} />
               ))}
             </div>
           ) : (
-            <div className="mt-4 flex flex-col gap-3">
+            <div className={cn(tight ? "mt-2" : "mt-4", "flex flex-col gap-2")}>
               {cards.map((card) => (
                 <ListingRow key={card.slug} card={card} />
               ))}

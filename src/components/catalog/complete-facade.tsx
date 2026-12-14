@@ -4,12 +4,14 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
+import { FASE2_GEVEL_COMPLEET } from "@/lib/facade/config";
 import { CART_COMPLETE_BUTTON } from "@/lib/facade/copy";
 import { gevelCompleetHref, showsGevelCompleetLink } from "@/lib/facade/link";
 import { cn } from "@/lib/utils";
 
 /** Short pointer. The calculator itself lives on /gevel-compleet. */
 export function CompleteFacade({ panel, variant }: { panel: Product; variant: ProductVariant }) {
+  if (!FASE2_GEVEL_COMPLEET) return null;
   if (!showsGevelCompleetLink(panel)) return null;
   return (
     <section className="border border-kg-lijn bg-white p-4" aria-labelledby="complete-gevel-titel">
