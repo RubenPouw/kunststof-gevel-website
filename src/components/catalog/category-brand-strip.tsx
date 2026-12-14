@@ -36,8 +36,8 @@ export function CategoryBrandStrip({ brands }: { brands: Brand[] }) {
                     width={88}
                     height={20}
                     unoptimized
-                    style={{ width: "auto", height: "auto" }}
-                    className="h-5 max-h-5 w-auto max-w-[5.5rem] object-contain"
+                    style={{ width: "auto" }}
+                    className="h-5 max-w-[5.5rem] object-contain"
                   />
                 ) : (
                   <span className="text-[13px] leading-none font-medium text-kg-navy">{brand.name}</span>

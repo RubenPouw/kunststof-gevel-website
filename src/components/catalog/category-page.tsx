@@ -74,8 +74,8 @@ export function CategoryPage({
         </div>
       ) : null}
 
-      <div className="mt-2">
-        <ReviewBar compact />
+      <div className="mt-4">
+        <ReviewBar />
       </div>
 
       <div className="container-kg pt-3 pb-10 sm:pb-12">

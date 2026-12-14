@@ -116,7 +116,8 @@ test("strip copy names the choice and skips banned words", () => {
   assert.match(intro, /sm:line-clamp-2/);
   assert.equal(intro.includes("—"), false);
   assert.match(page, /<CategoryHeader/);
-  assert.match(page, /<ReviewBar compact/);
+  assert.match(page, /<ReviewBar \/>/);
+  assert.equal(page.includes("ReviewBar compact"), false);
   assert.match(listing, /<CategoryHeader/);
   const stripAt = listing.indexOf("<CategoryHeader");
   const hubAt = listing.indexOf("<HplHubPage");
