@@ -13,7 +13,6 @@ import {
   parseMoneyToCents,
   pdpAmounts,
   sumMoney,
-  vatCentsFromIncl,
 } from "../src/lib/format.ts";
 
 const SAMPLES = [
@@ -31,13 +30,45 @@ test("Shopify-prijs wordt hele centen, half-up", () => {
   assert.equal(eurosToCents(87.3), 8730);
 });
 
-test("btw 21% per regel in centen, half-up, niet per stuk daarna vermenigvuldigen", () => {
+test("regeltotaal is de getoonde stukprijs in centen maal het aantal", () => {
+  const pdp = pdpAmounts(106.72);
   const line = lineFromUnitIncl(106.72, 27);
-  assert.equal(line.inclCents, 10672 * 27);
-  assert.equal(line.vatCents, vatCentsFromIncl(line.inclCents));
-  assert.equal(line.exclCents, line.inclCents - line.vatCents);
-  assert.equal(centsToEuros(line.exclCents), 2381.36);
-  assert.notEqual(centsToEuros(line.exclCents), Math.round(27 * exclVat(106.72) * 100) / 100);
+  assert.equal(line.inclCents, pdp.inclCents * 27);
+  assert.equal(line.exclCents, pdp.exclCents * 27);
+  assert.equal(line.vatCents, line.inclCents - line.exclCents);
+  assert.equal(centsToEuros(pdp.exclCents), exclVat(106.72));
+  assert.equal(centsToEuros(line.exclCents), 2381.4);
+});
+
+test("Keralit sponning 143: 8 × € 72,15 excl. is € 577,20", () => {
+  const incl = 87.3;
+  const qty = 8;
+  const pdp = pdpAmounts(incl);
+  const snel = lineFromUnitIncl(incl, qty);
+  const cart = cartLineAmounts(incl, qty);
+  const calculator = calculatorAmounts(incl, qty);
+  const fromCart = moneyForCartLine({
+    productSlug: "keralit-sponning-143",
+    variantSku: "KER-SP143-ANTR",
+    qty,
+    name: "Keralit sponning 143",
+    price: incl,
+  });
+
+  assert.equal(centsToEuros(pdp.inclCents), 87.3);
+  assert.equal(centsToEuros(pdp.exclCents), 72.15);
+  assert.equal(snel.exclCents, pdp.exclCents * qty);
+  assert.equal(centsToEuros(snel.exclCents), 577.2);
+  assert.equal(snel.inclCents, pdp.inclCents * qty);
+  assert.equal(centsToEuros(snel.inclCents), 698.4);
+  assert.equal(snel.vatCents, snel.inclCents - snel.exclCents);
+  assert.equal(centsToEuros(snel.vatCents), 121.2);
+  assert.deepEqual(cart, snel);
+  assert.deepEqual(calculator, snel);
+  assert.ok(fromCart);
+  assert.equal(fromCart.money.exclCents, snel.exclCents);
+  assert.equal(fromCart.money.inclCents, snel.inclCents);
+  assert.equal(fromCart.money.vatCents, snel.vatCents);
 });
 
 test("calculator, productpagina en winkelwagen zijn exact gelijk, incl. en excl.", () => {
@@ -56,8 +87,9 @@ test("calculator, productpagina en winkelwagen zijn exact gelijk, incl. en excl.
     assert.equal(pdp.inclCents, eurosToCents(sample.incl), sample.name);
     assert.equal(pdp.exclCents + pdp.vatCents, pdp.inclCents, sample.name);
     assert.deepEqual(calculator, cart, sample.name);
-    assert.equal(calculator.inclCents, pdp.unitInclCents * sample.qty, sample.name);
-    assert.equal(calculator.exclCents + calculator.vatCents, calculator.inclCents, sample.name);
+    assert.equal(calculator.inclCents, pdp.inclCents * sample.qty, sample.name);
+    assert.equal(calculator.exclCents, pdp.exclCents * sample.qty, sample.name);
+    assert.equal(calculator.vatCents, calculator.inclCents - calculator.exclCents, sample.name);
     assert.ok(fromCart, sample.name);
     assert.equal(fromCart.money.inclCents, cart.inclCents, sample.name);
     assert.equal(fromCart.money.exclCents, cart.exclCents, sample.name);

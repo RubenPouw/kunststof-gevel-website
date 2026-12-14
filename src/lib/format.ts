@@ -102,13 +102,23 @@ export type LineMoney = MoneyCents & {
 
 /**
  * Eén orderregel vanuit de Shopify-stukprijs incl. btw, in centen.
- * Btw is 21% over de regel, niet over het stuk en niet over het ordertotaal.
- * PDP (aantal 1), calculator en winkelwagenregel gebruiken deze functie.
+ * De getoonde stukprijs (incl. en excl., afgerond op centen) maal het aantal
+ * is het regeltotaal. Btw van de regel is het verschil tussen die twee,
+ * niet een nieuwe 21%-afronding over het regeltotaal of over de bestelling.
+ * PDP, snelbestellen, calculator, winkelwagen en afrekenen gebruiken deze functie.
  */
 export function lineFromUnitInclCents(unitInclCents: number, qty: number): LineMoney {
   const safeQty = Number.isFinite(qty) ? Math.max(0, Math.round(qty)) : 0;
-  const line = moneyFromInclCents(unitInclCents * safeQty);
-  return { ...line, qty: safeQty, unitInclCents };
+  const unit = moneyFromInclCents(Math.trunc(unitInclCents));
+  const inclCents = unit.inclCents * safeQty;
+  const exclCents = unit.exclCents * safeQty;
+  return {
+    inclCents,
+    exclCents,
+    vatCents: inclCents - exclCents,
+    qty: safeQty,
+    unitInclCents: unit.inclCents,
+  };
 }
 
 export function lineFromUnitIncl(unitInclEuros: number, qty: number): LineMoney {
@@ -117,10 +127,17 @@ export function lineFromUnitIncl(unitInclEuros: number, qty: number): LineMoney 
 
 /** Zelfde regel als `lineFromUnitIncl`, voor een bron die excl. btw is (kozijn). */
 export function lineFromUnitExcl(unitExclEuros: number, qty: number): LineMoney {
-  const unitExclCents = eurosToCents(unitExclEuros);
   const safeQty = Number.isFinite(qty) ? Math.max(0, Math.round(qty)) : 0;
-  const line = moneyFromExclCents(unitExclCents * safeQty);
-  return { ...line, qty: safeQty, unitInclCents: moneyFromExclCents(unitExclCents).inclCents };
+  const unit = moneyFromExclCents(eurosToCents(unitExclEuros));
+  const exclCents = unit.exclCents * safeQty;
+  const inclCents = unit.inclCents * safeQty;
+  return {
+    inclCents,
+    exclCents,
+    vatCents: inclCents - exclCents,
+    qty: safeQty,
+    unitInclCents: unit.inclCents,
+  };
 }
 
 export function pdpAmounts(shopifyIncl: number) {
