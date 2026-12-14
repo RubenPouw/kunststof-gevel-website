@@ -31,12 +31,43 @@ function SourceBadge({
 }
 
 /** Variant C: Google first and large. WebwinkelKeur en Trustindex als compacte badges. */
-export function ReviewScoreStrip({ webwinkelkeur }: { webwinkelkeur: WebwinkelkeurScore | null }) {
+export function ReviewScoreStrip({
+  webwinkelkeur,
+  mobileLine = false,
+}: {
+  webwinkelkeur: WebwinkelkeurScore | null;
+  /** One line under 768px. From 768px the original bar stays. */
+  mobileLine?: boolean;
+}) {
   const score = googleReviewScoreText();
   const count = GOOGLE_REVIEW_STAT.count;
   return (
     <section className="border-y border-kg-lijn bg-white" aria-label="Google reviews">
-      <div className="container-kg py-4 sm:py-5">
+      {mobileLine ? (
+        <div className="container-kg flex items-center gap-x-2 overflow-x-auto py-1.5 text-[13px] leading-none md:hidden">
+          <GoogleReviewsLink
+            label={`Google ${score}, ${count} reviews`}
+            className="inline-flex shrink-0 items-center gap-1.5 text-inherit no-underline hover:underline"
+          >
+            <GoogleMark />
+            <span className="text-[16px] font-medium tracking-[-0.02em]">{score}</span>
+            <ReviewStars rating={GOOGLE_REVIEW_STAT.rating} tone="signal" size={14} label={`${score} van 5`} />
+            <span className="font-mono text-kg-text-2">{count} reviews</span>
+          </GoogleReviewsLink>
+          <GoogleReviewsLink className="shrink-0 font-medium underline">Lees alle reviews</GoogleReviewsLink>
+          <a
+            href={TRUSTINDEX_PROFILE_URL}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex shrink-0 items-center gap-1 text-[12px] text-kg-text-2 no-underline hover:text-kg-navy hover:underline"
+          >
+            <img src="/keurmerken/trustindex.png" alt="" width={16} height={16} className="size-4 shrink-0" />
+            <span>{trustindexBadgeText(TRUSTINDEX_REVIEW_STAT)}</span>
+          </a>
+        </div>
+      ) : null}
+      <div className={mobileLine ? "hidden md:block" : undefined}>
+        <div className="container-kg py-4 sm:py-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <GoogleReviewsLink
             label={`Google ${score}, ${count} reviews`}
@@ -72,6 +103,7 @@ export function ReviewScoreStrip({ webwinkelkeur }: { webwinkelkeur: Webwinkelke
             label={trustindexBadgeText(TRUSTINDEX_REVIEW_STAT)}
           />
         </div>
+      </div>
       </div>
     </section>
   );

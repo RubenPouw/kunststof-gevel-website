@@ -249,8 +249,9 @@
   letter-spacing: -0.03em;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .category-title {
+    margin-top: 4px;
     font: 700 26px / 1.08 var(--font-heading);
     letter-spacing: -0.03em;
   }
@@ -347,6 +348,16 @@ a.kg-type-card:hover {
 
 .kg-card-photo img {
   object-fit: contain;
+}
+
+/* Category and brand grids. Shorter than the 3:2 card photo, image stays contained. */
+.kg-grid-photo {
+  aspect-ratio: 3 / 1;
+}
+
+.kg-grid-photo img {
+  object-fit: contain;
+  object-position: center;
 }
 
 .kg-soft-card.brand-row-tile[aria-current="true"] {

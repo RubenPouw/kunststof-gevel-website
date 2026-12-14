@@ -22,13 +22,13 @@ export function CategoryIntro({ text, className }: { text: string; className?: s
   }, [open, text]);
 
   return (
-    <div className={className ?? "mt-3 max-w-3xl"}>
+    <div className={className ?? "mt-1.5 max-w-3xl md:mt-3"}>
       <p
         id={introId}
         ref={ref}
         className={cn(
           "text-[15px] leading-snug text-kg-text-2",
-          open ? "" : "line-clamp-1 sm:line-clamp-2",
+          open ? "" : "line-clamp-1 md:line-clamp-2",
         )}
       >
         {text}
@@ -36,7 +36,7 @@ export function CategoryIntro({ text, className }: { text: string; className?: s
       {overflows || open ? (
         <button
           type="button"
-          className="mt-2 text-[14px] font-medium text-kg-navy underline"
+          className="mt-1 text-[14px] font-medium text-kg-navy underline md:mt-2"
           aria-expanded={open}
           aria-controls={introId}
           onClick={() => setOpen((value) => !value)}

@@ -35,12 +35,12 @@ export function BrandProfileBlock({
   const selection = pickBrandProfiles(products, brand);
   if (selection.products.length === 0) return null;
   const logo = showLogo ? logoSrc(brand.slug) : undefined;
-  const columns = selection.products.length > 4 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4";
+  const columns = "grid-cols-2 lg:grid-cols-4";
 
   return (
-    <section className="my-8" aria-labelledby="profielblok-titel">
+    <section className="mt-2 mb-8" aria-labelledby="profielblok-titel">
       {showLogo ? (
-        <div className="mb-4 flex h-12 items-center">
+        <div className="mb-2 flex h-8 items-center lg:hidden">
           {logo ? (
             <Image
               src={logo}
@@ -48,7 +48,7 @@ export function BrandProfileBlock({
               width={180}
               height={48}
               unoptimized
-              className="h-10 w-auto max-w-[12rem] object-contain object-left"
+              className="h-8 w-auto max-w-[10rem] object-contain object-left"
             />
           ) : (
             <p className="text-[18px] font-bold tracking-[-0.02em] text-kg-navy">{brand.name}</p>
@@ -61,7 +61,7 @@ export function BrandProfileBlock({
       <p className="mt-1 max-w-2xl text-[15px] text-kg-text-2">
         {selection.sheets ? BRAND_PROFILE_COPY.sheetLead : BRAND_PROFILE_COPY.lead}
       </p>
-      <div className={cn("mt-5 grid grid-cols-1 gap-4", columns)}>
+      <div className={cn("mt-2 grid gap-2", columns)}>
         {selection.products.map((product) => {
           const offer = lengthOffer(product);
           const color = product.colors.find((item) => item.name === offer?.variant.colorName) ?? product.colors[0];
@@ -69,23 +69,23 @@ export function BrandProfileBlock({
           const image = offer?.variant.image ?? product.images[0];
           return (
             <article key={product.slug} className="kg-soft-card flex h-full flex-col">
-              <Link href={`/producten/${product.slug}`} className="block p-2 text-inherit no-underline hover:no-underline">
+              <Link href={`/producten/${product.slug}`} className="block px-1.5 pt-1.5 text-inherit no-underline hover:no-underline">
                 <ProductPhoto
                   image={image}
                   alt={productAlt(product)}
                   sizes="(min-width: 1024px) 240px, 50vw"
                   fallback={color?.hex}
-                  className="kg-card-photo"
+                  className="kg-card-photo kg-grid-photo"
                 />
               </Link>
-              <div className="flex flex-1 flex-col gap-1 px-3.5 pb-3.5">
-                {width ? <p className="font-mono text-[13px] text-kg-text-2">{width}</p> : null}
-                <h3 className="text-[17px] leading-[1.3] font-medium">
+              <div className="flex flex-1 flex-col gap-0.5 px-2.5 pt-1.5 pb-2.5">
+                {width ? <p className="font-mono text-[12px] text-kg-text-2">{width}</p> : null}
+                <h3 className="text-[15px] leading-tight font-medium">
                   <Link href={`/producten/${product.slug}`} className="text-inherit no-underline hover:no-underline">
                     {product.name}
                   </Link>
                 </h3>
-                <div className="mt-1 font-mono text-[18px] font-medium">
+                <div className="mt-0.5 font-mono text-[16px] font-medium">
                   {offer ? (
                     <>
                       <span className="mr-1 text-[13px] font-normal text-kg-text-2">Vanaf</span>
@@ -95,21 +95,21 @@ export function BrandProfileBlock({
                     BRAND_PROFILE_COPY.onRequest
                   )}
                 </div>
-                <p className="kg-vat font-mono text-[13px] text-kg-text-2">
+                <p className="kg-vat font-mono text-[12px] text-kg-text-2">
                   <span className="kg-vat-incl">{lengthCaption(offer?.length ?? product.length, "incl")}</span>
                   <span className="kg-vat-excl">{lengthCaption(offer?.length ?? product.length, "excl")}</span>
                 </p>
-                <div className="mt-3 flex flex-col gap-2">
+                <div className="mt-1.5 flex flex-col gap-1">
                   <Link
                     href={`/producten/${product.slug}`}
-                    className={cn(buttonVariants({ variant: "primary", size: "sm" }), "w-full no-underline hover:no-underline")}
+                    className={cn(buttonVariants({ variant: "primary", size: "xs" }), "h-9 min-h-9 w-full whitespace-normal text-center leading-tight no-underline hover:no-underline")}
                   >
                     {BRAND_PROFILE_COPY.view}
                   </Link>
                   {brand.slug === "eurotexx" ? (
                     <Link
                       href={profileSampleHref(product)}
-                      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full no-underline hover:no-underline")}
+                      className={cn(buttonVariants({ variant: "outline", size: "xs" }), "h-9 min-h-9 w-full whitespace-normal text-center leading-tight no-underline hover:no-underline")}
                     >
                       {BRAND_PROFILE_COPY.sample}
                     </Link>
@@ -124,12 +124,13 @@ export function BrandProfileBlock({
                         ral: color.ral,
                       }}
                       label={BRAND_PROFILE_COPY.sample}
-                      className="w-full"
+                      size="xs"
+                      className="h-9 min-h-9 w-full whitespace-normal text-center leading-tight"
                     />
                   ) : (
                     <Link
                       href="/staalaanvraag"
-                      className={cn(buttonVariants({ variant: "outline", size: "sm" }), "w-full no-underline hover:no-underline")}
+                      className={cn(buttonVariants({ variant: "outline", size: "xs" }), "h-9 min-h-9 w-full whitespace-normal text-center leading-tight no-underline hover:no-underline")}
                     >
                       {BRAND_PROFILE_COPY.sample}
                     </Link>

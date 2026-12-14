@@ -15,15 +15,18 @@ export function CategoryBrandStrip({ brands }: { brands: Brand[] }) {
   if (!tiles.length) return null;
 
   return (
-    <div className="contents">
-      <p id="kies-je-merk" className="font-mono text-[13px] leading-none text-kg-text-2">
+    <div className="flex min-w-0 flex-1 items-center gap-2 md:contents">
+      <p id="kies-je-merk" className="shrink-0 font-mono text-[13px] leading-none text-kg-text-2">
         {CATEGORY_BRAND_COPY.title}
       </p>
-      <ul aria-labelledby="kies-je-merk" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+      <ul
+        aria-labelledby="kies-je-merk"
+        className="m-0 flex min-w-0 list-none gap-1.5 overflow-x-auto p-0 [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      >
         {tiles.map((brand) => {
           const logo = logoSrc(brand.slug);
           return (
-            <li key={brand.slug}>
+            <li key={brand.slug} className="shrink-0">
               <Link
                 href={`/merken/${brand.slug}`}
                 aria-label={logo ? brand.name : undefined}

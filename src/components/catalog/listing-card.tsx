@@ -47,35 +47,35 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
   });
 
   return (
-    <article className="kg-soft-card grid gap-4 p-3.5 sm:grid-cols-[170px_1fr]">
-      <Link href={`/producten/${card.slug}`} className="relative block text-inherit no-underline hover:no-underline">
+    <article className="kg-soft-card flex h-full min-w-0 flex-col">
+      <Link href={`/producten/${card.slug}`} className="relative block px-1.5 pt-1.5 text-inherit no-underline hover:no-underline">
         <ProductPhoto
           image={selected?.image}
           alt={productAlt(card, selected?.name)}
-          sizes="(min-width: 640px) 170px, 100vw"
+          sizes="(min-width: 1024px) 220px, 45vw"
           fallback={selected?.hex}
-          className="kg-card-photo"
+          className="kg-card-photo kg-grid-photo"
         />
       </Link>
-      <div className="flex min-w-0 flex-col">
-        <p className="font-mono text-[13px] text-kg-text-2">Art. {sku}</p>
-        <h3 className="mt-1 text-[17px] leading-[1.3] font-medium">
+      <div className="flex min-w-0 flex-1 flex-col px-2.5 pt-1.5 pb-2.5">
+        <p className="font-mono text-[12px] text-kg-text-2">Art. {sku}</p>
+        <h3 className="mt-0.5 text-[15px] leading-tight font-medium">
           <Link href={`/producten/${card.slug}`} className="text-inherit no-underline hover:no-underline">
             {card.name}
           </Link>
         </h3>
-        <p className="mt-1 font-mono text-[13px] text-kg-text-2">
+        <p className="mt-0.5 font-mono text-[12px] text-kg-text-2">
           {card.saleUnit === "sheet"
             ? `3050 × 1300 mm · hele plaat${selected?.ral ? ` · ${selected.ral}` : ""}`
             : measureLine(card, selected?.length ?? "")}
         </p>
         {card.swatches.length > 0 ? (
-          <p className="mt-2 font-mono text-[12px] text-kg-text-2">
+          <p className="mt-1 font-mono text-[12px] text-kg-text-2">
             {card.swatches.length} {card.swatches.length === 1 ? "kleur" : "kleuren"}
           </p>
         ) : null}
         {card.swatches.length > 0 ? (
-          <div className="mt-3">
+          <div className="mt-1.5">
             <CardSwatches
               card={card}
               activeIndex={index}
@@ -85,7 +85,7 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
             />
           </div>
         ) : null}
-        <div className="mt-3 flex items-baseline justify-between border-t border-kg-lijn pt-2.5 font-mono text-[14px]">
+        <div className="mt-1.5 flex items-baseline justify-between border-t border-kg-lijn pt-1.5 font-mono text-[16px]">
           <span className="whitespace-nowrap" style={{ color: status.color }}>
             {delivery}
           </span>
@@ -107,10 +107,10 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
             )}
           </span>
         </div>
-        <div className="mt-auto flex flex-wrap gap-2 pt-3">
+        <div className="mt-auto flex flex-wrap gap-1 pt-2">
           <Link
             href={`/producten/${card.slug}`}
-            className={cn(buttonVariants({ variant: "primary", size: "sm" }), "h-10 no-underline hover:no-underline")}
+            className={cn(buttonVariants({ variant: "primary", size: "xs" }), "h-9 min-h-9 no-underline hover:no-underline")}
           >
             {priced ? "In winkelwagen" : "Bekijk"}
           </Link>
@@ -125,6 +125,8 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
                 ral: selected.ral,
               }}
               label="Gratis staal"
+              size="xs"
+              className="h-9 min-h-9"
             />
           ) : null}
         </div>

@@ -113,11 +113,10 @@ test("strip copy names the choice and skips banned words", () => {
   assert.match(header, /Gratis kleurstalen aanvragen/);
   assert.match(intro, /Lees meer/);
   assert.match(intro, /line-clamp-1/);
-  assert.match(intro, /sm:line-clamp-2/);
+  assert.match(intro, /md:line-clamp-2/);
   assert.equal(intro.includes("—"), false);
   assert.match(page, /<CategoryHeader/);
-  assert.match(page, /<ReviewBar \/>/);
-  assert.equal(page.includes("ReviewBar compact"), false);
+  assert.match(page, /<ReviewBar mobileLine/);
   assert.match(listing, /<CategoryHeader/);
   const stripAt = listing.indexOf("<CategoryHeader");
   const hubAt = listing.indexOf("<HplHubPage");

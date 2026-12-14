@@ -23,16 +23,16 @@ export function CategoryHeader({
   belowIntro?: ReactNode;
 }) {
   return (
-    <div className="container-kg pt-5 sm:pt-6">
+    <div className="container-kg pt-2 md:pt-6">
       <p className="font-mono text-[13px] leading-none text-kg-text-2">{kicker}</p>
       <h1 className="category-title">{title}</h1>
       {intro ? <CategoryIntro text={intro} /> : null}
       {belowIntro}
       {brands.length > 0 || sampleHref || trail ? (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="mt-1.5 flex items-center gap-2 md:mt-4 md:flex-wrap md:gap-x-3 md:gap-y-2">
           <CategoryBrandStrip brands={brands} />
           {sampleHref ? (
-            <Link href={sampleHref} className="text-[14px] leading-none font-medium">
+            <Link href={sampleHref} className="shrink-0 text-[14px] leading-none font-medium">
               Gratis kleurstalen aanvragen
             </Link>
           ) : null}

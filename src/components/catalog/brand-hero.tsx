@@ -22,8 +22,8 @@ export function BrandHero({
   const photo = panelPhotoForBrand(products, brand);
   const logo = officialBrandLogo(brand.slug) ?? brandLogoSrc(brand.slug);
   return (
-    <section className="container-kg pt-8 lg:pt-10">
-      <div className="grid items-end gap-5 lg:grid-cols-[7fr_5fr]">
+    <section className="container-kg pt-4 lg:pt-3">
+      <div className="grid items-start gap-4 lg:grid-cols-[7fr_5fr]">
         <div>
           <p className="font-mono text-[13px] text-kg-text-2">
             <Link href="/" className="no-underline hover:underline">
@@ -36,15 +36,15 @@ export function BrandHero({
             {" / "}
             {brand.name}
           </p>
-          <h1 className="display-plp mt-3">{heading || brand.name}</h1>
-          <p className="mt-4 max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
+          <h1 className="display-plp mt-1">{heading || brand.name}</h1>
+          <p className="mt-1 max-w-2xl text-[16px] leading-[1.5] text-kg-text-2">
             <RichText text={intro} />
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/#stalen" className={cn(buttonVariants({ variant: "primary" }), "no-underline hover:no-underline")}>
+          <div className="mt-3 flex flex-wrap items-center gap-2 lg:flex-nowrap">
+            <Link href="/#stalen" className={cn(buttonVariants({ variant: "primary", size: "xs" }), "no-underline hover:no-underline")}>
               {brand.name} stalen aanvragen
             </Link>
-            <Link href="/blog/montage-kunststof-gevelbekleding" className={cn(buttonVariants({ variant: "outline" }), "no-underline hover:no-underline")}>
+            <Link href="/blog/montage-kunststof-gevelbekleding" className={cn(buttonVariants({ variant: "outline", size: "xs" }), "no-underline hover:no-underline")}>
               Montage-uitleg
             </Link>
             <Link href="/offerte" className="font-mono text-[13px] text-kg-text-2 underline">
@@ -58,7 +58,7 @@ export function BrandHero({
           label={brand.name}
           priority
           sizes="(min-width: 1024px) 40vw, 100vw"
-          className="h-[220px] lg:h-[300px]"
+          className="h-[140px] lg:h-[190px]"
         />
       </div>
     </section>

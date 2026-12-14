@@ -74,11 +74,11 @@ export function CategoryPage({
         </div>
       ) : null}
 
-      <div className="mt-4">
-        <ReviewBar />
+      <div className="mt-1 md:mt-4">
+        <ReviewBar mobileLine />
       </div>
 
-      <div className="container-kg pt-3 pb-10 sm:pb-12">
+      <div className="container-kg pt-2 pb-10 md:pt-3 md:pb-12">
         <ProductListing
           cards={cards}
           total={total}

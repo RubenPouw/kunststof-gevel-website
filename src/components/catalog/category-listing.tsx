@@ -93,7 +93,7 @@ export async function CategoryListing({
           searchParams={searchParams ?? Promise.resolve({})}
           embedded
         />
-        <ReviewBar />
+        <ReviewBar mobileLine />
         {story ? (
           <SeoArticle
             sections={story.sections}

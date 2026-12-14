@@ -328,13 +328,13 @@ export function ProductListing({
           ) : photoGrid ? (
             <ListingPhotoGrid cards={cards} />
           ) : cardsOnly || view === "raster" ? (
-            <div className={cn(tight ? "mt-2" : "mt-4", "grid gap-3 lg:grid-cols-2")}>
+            <div className={cn(tight ? "mt-2" : "mt-4", "grid grid-cols-2 gap-2 lg:grid-cols-4")}>
               {cards.map((card) => (
                 <ListingCard key={card.slug} card={card} />
               ))}
             </div>
           ) : (
-            <div className={cn(tight ? "mt-2" : "mt-4", "flex flex-col gap-3")}>
+            <div className={cn(tight ? "mt-2" : "mt-4", "flex flex-col gap-2")}>
               {cards.map((card) => (
                 <ListingRow key={card.slug} card={card} />
               ))}
