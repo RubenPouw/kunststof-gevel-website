@@ -31,9 +31,53 @@ function SourceBadge({
 }
 
 /** Variant C: Google first and large. WebwinkelKeur en Trustindex als compacte badges. */
-export function ReviewScoreStrip({ webwinkelkeur }: { webwinkelkeur: WebwinkelkeurScore | null }) {
+export function ReviewScoreStrip({
+  webwinkelkeur,
+  compact = false,
+}: {
+  webwinkelkeur: WebwinkelkeurScore | null;
+  compact?: boolean;
+}) {
   const score = googleReviewScoreText();
   const count = GOOGLE_REVIEW_STAT.count;
+  if (compact) {
+    return (
+      <section className="border-y border-kg-lijn bg-white" aria-label="Google reviews">
+        <div className="container-kg flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-[13px] leading-none">
+          <GoogleReviewsLink
+            label={`Google ${score}, ${count} reviews`}
+            className="inline-flex items-center gap-1.5 text-inherit no-underline hover:underline"
+          >
+            <ReviewStars rating={GOOGLE_REVIEW_STAT.rating} tone="signal" size={14} label={`${score} van 5`} />
+            <span className="text-[15px] font-medium tracking-[-0.02em]">{score}</span>
+            <span className="font-mono text-kg-text-2">{count} reviews</span>
+          </GoogleReviewsLink>
+          <GoogleReviewsLink className="font-medium underline">Lees alle reviews</GoogleReviewsLink>
+          {webwinkelkeur ? (
+            <a
+              href={WEBWINKELKEUR_PROFILE_URL}
+              target="_blank"
+              rel="noopener"
+              aria-label={webwinkelkeurFootnote(webwinkelkeur.average, webwinkelkeur.amount)}
+              className="inline-flex items-center gap-1 text-kg-text-2 no-underline hover:text-kg-navy hover:underline"
+            >
+              <img src="/keurmerken/webwinkelkeur.png" alt="" width={16} height={16} className="size-4 shrink-0" />
+              <span>{webwinkelkeurBadgeText(webwinkelkeur.average, webwinkelkeur.amount)}</span>
+            </a>
+          ) : null}
+          <a
+            href={TRUSTINDEX_PROFILE_URL}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1 text-kg-text-2 no-underline hover:text-kg-navy hover:underline"
+          >
+            <img src="/keurmerken/trustindex.png" alt="" width={16} height={16} className="size-4 shrink-0" />
+            <span>{trustindexBadgeText(TRUSTINDEX_REVIEW_STAT)}</span>
+          </a>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="border-y border-kg-lijn bg-white" aria-label="Google reviews">
       <div className="container-kg py-4 sm:py-5">

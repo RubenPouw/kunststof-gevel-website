@@ -53,8 +53,12 @@ test("vlonderplanken is the menu name and /composiet-vlonderplanken is the url",
   assert.equal(footerLabels.includes("Terrasplanken"), false);
 
   const page = read("../src/app/composiet-vlonderplanken/page.tsx");
+  const gevel = read("../src/app/gevelbekleding/page.tsx");
   assert.match(page, /slug="composiet-vlonderplanken"/);
-  assert.match(page, /cardsOnly/);
+  assert.match(page, /CategoryListing/);
+  assert.equal(page.includes("cardsOnly"), false);
+  assert.match(gevel, /CategoryListing/);
+  assert.equal(gevel.includes("cardsOnly"), false);
   assert.equal(page.includes("noindex"), false);
   assert.match(read("../src/app/sitemap.ts"), /categoryPath\("composiet-vlonderplanken"\)/);
   assert.equal(read("../src/app/page.tsx").includes("composiet-vlonderplanken"), false);

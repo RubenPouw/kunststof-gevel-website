@@ -27,7 +27,7 @@ export function KozijnTypeTiles({
   const system = selectedEindkapSystems(filters);
 
   return (
-    <div className="mb-8">
+    <div className="mb-3">
       <p className="font-mono text-[13px] text-kg-navy">Producttype</p>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((item) => {

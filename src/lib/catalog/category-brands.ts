@@ -6,14 +6,22 @@ export const CATEGORY_BRAND_COPY = {
   title: "Kies je merk",
 } as const;
 
+/** Milin stays out of the customer-facing selector. Duafort, Canexel, Linerio, Wonderboard, Eko and Eko4u too. */
+export function isHiddenFromBrandSelector(slug: string, name = "") {
+  const text = `${slug} ${name}`.replace(/-/g, " ");
+  if (isProfileBrandBlocked(slug, name)) return true;
+  if (/\bmilin(?:board)?\b/i.test(text)) return true;
+  if (/eko4u/i.test(text.replace(/\s+/g, "")) || /\beko\b/i.test(text)) return true;
+  return false;
+}
+
 /** Brands of this category only. Blocked lines and the leftover bucket stay out. */
 export function brandsForCategoryStrip(brands: Brand[]): Brand[] {
   const seen = new Set<string>();
   const tiles: Brand[] = [];
   for (const brand of brands) {
     if (seen.has(brand.slug) || brand.slug === "overig") continue;
-    if (isProfileBrandBlocked(brand.slug, brand.name)) continue;
-    if (/\beko\b/i.test(`${brand.slug} ${brand.name}`)) continue;
+    if (isHiddenFromBrandSelector(brand.slug, brand.name)) continue;
     seen.add(brand.slug);
     tiles.push(brand);
   }

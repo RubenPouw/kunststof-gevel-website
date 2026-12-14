@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { CategoryBrandStrip } from "@/components/catalog/category-brand-strip";
+import { CategoryHeader } from "@/components/catalog/category-header";
 import { CategoryPage } from "@/components/catalog/category-page";
 import { HplHubPage } from "@/components/catalog/hpl-hub-page";
 import { KozijnPassenBlock } from "@/components/kozijn-passen-block";
@@ -13,7 +13,7 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 import { getCategoryStory } from "@/data/seo/categories";
 import { hplSheetLink } from "@/data/seo/product-sprint";
 import { brandsInProducts, getCategory, getProductsByCategory, listProducts, type CategorySlug } from "@/lib/catalog";
-import { brandsForCategoryPage, withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
+import { brandsForCategoryPage, brandsForCategoryStrip, withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
 import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/seo/schema";
@@ -80,24 +80,20 @@ export async function CategoryListing({
       <>
         {schema}
         <div className="bg-kg-kalk">
-          <div className="container-kg pt-10 pb-8 sm:pt-12 sm:pb-10">
-            <p className="font-mono text-[13px] text-kg-text-2">Assortiment</p>
-            <h1 className="display-plp mt-2 max-w-3xl">{h1}</h1>
-            <p className="mt-4 max-w-2xl text-kg-text-2">{intro}</p>
-            {sampleHref ? (
-              <p className="mt-4">
-                <Link href={sampleHref}>Gratis kleurstalen aanvragen</Link>
-              </p>
-            ) : null}
-            <CategoryBrandStrip brands={await brandsInProducts(await getProductsByCategory("hpl-platen"))} />
-          </div>
+          <CategoryHeader
+            kicker="Assortiment"
+            title={h1}
+            intro={intro}
+            brands={brandsForCategoryStrip(await brandsInProducts(await getProductsByCategory("hpl-platen")))}
+            sampleHref={sampleHref}
+          />
         </div>
         <HplHubPage
           basePath={path}
           searchParams={searchParams ?? Promise.resolve({})}
           embedded
         />
-        <ReviewBar />
+        <ReviewBar compact />
         {story ? (
           <SeoArticle
             sections={story.sections}
@@ -142,7 +138,7 @@ export async function CategoryListing({
           <>
             {belowIntro}
             {slug === "montage" && selectedBrands(filters)[0] === "zierer" ? (
-              <p className="mt-4">
+              <p className="mt-2">
                 <Link href={ZIERER_MANUAL.href}>{ZIERER_MANUAL.label} (PDF)</Link>
               </p>
             ) : null}
