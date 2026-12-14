@@ -66,6 +66,19 @@ function Control({
   );
 }
 
+function SubMarker() {
+  return <span aria-hidden className="mr-2.5 h-3.5 w-0.5 shrink-0 bg-current" />;
+}
+
+function submenuLinkClass(nested: boolean | undefined, active: boolean, tone: "light" | "dark") {
+  return cn(
+    "flex min-h-11 items-center font-medium no-underline hover:bg-kg-signal hover:text-kg-navy hover:no-underline",
+    tone === "light" ? "text-kg-navy" : "text-kg-kalk",
+    nested ? "pl-8 pr-3 text-[13px]" : tone === "light" ? "px-3 text-[15px]" : "px-2 text-[15px]",
+    active && "bg-kg-signal text-kg-navy",
+  );
+}
+
 function NavMenu({
   label,
   items,
@@ -74,7 +87,7 @@ function NavMenu({
   precise = false,
 }: {
   label: string;
-  items: readonly { href: string; label: string }[];
+  items: readonly { href: string; label: string; nested?: boolean }[];
   pathname: string;
   href?: string;
   precise?: boolean;
@@ -174,13 +187,11 @@ function NavMenu({
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className={cn(
-                    "flex min-h-11 items-center px-3 text-[15px] font-medium text-kg-navy no-underline hover:bg-kg-signal hover:text-kg-navy hover:no-underline",
-                    itemActive && "bg-kg-signal text-kg-navy",
-                  )}
+                  className={submenuLinkClass(item.nested, itemActive, "light")}
                   aria-current={itemActive ? "page" : undefined}
                   onClick={() => close()}
                 >
+                  {item.nested ? <SubMarker /> : null}
                   {item.label}
                 </Link>
               </li>
@@ -411,12 +422,10 @@ export function SiteHeader() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        "flex min-h-11 items-center px-2 text-[15px] font-medium text-kg-kalk no-underline hover:bg-kg-signal hover:text-kg-navy hover:no-underline",
-                        itemActive && "bg-kg-signal text-kg-navy",
-                      )}
+                      className={submenuLinkClass(item.nested, itemActive, "dark")}
                       aria-current={itemActive ? "page" : undefined}
                     >
+                      {item.nested ? <SubMarker /> : null}
                       {item.label}
                     </Link>
                   );
