@@ -22,9 +22,7 @@ export function ProjectMaterials({ project, products }: { project: Project; prod
       <p className="mt-2 text-[15px] leading-[1.5] text-kg-text-2">
         Het paneel en de hulpstukken van dezelfde lijn. Een kleur krijgt alleen een link als die naam op het artikel staat.
       </p>
-      {!panel ? (
-        <p className="mt-4 text-[15px]">Het exacte paneel van dit project is nog niet gekoppeld.</p>
-      ) : (
+      {panel ? (
         <ul className="mt-4 divide-y divide-kg-lijn border-y border-kg-lijn">
           <MaterialRow
             label="Paneel"
@@ -46,10 +44,12 @@ export function ProjectMaterials({ project, products }: { project: Project; prod
                 <MaterialRow key={item.role} label={ROLE_LABEL[item.role]} product={item.product} colourLinked={false} />
               ))}
         </ul>
-      )}
-      {!priced ? (
-        <p className="mt-4 text-[15px] text-kg-text-2">Kleur nog niet gekoppeld. Kies de kleur op de productpagina.</p>
-      ) : (
+      ) : null}
+      {!priced && panel ? (
+        <p className="mt-4 text-[15px]">
+          <Link href={`/producten/${panel.slug}`}>Kies de kleur op de productpagina.</Link>
+        </p>
+      ) : panel && priced ? (
         <p className="mt-4">
           <Link
             href={projectStaalHref(panel)}
@@ -58,7 +58,7 @@ export function ProjectMaterials({ project, products }: { project: Project; prod
             Staal van deze kleur
           </Link>
         </p>
-      )}
+      ) : null}
     </section>
   );
 }

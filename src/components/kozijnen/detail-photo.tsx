@@ -31,9 +31,7 @@ export function DetailPhotoCard({
           />
         </span>
       ) : (
-        <span className={`grid place-items-center px-4 text-center ${frame}`} role="img" aria-label={photo.alt}>
-          <span className="text-[14px] text-kg-text-2">Foto volgt</span>
-        </span>
+        <span className={`block bg-kg-kalk ${frame}`} role="img" aria-label={photo.alt} />
       )}
       <span className="block px-4 pt-4 text-left text-[16px] leading-snug font-medium">{title}</span>
       {note ? <span className="block px-4 pt-1 text-left text-[14px] leading-snug text-kg-text-2">{note}</span> : null}

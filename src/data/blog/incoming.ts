@@ -24,7 +24,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "Wat is een steenlook vensterbank?",
         paragraphs: [
-          "Een steenlook vensterbank is een kunststof vensterbank met een toplaag die eruitziet als natuursteen of marmer. De [Milinboard steenlook vensterbank](/kunststof-vensterbank) heeft een oersterke melamine-toplaag. Daardoor is hij krasvast en stevig, en bijna niet van echt natuursteen te onderscheiden. Hij is aan twee zijden te gebruiken en komt in lengtes van 6 meter, zodat je er meerdere ramen mee doet of één lange bank zonder naad.",
+          "Een steenlook vensterbank is een kunststof vensterbank met een toplaag die eruitziet als natuursteen of marmer. De [steenlook vensterbank](/kunststof-vensterbank) heeft een oersterke melamine-toplaag. Daardoor is hij krasvast en stevig, en bijna niet van echt natuursteen te onderscheiden. Hij is aan twee zijden te gebruiken en komt in lengtes van 6 meter, zodat je er meerdere ramen mee doet of één lange bank zonder naad.",
           "Belangrijk: deze vensterbanken zijn bedoeld voor binnen. Denk aan de woonkamer, keuken, slaapkamer of badkamer.",
         ],
       },
@@ -51,7 +51,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "Kleuren: welke past bij jouw interieur?",
         paragraphs: [
-          "De Milinboard steenlook vensterbank is uit voorraad leverbaar in zes natuursteenkleuren. Twijfel je? Kijk dan naar je kozijnen en je vloer, niet naar een foto op je telefoon. Een scherm laat kleuren anders zien dan ze in huis vallen. Vraag daarom eerst een [gratis staal](/staalaanvraag) aan en leg die bij je raam, bij daglicht en 's avonds.",
+          "De steenlook vensterbank is uit voorraad leverbaar in zes natuursteenkleuren. Twijfel je? Kijk dan naar je kozijnen en je vloer, niet naar een foto op je telefoon. Een scherm laat kleuren anders zien dan ze in huis vallen. Vraag daarom eerst een [gratis staal](/staalaanvraag) aan en leg die bij je raam, bij daglicht en 's avonds.",
         ],
         list: {
           items: [
@@ -121,8 +121,8 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "Bestellen en levertijd",
         paragraphs: [
-          "De [Milinboard steenlook vensterbank](/kunststof-vensterbank) is direct uit voorraad leverbaar en heb je binnen max. 3 werkdagen in huis. Op de kunststof zit 10 jaar garantie en vanaf €499 is de verzending gratis binnen Nederland. De prijs die je ziet is voor de complete lengte van 6 meter, niet per meter.",
-          "Liever een effen wit of crème? Bekijk dan alle modellen bij [kunststof vensterbanken](/kunststof-vensterbank), van de Milinboard overzetvensterbank tot de Novaboard en type B. Groot project of veel ramen tegelijk? Vraag een prijs op maat aan, dan rekenen we het voor je door.",
+          "De [steenlook vensterbank](/kunststof-vensterbank) is direct uit voorraad leverbaar en heb je binnen max. 3 werkdagen in huis. Op de kunststof zit 10 jaar garantie en vanaf €499 is de verzending gratis binnen Nederland. De prijs die je ziet is voor de complete lengte van 6 meter, niet per meter.",
+          "Liever een effen wit of crème? Bekijk dan alle modellen bij [kunststof vensterbanken](/kunststof-vensterbank), van de overzetvensterbank tot de Novaboard en type B. Groot project of veel ramen tegelijk? Vraag een prijs op maat aan, dan rekenen we het voor je door.",
         ],
       },
     ],
@@ -245,7 +245,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Keralit in jouw kleur bestellen",
         paragraphs: [
           "Keralit is onderhoudsarm, rot niet, schilfert niet en hoeft nooit geschilderd te worden. De UV-bestendige toplaag houdt de kleur vast. Bij ons is de prijs altijd de totaalprijs van een volledig paneel, en je hebt je bestelling binnen max. 3 werkdagen op de bouwplaats.",
-          "Liever niet zelf monteren? Montage door Cavemen: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [montage-offerte](/projecten#offerte) aan.",
+          "Liever niet zelf monteren? Montage door ons: wij plaatsen gevelbekleding binnen ongeveer een uur rijden van Utrecht. Vraag een [montage-offerte](/projecten#offerte) aan.",
           "Bekijk alle profielen en kleuren bij [Keralit gevelbekleding](/keralit-gevelbekleding), of ga naar het aanbod [kunststof gevelbekleding](/gevelbekleding).",
         ],
       },
@@ -369,7 +369,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Zelf monteren of laten plaatsen?",
         paragraphs: [
           "Een handige klusser met een helper zet een gemiddelde gevelwand in een paar dagen neer. Het meeste werk zit in het regelwerk en het afwerken rond kozijnen. Heb je daar geen tijd of zin in, of gaat het om een hoge gevel met steigerwerk, dan kun je het laten doen.",
-          "Montage door Cavemen: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [montage-offerte](/projecten#offerte) aan.",
+          "Montage door ons: wij plaatsen kunststof gevelbekleding en boeidelen binnen ongeveer een uur rijden van Utrecht. Bekijk de [projecten](/projecten) en vraag een [montage-offerte](/projecten#offerte) aan.",
         ],
       },
       {
@@ -456,7 +456,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Overzet vensterbank",
         level: 3,
         paragraphs: [
-          "De [Milinboard overzetvensterbank 380 mm](/producten/milinboard-overzetvensterbank-380-mm) is gemaakt om over een bestaande bank te passen. Het profiel heeft een omgezette voorzijde die de oude neus volledig afdekt. Resultaat: een strakke, nieuwe vensterbank zonder dat je ziet wat eronder zit.",
+          "De [overzetvensterbank 380 mm](/producten/milinboard-overzetvensterbank-380-mm) is gemaakt om over een bestaande bank te passen. Het profiel heeft een omgezette voorzijde die de oude neus volledig afdekt. Resultaat: een strakke, nieuwe vensterbank zonder dat je ziet wat eronder zit.",
         ],
         image: {
           src: "/images/blog/vensterbank-novaboard.webp",
@@ -474,7 +474,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Steenlook",
         level: 3,
         paragraphs: [
-          "Wil je de uitstraling van natuursteen zonder het gewicht en de prijs? De [Milinboard steenlook vensterbank](/blog/steenlook-vensterbank) geeft die look en is net zo makkelijk te onderhouden als wit kunststof.",
+          "Wil je de uitstraling van natuursteen zonder het gewicht en de prijs? De [steenlook vensterbank](/blog/steenlook-vensterbank) geeft die look en is net zo makkelijk te onderhouden als wit kunststof.",
         ],
         image: {
           src: "/images/blog/steenlook-hero.webp",
@@ -659,7 +659,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "6. Montage: zelf doen of laten doen?",
         paragraphs: [
-          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door Cavemen regel je via de [montage-offerte](/projecten#offerte). Alleen materiaal vraag je aan via de [materiaal-offerte](/offerte). Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
+          "Kunststof gevelbekleding is gemaakt om te klikken en te schroeven in de spijkerlip. Handig en een paar vrije dagen? Dan kun je het zelf. Geen tijd, grote hoogte of lastige details rond dakkapellen? Laat het monteren. Montage door ons regel je via de [montage-offerte](/projecten#offerte). Alleen materiaal vraag je aan via de [materiaal-offerte](/offerte). Het rabat-stappenplan staat in [kunststof rabatdelen monteren](/blog/kunststof-rabatdelen-monteren).",
           "Wie al weet dat de dakrand ook meegaat, plant dat in dezelfde klus. Losse boeidelen later bijwerken kost opnieuw steiger of ladderwerk.",
         ],
         list: {
@@ -705,7 +705,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "Klaar om te kiezen?",
         paragraphs: [
-          "Stuur je gevelmaten, het aantal ramen en hoeken en de kleur die je overweegt. Wij zetten er een complete materiaallijst tegenover, desgewenst met montage door Cavemen. Liever eerst voelen? De showroom in Hedel is op afspraak, of vraag stalen aan via [contact](/contact).",
+          "Stuur je gevelmaten, het aantal ramen en hoeken en de kleur die je overweegt. Wij zetten er een complete materiaallijst tegenover, desgewenst met montage door ons. Liever eerst voelen? De showroom in Hedel is op afspraak, of vraag stalen aan via [contact](/contact).",
           "Bekijk het aanbod [kunststof gevelbekleding](/).",
         ],
       },

@@ -2,10 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { officialBrandLogo } from "@/lib/catalog/brand-logos";
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import type { Brand } from "@/lib/catalog/types";
 
 function marqueeBrands(brands: Brand[]) {
-  const list = brands.filter((brand) => brand.slug !== "overig");
+  const list = brands.filter((brand) => brand.slug !== "overig" && !isHiddenCustomerBrand(brand.slug, brand.name));
   const head = list.slice(0, 8);
   if (head.some((brand) => brand.slug === "profex")) return head;
   const profex = list.find((brand) => brand.slug === "profex");

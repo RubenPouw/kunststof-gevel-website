@@ -46,7 +46,7 @@ const CARDS: readonly {
     slug: "dakranden",
     image: {
       url: "https://cdn.shopify.com/s/files/1/1091/6698/5554/files/FM5938BI13031_01520160_SZ1.jpg?v=1790595251",
-      alt: "Milin Volschuim paneel haakse hoek 175x35 mm",
+      alt: "Volschuim paneel haakse hoek 175x35 mm",
     },
   },
   {

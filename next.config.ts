@@ -25,6 +25,26 @@ const nextConfig: NextConfig = {
         destination: "/blog/dakkapel-renovatie",
         permanent: true,
       },
+      {
+        source: "/merken/milin",
+        destination: "/kozijnafwerking/afwerkprofielen",
+        permanent: true,
+      },
+      {
+        source: "/merken/milin/",
+        destination: "/kozijnafwerking/afwerkprofielen",
+        permanent: true,
+      },
+      {
+        source: "/merken/milinboard",
+        destination: "/kunststof-vensterbank",
+        permanent: true,
+      },
+      {
+        source: "/merken/milinboard/",
+        destination: "/kunststof-vensterbank",
+        permanent: true,
+      },
     ];
   },
   images: {

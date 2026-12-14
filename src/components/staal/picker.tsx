@@ -131,7 +131,7 @@ function Tray({
                   className="block text-[14px] font-medium text-kg-kalk"
                   codeClassName="font-mono text-[0.85em] text-kg-grind"
                 />
-                <span className="block font-mono text-[12px] text-kg-grind">{item.lineLabel}</span>
+                {item.lineLabel ? <span className="block font-mono text-[12px] text-kg-grind">{item.lineLabel}</span> : null}
               </span>
               <button
                 type="button"
@@ -434,7 +434,9 @@ export function StaalPicker({
                         ) : null}
                       </div>
                       <ColourName value={label} className="mt-2 block text-[15px] font-medium" />
-                      <span className="block font-mono text-[12px] text-kg-text-2">{swatch.lineLabel}</span>
+                      {swatch.lineLabel ? (
+                        <span className="block font-mono text-[12px] text-kg-text-2">{swatch.lineLabel}</span>
+                      ) : null}
                     </button>
                   );
                 })}

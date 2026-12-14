@@ -1,4 +1,5 @@
 import { ceilingPlaceOf, type CeilingPlace } from "./ceiling";
+import { isHiddenCustomerBrand } from "./customer-text";
 import { colourCodeIn, colourSearchTokens, labelColour, supplierColourName } from "./colours";
 import type { ListingPresentation, ListingSort, ListingView } from "./listing";
 import { slugKey } from "./derive";
@@ -106,7 +107,7 @@ function pickList<T extends string>(
 
 export function selectedBrands(filters: ListingFilters) {
   const list = filters.brandSlugs?.length ? filters.brandSlugs : filters.brandSlug ? [filters.brandSlug] : [];
-  return soleBrand(list);
+  return soleBrand(list.filter((slug) => !isHiddenCustomerBrand(slug)));
 }
 
 /** Clicking the active brand clears it. Clicking another brand replaces it. */
@@ -127,11 +128,12 @@ export function selectedKozijnTypes(filters: ListingFilters): KozijnType[] {
 }
 
 export function selectedEindkapSystems(filters: ListingFilters): EindkapSystem[] {
-  return filters.eindkapSystems?.length
+  const list = filters.eindkapSystems?.length
     ? filters.eindkapSystems
     : filters.eindkapSystem
       ? [filters.eindkapSystem]
       : [];
+  return list.filter((slug) => !isHiddenCustomerBrand(slug));
 }
 
 export function selectedColorSlugs(filters: ListingFilters) {
@@ -469,7 +471,7 @@ export function listingFacets(list: Product[]) {
       .filter((item) => item.count > 0),
     eindkapSystems: eindkapSystems
       .map((slug) => ({ slug, count: systemCounts.get(slug) ?? 0 }))
-      .filter((item) => item.count > 0),
+      .filter((item) => item.count > 0 && !isHiddenCustomerBrand(item.slug)),
     colorFamilies: [...families.entries()]
       .map(([slug, value]) => ({
         slug,

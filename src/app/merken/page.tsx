@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { listBrands, listProducts } from "@/lib/catalog";
 import { officialBrandLogo } from "@/lib/catalog/brand-logos";
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 
 export const revalidate = 3600;
 
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 export default async function MerkenPage() {
-  const [brands, products] = await Promise.all([listBrands(), listProducts()]);
+  const [listed, products] = await Promise.all([listBrands(), listProducts()]);
+  const brands = listed.filter((brand) => !isHiddenCustomerBrand(brand.slug, brand.name));
 
   return (
     <div className="container-kg py-12 sm:py-16">

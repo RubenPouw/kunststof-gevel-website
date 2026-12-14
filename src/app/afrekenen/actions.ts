@@ -20,7 +20,7 @@ export async function beginCheckout(_prev: CheckoutActionState, formData: FormDa
     const allowed = await deliveryCountryCodes();
     if (!allowed.includes("BE")) {
       return {
-        error: "België is nog niet als leverland beschikbaar. Kies Nederland of bel ons.",
+        error: "België is geen leverland. Kies Nederland of bel ons.",
         checkoutUrl: null,
       };
     }

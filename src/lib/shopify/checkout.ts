@@ -219,13 +219,13 @@ async function createAdminDraft(input: {
     signal: AbortSignal.timeout(12000),
   });
 
-  if (!response.ok) return failure(`Shopify conceptbestelling HTTP ${response.status}`);
+  if (!response.ok) return failure(`De betaallink is niet aangemaakt (${response.status}). Er is niets besteld.`);
   const json = (await response.json()) as {
     draft_order?: { name?: string; invoice_url?: string; id?: number };
   };
   const invoice = json.draft_order?.invoice_url ?? "";
   if (!invoice || !isShopifyCheckoutUrl(invoice)) {
-    return failure("Shopify maakte geen betaallink bij de conceptbestelling.");
+    return failure("Er is geen betaallink aangemaakt. Er is niets besteld.");
   }
   return { ok: true as const, checkoutUrl: invoice };
 }
@@ -254,7 +254,7 @@ async function createKozijnCartCheckout(
   const domain = process.env.SHOPIFY_STORE_DOMAIN?.trim();
   const token = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN?.trim();
   if (!domain || !token) {
-    return failure(`Betalen is nog niet gekoppeld. Bel ${site.phone} of mail ${site.email}. Er is niets besteld.`);
+    return failure(`Betalen lukt nu niet. Bel ${site.phone} of mail ${site.email}. Er is niets besteld.`);
   }
 
   const productLines = input.lines.filter((line) => line.kind !== "kozijn");
@@ -290,7 +290,7 @@ async function createKozijnCartCheckout(
     checkout: "Betalen in de Shopify-checkout",
     rekening: "Op rekening",
     klarna: "Klarna, via Shopify Payments",
-    riverty: "Riverty, nog niet gekoppeld",
+    riverty: "Riverty",
   }[input.customer.payment ?? "checkout"];
   const { firstName, lastName } = splitName(input.customer.name);
   const phone = toE164(input.customer.phone);
@@ -368,7 +368,7 @@ export async function createShopifyCheckout(input: {
   }
 
   if (!getShopifyConfig()) {
-    return failure(`Betalen is nog niet gekoppeld. Bel ${site.phone} of mail ${site.email}. Er is niets besteld.`);
+    return failure(`Betalen lukt nu niet. Bel ${site.phone} of mail ${site.email}. Er is niets besteld.`);
   }
 
   const catalog = await getCatalog();
@@ -393,7 +393,7 @@ export async function createShopifyCheckout(input: {
     checkout: "Betalen in de Shopify-checkout",
     rekening: "Op rekening",
     klarna: "Klarna, via Shopify Payments",
-    riverty: "Riverty, nog niet gekoppeld",
+    riverty: "Riverty",
   }[input.customer.payment ?? "checkout"];
   const note = [
     "Bestelling via kunststof-gevel.nl",

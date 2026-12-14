@@ -14,6 +14,7 @@ import { formatDutchScore, googleReviewHref, googleReviewScoreText } from "@/lib
 import { getWebwinkelkeurScore } from "@/lib/reviews/read";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
@@ -95,7 +96,9 @@ export default async function ProductPage({ params }: Props) {
     heading: story?.h1,
     deliveryNote: story ? SPRINT_DELIVERY_SENTENCE : undefined,
     asidePhoto: panelPhotoForProduct(product, products),
-    brandLogo: officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug),
+    brandLogo: isHiddenCustomerBrand(product.brandSlug, product.brand)
+      ? undefined
+      : (officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug)),
     reviews,
   };
   return (

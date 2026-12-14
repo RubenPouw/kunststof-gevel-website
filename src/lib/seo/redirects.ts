@@ -1,4 +1,5 @@
 import { categoryRedirectTarget } from "@/data/seo/category-pages";
+import { hiddenBrandTarget } from "@/lib/catalog/customer-text";
 import rows from "../../../data/seo/redirects.json" with { type: "json" };
 
 import { preserveClickSearch } from "../tracking/clicks";
@@ -51,7 +52,6 @@ function matchQuery(path: string, search: string): RedirectRow | null {
 }
 
 const PUBLIC_BRANDS = [
-  "milinboard",
   "vinyplus",
   "kerrafront",
   "eurotexx",
@@ -101,7 +101,25 @@ function brandOf(value: string) {
 }
 
 /** Patterns for old URLs that were not in the crawled sitemap. */
+function supplierBrandTarget(path: string): string | null {
+  if (!/milin|cavemen/i.test(path)) return null;
+  if (/milinboard|vensterbank|overzet/i.test(path)) return "/kunststof-vensterbank";
+  if (/\bmilin\b|\/milin(?:\/|$)/i.test(path)) return "/kozijnafwerking/afwerkprofielen";
+  if (/cavemen/i.test(path)) return "/gevelbekleding";
+  return null;
+}
+
 export function fallbackTarget(path: string) {
+  const supplier = supplierBrandTarget(path);
+  if (
+    supplier &&
+    (path.startsWith("/product/") ||
+      path.startsWith("/product-categorie/") ||
+      path.startsWith("/merk/") ||
+      path.startsWith("/merken/"))
+  ) {
+    return supplier;
+  }
   // Duafort is not a brand page. The proposal sends both old URLs to gevelbekleding.
   if (path === "/duafort-gevelbekleding" || path === "/merk/duafort" || path === "/merk/canexel") {
     return "/gevelbekleding";
@@ -133,6 +151,8 @@ export function fallbackTarget(path: string) {
   }
   if (path.startsWith("/merk/")) {
     const slug = path.slice("/merk/".length);
+    const hidden = hiddenBrandTarget(slug);
+    if (hidden) return hidden;
     if (slug === "duafort" || slug === "canexel") return "/gevelbekleding";
     return (PUBLIC_BRANDS as readonly string[]).includes(slug) ? `/merken/${slug}` : "/merken";
   }
@@ -195,6 +215,10 @@ export function lookupRedirect(pathname: string, search = ""): RedirectRow {
   if (queried) return queried;
   if (path === "/dakkapel-renovatie") {
     return { from: path, to: "/blog/dakkapel-renovatie", status: "308", reason: "blogpost" };
+  }
+  const brandPage = path.startsWith("/merken/") ? hiddenBrandTarget(path.slice("/merken/".length)) : null;
+  if (brandPage) {
+    return { from: path, to: brandPage, status: "301", reason: "merk-verborgen" };
   }
   const blog = blogPostRedirects[path];
   if (blog) return { from: path, to: blog, status: "301", reason: "blogpost" };

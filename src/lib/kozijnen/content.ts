@@ -17,7 +17,7 @@ export const hubCopy = {
   lead: "Kunststof kozijnen stelt u zelf samen op buitenwerkse maat. Ramen en deuren zitten in één profiel. De prijs ziet u bij de samenstelling, inclusief btw.",
   priceHeading: "Prijs van kunststof kozijnen",
   price:
-    "De prijs hangt af van de maat, de indeling, het glas, de kleur en de opties. U ziet die prijs in de configurator, inclusief btw. De schakelaar bovenaan zet hem op excl. btw. Een prijs per m² staat niet op deze pagina, omdat dezelfde buitenwerkse maat met een andere indeling of ander glas een ander bedrag is. U vraagt een vrijblijvende offerte aan. Direct afrekenen kan nog niet. Levertijd 4 weken.",
+    "De prijs hangt af van de maat, de indeling, het glas, de kleur en de opties. U ziet die prijs in de configurator, inclusief btw. De schakelaar bovenaan zet hem op excl. btw. Een prijs per m² staat niet op deze pagina, omdat dezelfde buitenwerkse maat met een andere indeling of ander glas een ander bedrag is. U vraagt een vrijblijvende offerte aan. Levertijd 4 weken.",
   layoutsHeading: "Indelingen voor kunststof kozijnen",
   sections: [
     {
@@ -30,7 +30,7 @@ export const hubCopy = {
       heading: "Kunststof kozijnen samen met de gevel",
       paragraphs: [
         "Antraciet op het kozijn en antraciet op de gevel zijn niet vanzelf dezelfde folie. Bestel een kleurstaal van de gevelbekleding en leg die naast de kozijnkleur in de aanvraag. Dakrand en vensterbank lopen in dezelfde lijn mee.",
-        "Het kozijn, de bank en de gevel hoeven niet in één winkelwagen. Ze kunnen wel in één gesprek, met dezelfde kleur als vertrekpunt. Montage door Cavemen kan voor de gevel en de kozijnen, in één offerte.",
+        "Het kozijn, de bank en de gevel hoeven niet in één winkelwagen. Ze kunnen wel in één gesprek, met dezelfde kleur als vertrekpunt. Montage door ons kan voor de gevel en de kozijnen, in één offerte.",
       ],
     },
     {
@@ -44,7 +44,7 @@ export const hubCopy = {
   faqs: [
     {
       q: "Kan ik kunststof kozijnen direct betalen?",
-      a: "Nog niet. Direct afrekenen staat uit. U vraagt een vrijblijvende offerte aan.",
+      a: "U vraagt een vrijblijvende offerte aan. Op deze pagina rekent u niet direct af.",
     },
     {
       q: "Welke indelingen hebben jullie kunststof kozijnen?",
@@ -52,7 +52,7 @@ export const hubCopy = {
     },
     {
       q: "Meten jullie kunststof kozijnen in?",
-      a: "U meet zelf met de meetinstructie. Wij maken het kozijn op maat en leveren het. Montage door Cavemen kan, alleen of samen met de gevel. Zelf plaatsen blijft mogelijk.",
+      a: "U meet zelf met de meetinstructie. Wij maken het kozijn op maat en leveren het. Montage door ons kan, alleen of samen met de gevel. Zelf plaatsen blijft mogelijk.",
     },
     {
       q: "Zit er hang- en sluitwerk op de kunststof kozijnen?",
@@ -64,7 +64,7 @@ export const hubCopy = {
     },
     {
       q: "Kan ik kunststof kozijnen online bestellen?",
-      a: "U stelt het kozijn online samen en vraagt een vrijblijvende offerte aan. Direct afrekenen kan nog niet. Een grotere maat dan de configurator toelaat, bestelt u niet online. Neem dan contact op.",
+      a: "U stelt het kozijn online samen en vraagt een vrijblijvende offerte aan. Een grotere maat dan de configurator toelaat, bestelt u niet online. Neem dan contact op.",
     },
     {
       q: "Krijg ik subsidie op kunststof kozijnen?",

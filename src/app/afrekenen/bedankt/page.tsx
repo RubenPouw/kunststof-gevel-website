@@ -22,9 +22,9 @@ export default async function CheckoutThanksPage({ searchParams }: Props) {
       <p className="font-mono text-[13px] text-kg-text-2">Afrekenen</p>
       {draft ? (
         <>
-          <h1 className="mt-2">Conceptbestelling {draft}</h1>
+          <h1 className="mt-2">Betaling nog open</h1>
           <p className="mt-6 text-kg-text-2">
-            Shopify heeft een concept aangemaakt. Dit is pas een bestelling als de betaling is afgerond. Zonder betaalbevestiging in uw mail is er niets betaald.
+            Referentie {draft}. Dit is pas een bestelling als de betaling is afgerond. Zonder betaalbevestiging in uw mail is er niets betaald.
           </p>
           {invoice ? (
             <a href={invoice} className={buttonVariants({ variant: "primary" }) + " mt-8 inline-flex"}>

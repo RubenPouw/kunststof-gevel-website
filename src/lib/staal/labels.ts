@@ -1,3 +1,4 @@
+import { customerProductName, isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import { matchProductLine } from "@/lib/catalog/text-rules";
 
 const LINE_LABEL: Record<string, string> = {
@@ -23,7 +24,9 @@ const LINE_LABEL: Record<string, string> = {
 
 /** Display name for a known sample line. Unknown slugs stay unnamed. */
 export function sampleBrandLabel(slug: string) {
-  return LINE_LABEL[slug];
+  const label = LINE_LABEL[slug];
+  if (!label || isHiddenCustomerBrand(slug, label)) return undefined;
+  return label;
 }
 
 /** Drop the Shopify placeholder and a stray millimetre token from a sample name. */
@@ -53,12 +56,11 @@ export function sampleLineLabel(colorName: string, source: string, brand = "") {
     return "Folie";
   }
   const named = tidySampleName(brand);
-  if (named && !/^hpl$/i.test(named)) return named;
+  if (named && !/^hpl$/i.test(named) && !isHiddenCustomerBrand("", named)) return named;
   if (/\bflexinplex\b/i.test(haystack)) return "Flexinplex";
   if (/\bmilyt\b/i.test(haystack)) return "Milyt";
-  const slug = matchProductLine(haystack);
-  if (slug && LINE_LABEL[slug]) return LINE_LABEL[slug];
-  if (named) return "HPL";
-  const tidy = tidySampleName(source);
-  return tidy || source.trim();
+  const branded = matchProductLine(haystack);
+  const line = branded ? sampleBrandLabel(branded) : undefined;
+  if (line) return line;
+  return customerProductName(tidySampleName(source)) || "";
 }
