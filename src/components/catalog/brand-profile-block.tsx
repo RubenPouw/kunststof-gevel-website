@@ -73,9 +73,11 @@ export function BrandProfileBlock({
                 <ProductPhoto
                   image={image}
                   alt={productAlt(product)}
-                  sizes="(min-width: 1024px) 240px, 50vw"
+                  sizes="72px"
                   fallback={color?.hex}
-                  className="kg-card-photo"
+                  bevel={8}
+                  className="kg-profile-photo mx-auto size-[72px]"
+                  imageClassName="p-1"
                 />
               </Link>
               <div className="flex flex-1 flex-col gap-1 px-3.5 pb-3.5">
