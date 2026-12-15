@@ -1,8 +1,23 @@
-import { exclVat, roundMoney } from "@/lib/format";
+import { exclVat, moneyFromInclCents, eurosToCents, roundMoney } from "@/lib/format";
+
+export type OrderDiscountTier = {
+  /** Materiaalsubtotaal inclusief btw vanaf waar deze korting geldt. */
+  vanafBedrag: number;
+  /** Korting inclusief btw. Staffels stapelen niet: de hoogste die past, geldt. */
+  korting: number;
+};
+
+/**
+ * Staffels, inclusief btw, op het materiaalsubtotaal.
+ * Nu één trede: € 75 vanaf € 2.500. Een extra trede is een extra object.
+ */
+export const ORDER_DISCOUNT_TIERS: readonly OrderDiscountTier[] = [
+  { vanafBedrag: 2500, korting: 75 },
+];
 
 /** Materiaalsubtotaal inclusief btw vanaf waar € 75 korting op de materiaalorder geldt. */
-export const ORDER_DISCOUNT_THRESHOLD_INCL = 2500;
-export const ORDER_DISCOUNT_INCL = 75;
+export const ORDER_DISCOUNT_THRESHOLD_INCL = ORDER_DISCOUNT_TIERS[0].vanafBedrag;
+export const ORDER_DISCOUNT_INCL = ORDER_DISCOUNT_TIERS[0].korting;
 
 /**
  * Shopify automatic discount that mirrors this rule.
@@ -14,22 +29,31 @@ export const SHOPIFY_ORDER_DISCOUNT_ID = "gid://shopify/DiscountAutomaticNode/19
 export const REPLACING_DISCOUNT_CODES = ["popup50", "Bestelling100"] as const;
 
 /**
- * € 75 over het materiaalsubtotaal zodra dat € 2.500 incl. btw of meer is.
+ * Korting over het materiaalsubtotaal volgens `ORDER_DISCOUNT_TIERS`.
  * Verzending en montage horen niet in `materialIncl` en krijgen geen korting.
- * Staat er een kortingscode op (popup50 of Bestelling100), dan vervalt de € 75.
+ * Staat er een kortingscode op (popup50 of Bestelling100), dan vervalt de staffel.
  */
-export function quoteOrderDiscount(materialIncl: number, codeApplied = false) {
+export function quoteOrderDiscount(
+  materialIncl: number,
+  codeApplied = false,
+  tiers: readonly OrderDiscountTier[] = ORDER_DISCOUNT_TIERS,
+) {
   const baseIncl = roundMoney(Math.max(0, materialIncl));
-  const applied = !codeApplied && baseIncl >= ORDER_DISCOUNT_THRESHOLD_INCL;
-  const discountIncl = applied ? ORDER_DISCOUNT_INCL : 0;
-  const remainingIncl = codeApplied || applied ? 0 : roundMoney(ORDER_DISCOUNT_THRESHOLD_INCL - baseIncl);
+  const sorted = [...tiers].sort((a, b) => a.vanafBedrag - b.vanafBedrag);
+  const appliedTier = codeApplied ? undefined : [...sorted].reverse().find((tier) => baseIncl >= tier.vanafBedrag);
+  const nextTier = codeApplied ? undefined : sorted.find((tier) => baseIncl < tier.vanafBedrag);
+  const discountIncl = appliedTier?.korting ?? 0;
+  const remainingIncl = nextTier ? roundMoney(nextTier.vanafBedrag - baseIncl) : 0;
+  const discount = moneyFromInclCents(eurosToCents(discountIncl));
   return {
     baseIncl,
-    applied,
+    applied: Boolean(appliedTier),
     codeApplied,
     discountIncl,
     discountExcl: discountIncl ? exclVat(discountIncl) : 0,
+    discountCents: discount,
     remainingIncl,
     remainingExcl: remainingIncl ? exclVat(remainingIncl) : 0,
+    nextKortingIncl: nextTier?.korting ?? 0,
   };
 }

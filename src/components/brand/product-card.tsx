@@ -53,7 +53,7 @@ export function ProductCard({
         <div className="mt-1 font-mono text-[14px]">
           {productHasPrice(product) ? (
             <>
-              <VatPrice incl={incl} labeled={false} />
+              <VatPrice incl={incl}  />
               <VatLengthCaption
                 length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
                 className="mt-1 block text-[12px] text-kg-text-2"

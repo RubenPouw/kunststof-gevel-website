@@ -1,15 +1,15 @@
 import { lengthMeters } from "@/lib/catalog/brand-profiles";
 import type { Product } from "@/lib/catalog/types";
-import { roundMoney, VAT_RATE } from "@/lib/format";
+import { centsToEuros, parseMoneyToCents, roundMoney, VAT_RATE } from "@/lib/format";
 
 /**
  * A Shopify variant price is the amount for one whole length, including 21% VAT.
  * It is not a metre rate and it is not a net price. The site shows this figure.
  */
 export function shopifyVariantPriceIncl(amount: string | number): number {
-  const value = typeof amount === "number" ? amount : Number.parseFloat(amount);
-  if (!Number.isFinite(value) || value <= 0) return 0;
-  return roundMoney(value);
+  const cents = parseMoneyToCents(amount);
+  if (cents <= 0) return 0;
+  return centsToEuros(cents);
 }
 
 /**

@@ -6,7 +6,7 @@ import { VatPrice } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { facadeOrder, FACADE_WASTE, parseMeters } from "@/lib/area";
-import { exclVat, formatNlNumber, roundMoney } from "@/lib/format";
+import { centsToEuros, formatNlNumber, lineFromUnitIncl } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -101,8 +101,8 @@ export function AreaCalculator({
           {formatNlNumber(order.netM2, 1)} m². Met {wastePct}% snijverlies: {order.panels} panelen van{" "}
           {lengthLabel} ·{" "}
           <VatPrice
-            incl={roundMoney(order.panels * unitIncl)}
-            excl={roundMoney(order.panels * exclVat(unitIncl))}
+            incl={centsToEuros(lineFromUnitIncl(unitIncl, order.panels).inclCents)}
+            excl={centsToEuros(lineFromUnitIncl(unitIncl, order.panels).exclCents)}
           />
         </p>
       ) : (

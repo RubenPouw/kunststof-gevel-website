@@ -92,7 +92,7 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
           <span className="text-right">
             {priced ? (
               <>
-                <VatPrice incl={incl} labeled={false} />
+                <VatPrice incl={incl}  />
                 <VatLengthCaption
                   length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length}
                   className="mt-1 block text-[12px] font-normal text-kg-text-2"

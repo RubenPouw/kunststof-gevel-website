@@ -1,6 +1,6 @@
 import { parseLengthMeters } from "@/lib/catalog/text-rules";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
-import { roundMoney } from "@/lib/format";
+import { centsToEuros, lineFromUnitIncl, sumMoney } from "@/lib/format";
 
 import { boxesForScrews, piecesFromMeters, type CompleteOrder } from "@/lib/facade/complete";
 import { PANEL_PLACE, ROLE_PLACE } from "@/lib/facade/copy";
@@ -157,12 +157,17 @@ export function buildFacadeQuote(
   };
 }
 
-export function quoteTotalIncl(lines: FacadeQuoteLine[], qtyOf: (line: FacadeQuoteLine) => number) {
-  return roundMoney(
-    lines.reduce((sum, line) => {
+/** Som van de regels. Zelfde centenregel als productpagina en winkelwagen. */
+export function quoteMaterialMoney(lines: FacadeQuoteLine[], qtyOf: (line: FacadeQuoteLine) => number) {
+  return sumMoney(
+    lines.flatMap((line) => {
       const qty = qtyOf(line);
-      if (!line.variant || !(line.variant.price > 0) || qty < 1) return sum;
-      return sum + line.variant.price * qty;
-    }, 0),
+      if (!line.variant || !(line.variant.price > 0) || qty < 1) return [];
+      return [lineFromUnitIncl(line.variant.price, qty)];
+    }),
   );
+}
+
+export function quoteTotalIncl(lines: FacadeQuoteLine[], qtyOf: (line: FacadeQuoteLine) => number) {
+  return centsToEuros(quoteMaterialMoney(lines, qtyOf).inclCents);
 }

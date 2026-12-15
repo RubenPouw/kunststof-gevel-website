@@ -28,10 +28,10 @@ import { showsGevelCompleetLink } from "@/lib/facade/link";
 import { coloursEqual, matchAccessories } from "@/lib/facade/match";
 import { facadePhoto } from "@/lib/facade/photo-lookup";
 import { orderPlane, planeShapeLabel, type PlaneShape } from "@/lib/facade/planes";
-import { buildFacadeQuote, quoteTotalIncl, type FacadeQuote, type FacadeQuoteLine } from "@/lib/facade/quote";
+import { buildFacadeQuote, quoteMaterialMoney, type FacadeQuote, type FacadeQuoteLine } from "@/lib/facade/quote";
 import { choiceFromCart, choiceFromQuery, variantForChoice, type FacadeChoice, type FacadeQuery } from "@/lib/facade/select";
 import { lineIdForProduct, ruleForProduct } from "@/lib/facade/rules";
-import { exclVat, formatNlNumber, formatPrice } from "@/lib/format";
+import { centsToEuros, formatNlNumber, formatPrice, lineFromUnitIncl, pdpAmounts } from "@/lib/format";
 import { deliveryIndication } from "@/lib/lead-time";
 import { montagePartForLine, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
 import { productAlt } from "@/lib/seo/alt";
@@ -122,7 +122,7 @@ function LengthVat({ price, length }: { price: number; length: string }) {
   return (
     <span>
       <span className="font-mono text-[15px] font-bold">
-        <VatPrice incl={price} excl={exclVat(price)} labeled={false} />
+        <VatPrice incl={centsToEuros(pdpAmounts(price).inclCents)} excl={centsToEuros(pdpAmounts(price).exclCents)} />
       </span>
       <VatLengthCaption length={length} className="mt-0.5 block font-mono text-[12px] text-kg-text-2" />
     </span>
@@ -251,7 +251,9 @@ export function GevelCompleetFlow({
     setAddedFor(null);
   }
 
-  const totalIncl = quote ? quoteTotalIncl(quote.lines, qtyOf) : 0;
+  const materialMoney = quote ? quoteMaterialMoney(quote.lines, qtyOf) : null;
+  const totalIncl = materialMoney ? centsToEuros(materialMoney.inclCents) : 0;
+  const totalExcl = materialMoney ? centsToEuros(materialMoney.exclCents) : 0;
   const buyable = quote?.lines.filter((line) => qtyOf(line) > 0 && line.variant && line.variant.price > 0) ?? [];
 
   function go(next: StepId) {
@@ -443,6 +445,7 @@ export function GevelCompleetFlow({
               qtyOf={qtyOf}
               onQty={setLineQty}
               totalIncl={totalIncl}
+              totalExcl={totalExcl}
               added={added}
               onAdd={addAll}
               onMontage={openMontage}
@@ -507,7 +510,7 @@ export function GevelCompleetFlow({
             <p className="font-mono text-[12px] text-kg-grind">Stap {step} van 4</p>
             <p className="truncate text-[14px]">
               {step === 4 && quote ? (
-                <VatPrice incl={totalIncl} excl={exclVat(totalIncl)} labeled={false} />
+                <VatPrice incl={totalIncl} excl={totalExcl} />
               ) : panel && variant ? (
                 <>
                   {panel.name}
@@ -642,7 +645,10 @@ function StepPanel({
                           {offer ? (
                             <>
                               {" · "}
-                              <VatPrice incl={offer.incl} excl={exclVat(offer.incl)} labeled={false} />
+                              <VatPrice
+                                incl={centsToEuros(pdpAmounts(offer.incl).inclCents)}
+                                excl={centsToEuros(pdpAmounts(offer.incl).exclCents)}
+                              />
                             </>
                           ) : null}
                         </span>
@@ -1043,6 +1049,7 @@ function StepOverview({
   qtyOf,
   onQty,
   totalIncl,
+  totalExcl,
   added,
   onAdd,
   onMontage,
@@ -1053,6 +1060,7 @@ function StepOverview({
   qtyOf: (line: FacadeQuoteLine) => number;
   onQty: (line: FacadeQuoteLine, next: number) => void;
   totalIncl: number;
+  totalExcl: number;
   added: boolean;
   onAdd: () => void;
   onMontage: () => void;
@@ -1063,8 +1071,11 @@ function StepOverview({
         Overzicht
       </h2>
       <p className="mt-2 max-w-2xl text-[15px] leading-normal text-kg-text-2">
-        {formatNlNumber(quote.netM2, 1)} m² netto, {formatNlNumber(quote.orderM2, 1)} m² met snijverlies. De prijs is per hele lengte
-        incl. btw.
+        {formatNlNumber(quote.netM2, 1)} m² netto, {formatNlNumber(quote.orderM2, 1)} m² met snijverlies.{" "}
+        <span className="kg-vat">
+          <span className="kg-vat-incl">De prijs is per hele lengte incl. btw.</span>
+          <span className="kg-vat-excl">De prijs is per hele lengte excl. btw.</span>
+        </span>
       </p>
       <ul className="mt-5 divide-y divide-kg-lijn border border-kg-lijn bg-white">
         {quote.lines.map((line) => {
@@ -1107,7 +1118,10 @@ function StepOverview({
                 ) : null}
                 {priced && qty > 0 ? (
                   <p className="mt-1 font-mono text-[14px]">
-                    <VatPrice incl={line.variant!.price * qty} excl={exclVat(line.variant!.price * qty)} />
+                    <VatPrice
+                      incl={centsToEuros(lineFromUnitIncl(line.variant!.price, qty).inclCents)}
+                      excl={centsToEuros(lineFromUnitIncl(line.variant!.price, qty).exclCents)}
+                    />
                   </p>
                 ) : null}
                 <p className="mt-1 font-mono text-[12px] text-kg-text-2">Berekend: {line.qty}</p>
@@ -1122,9 +1136,14 @@ function StepOverview({
         })}
       </ul>
       <div className="mt-5 bg-kg-navy p-5 text-kg-kalk">
-        <p className="font-mono text-[13px] text-kg-grind">Totaal materiaal incl. btw</p>
+        <p className="text-[15px] text-kg-grind">
+          <span className="kg-vat">
+            <span className="kg-vat-incl">Totaal materiaal incl. btw</span>
+            <span className="kg-vat-excl">Totaal materiaal excl. btw</span>
+          </span>
+        </p>
         <p className="mt-1 font-mono text-[32px] leading-none font-bold">
-          <VatPrice incl={totalIncl} excl={exclVat(totalIncl)} labeled={false} />
+          <VatPrice incl={totalIncl} excl={totalExcl} />
         </p>
         <button type="button" onClick={onAdd} disabled={totalIncl <= 0} className={cn(buttonVariants({ variant: "signal" }), "mt-4")}>
           Alles in winkelwagen

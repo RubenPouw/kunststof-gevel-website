@@ -15,7 +15,13 @@ import { cn } from "@/lib/utils";
 function VatBar() {
   return (
     <div className="border-t border-[var(--kg-line-dark)]">
-      <div className="container-kg flex h-11 items-center justify-end">
+      <div className="container-kg flex min-h-11 flex-wrap items-center justify-end gap-x-4 gap-y-1 py-1">
+        <Link
+          href="/zakelijk/snelbestellen"
+          className="kg-vat-excl text-[15px] font-medium text-kg-kalk no-underline hover:text-kg-signal hover:no-underline"
+        >
+          Snelbestellen
+        </Link>
         <VatSwitch />
       </div>
     </div>

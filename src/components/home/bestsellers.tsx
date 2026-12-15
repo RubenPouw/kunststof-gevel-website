@@ -52,7 +52,7 @@ export function Bestsellers({ products }: { products: Product[] }) {
                 <div className="mt-auto flex justify-between border-t border-kg-lijn pt-2.5 font-mono text-[14px] tabular-nums">
                   <span style={{ color: status.color }}>{status.text}</span>
                   <span className="text-right">
-                    <VatPrice incl={variant?.price ?? product.price} labeled={false} />
+                    <VatPrice incl={variant?.price ?? product.price}  />
                     <VatLengthCaption
                       length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
                       className="mt-1 block text-[12px] font-normal text-kg-text-2"

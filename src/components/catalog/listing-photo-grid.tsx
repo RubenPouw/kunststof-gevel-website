@@ -55,7 +55,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
       <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
         {priced ? (
           <>
-            <VatPrice incl={incl} labeled={false} />
+            <VatPrice incl={incl}  />
             <VatLengthCaption
               length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length}
               className="mt-1 block text-[12px] font-normal text-kg-text-2"

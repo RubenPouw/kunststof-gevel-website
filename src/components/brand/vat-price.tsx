@@ -13,27 +13,32 @@ export function VatPrice({
   excl,
   suffix = "",
   labeled = true,
+  stacked = false,
   className,
 }: {
   incl: number;
   excl?: number;
   suffix?: string;
   labeled?: boolean;
+  /** Label under the amount, for a narrow column. */
+  stacked?: boolean;
   className?: string;
 }) {
   const net = excl ?? exclVat(incl);
+  const side = (amount: number, text: string) => (
+    <>
+      <span className="whitespace-nowrap">
+        {formatPrice(amount)}
+        {suffix}
+        {labeled && !stacked ? ` ${text}` : null}
+      </span>
+      {labeled && stacked ? <span className="mt-0.5 block text-[15px] font-normal leading-none">{text}</span> : null}
+    </>
+  );
   return (
     <span className={cn("kg-vat", className)}>
-      <span className="kg-vat-incl">
-        {formatPrice(incl)}
-        {suffix}
-        {labeled ? " incl. btw" : null}
-      </span>
-      <span className="kg-vat-excl">
-        {formatPrice(net)}
-        {suffix}
-        {labeled ? " excl. btw" : null}
-      </span>
+      <span className="kg-vat-incl">{side(incl, "incl. btw")}</span>
+      <span className="kg-vat-excl">{side(net, "excl. btw")}</span>
     </span>
   );
 }
