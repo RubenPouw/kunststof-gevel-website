@@ -11,6 +11,7 @@ import { readStoredProducts } from "@/lib/db/store";
 import { isShopifyConfigured } from "@/lib/shopify/config";
 import { fetchShopifySearchHandles, loadShopifyCatalog } from "@/lib/shopify/catalog";
 import { withKozijnPhotos } from "@/lib/catalog/kozijn-types";
+import { presentCustomerProduct } from "@/lib/catalog/customer-text";
 import { brandsFromProducts, KNOWN_BRANDS, resolvePublicCategory } from "@/lib/shopify/map";
 
 import {
@@ -141,7 +142,9 @@ function withColourLabels(data: CatalogData): CatalogData {
     data.products
       .filter((product) => !isHiddenOnKunststofGevel(product))
       .map((product) =>
-        applySellingPrices(withManuals(enrichProduct({ ...product, category: resolvePublicCategory(product) }))),
+        presentCustomerProduct(
+          applySellingPrices(withManuals(enrichProduct({ ...product, category: resolvePublicCategory(product) }))),
+        ),
       ),
   );
   if (data.source === "static") return { ...data, products };

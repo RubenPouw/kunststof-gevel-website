@@ -1,4 +1,5 @@
 import { isProfileBrandBlocked } from "@/lib/catalog/brand-profiles";
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import type { Brand, CategorySlug, ListingFilters } from "@/lib/catalog/types";
 
@@ -6,11 +7,11 @@ export const CATEGORY_BRAND_COPY = {
   title: "Kies je merk",
 } as const;
 
-/** Milin stays out of the customer-facing selector. Duafort, Canexel, Linerio, Wonderboard, Eko and Eko4u too. */
+/** Milin, Milinboard and Cavemen stay out of the customer-facing selector. Duafort, Canexel, Linerio, Wonderboard, Eko and Eko4u too. */
 export function isHiddenFromBrandSelector(slug: string, name = "") {
   const text = `${slug} ${name}`.replace(/-/g, " ");
   if (isProfileBrandBlocked(slug, name)) return true;
-  if (/\bmilin(?:board)?\b/i.test(text)) return true;
+  if (isHiddenCustomerBrand(slug, name)) return true;
   if (/eko4u/i.test(text.replace(/\s+/g, "")) || /\beko\b/i.test(text)) return true;
   return false;
 }

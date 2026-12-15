@@ -29,7 +29,7 @@ const steps = [
   {
     n: "03",
     title: "Montage",
-    text: "Cavemen plaatst de bekleding. Alleen materiaal vraagt u apart aan.",
+    text: "Wij plaatsen de bekleding. Alleen materiaal vraagt u apart aan.",
   },
 ] as const;
 
@@ -57,7 +57,7 @@ export default function ProjectenPage() {
       <section className="container-kg pt-8 sm:pt-12">
         <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(340px,460px)] lg:grid-rows-[auto_minmax(168px,1fr)_auto] lg:gap-x-14 lg:gap-y-6">
           <div className="order-1 lg:col-start-1 lg:row-start-1 lg:order-none">
-            <p className="kicker">Montage door Cavemen</p>
+            <p className="kicker">Montage door ons</p>
             <h1 className="mt-3 max-w-xl text-[40px] leading-[1.02] font-bold tracking-[-0.045em] sm:text-[56px]">
               Zelf monteren of laten doen?
             </h1>

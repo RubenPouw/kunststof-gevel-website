@@ -219,13 +219,13 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       {
         heading: "Kunststof vensterbank: overzet of vast",
         paragraphs: [
-          "Op deze pagina vind je overzet vensterbank kunststof van Milinboard, plus vaste vensterbanken en eindkappen. Een overzet vensterbank plaats je over de bestaande bank. De oude bank hoeft er niet uit en er komt geen breekwerk aan te pas. Daarom past dit bij renovatie binnen.",
+          "Op deze pagina vind je overzet vensterbank kunststof, plus vaste vensterbanken en eindkappen. Een overzet vensterbank plaats je over de bestaande bank. De oude bank hoeft er niet uit en er komt geen breekwerk aan te pas. Daarom past dit bij renovatie binnen.",
         ],
       },
       {
         heading: "Waarom kunststof voor binnen?",
         paragraphs: [
-          "Een vensterbank krijgt binnen zon en condens te verduren. De Milinboard overzet vensterbank is 380 mm diep. De kleur en de lengte staan bij het artikel. De zijkant werk je af met de bijpassende eindkap.",
+          "Een vensterbank krijgt binnen zon en condens te verduren. De overzet vensterbank is 380 mm diep. De kleur en de lengte staan bij het artikel. De zijkant werk je af met de bijpassende eindkap.",
         ],
       },
       {
@@ -237,7 +237,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       {
         heading: "Wanneer kies je een vaste vensterbank?",
         paragraphs: [
-          "Is de oude bank rot, hol of sterk scheef, dan is overzetten geen goed idee. Kies dan een vaste kunststof vensterbank, zoals de Milinboard vensterbank type B in 200 tot 400 mm diep, de Novaboard kunststof vensterbank in wit of crème, of de Milinboard steenlook vensterbank in natuursteenkleuren.",
+          "Is de oude bank rot, hol of sterk scheef, dan is overzetten geen goed idee. Kies dan een vaste kunststof vensterbank, zoals type B in 200 tot 400 mm diep, de Novaboard kunststof vensterbank in wit of crème, of de steenlook vensterbank in natuursteenkleuren.",
         ],
       },
       {
@@ -255,7 +255,7 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
       },
       {
         q: "Welke maat en kleuren zijn er?",
-        a: "De Milinboard overzet vensterbank op deze pagina is 380 mm diep. De lengte en de kleur staan bij het artikel.",
+        a: "De overzet vensterbank op deze pagina is 380 mm diep. De lengte en de kleur staan bij het artikel.",
       },
       {
         q: "Hoe werk ik de zijkanten af?",

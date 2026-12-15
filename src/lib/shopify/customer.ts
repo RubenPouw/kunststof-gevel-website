@@ -183,7 +183,7 @@ export async function createCustomerAccessToken(email: string, password: string)
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (message.includes("niet geconfigureerd")) {
-      return { ok: false as const, error: "Shopify is nog niet gekoppeld. Bestellingen kunnen nu niet worden opgehaald." };
+      return { ok: false as const, error: "Bestellingen kunnen nu niet worden opgehaald." };
     }
     return { ok: false as const, error: "De bestellingen zijn niet opgehaald. Er is niets gewijzigd." };
   }

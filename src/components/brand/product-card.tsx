@@ -40,7 +40,10 @@ export function ProductCard({
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1.5 px-3.5 pb-3.5">
-        <p className="font-mono text-[13px] text-kg-text-2">Art. {sku} · {product.brand}</p>
+        <p className="font-mono text-[13px] text-kg-text-2">
+          Art. {sku}
+          {product.brand ? ` · ${product.brand}` : ""}
+        </p>
         <h3 className="min-h-11 text-[17px] leading-[1.3] font-medium">
           <Link href={`/producten/${product.slug}`} className="text-inherit no-underline hover:no-underline">
             {product.name}

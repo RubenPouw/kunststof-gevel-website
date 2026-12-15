@@ -1125,7 +1125,7 @@ function ColorStep({
     <div className="space-y-6">
       <div className="flex items-start gap-2">
         <InfoTip tip="kleur" className="mt-0.5" />
-        <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De volledige AP-lijst volgt. De folie bevestigen we op de offerte.</p>
+        <p className="max-w-2xl text-[16px] leading-normal text-kg-navy">Kies je kleur. Dit zijn de snelle keuzes. De folie bevestigen we op de offerte.</p>
       </div>
       <ColorSwatches
         label="Kozijn buiten"
@@ -1426,7 +1426,7 @@ function ExtraStep({
         </div>
       </fieldset>
       <p className="max-w-2xl text-[15px] leading-normal text-kg-navy">
-        Wij leveren het kozijn. U meet zelf. Zelf plaatsen blijft mogelijk. Montage door Cavemen kan, alleen of samen met de gevel, via de offerte. Horren vraagt u in de offerte, niet als bedrag in deze stap.{" "}
+        Wij leveren het kozijn. U meet zelf. Zelf plaatsen blijft mogelijk. Montage door ons kan, alleen of samen met de gevel, via de offerte. Horren vraagt u in de offerte, niet als bedrag in deze stap.{" "}
         {extra ? <Link href={`/kunststof-kozijnen/kennisbank/${extra.article}`}>Uitleg over plaatsen</Link> : null}
       </p>
     </div>

@@ -1,7 +1,7 @@
 /**
  * Echte foto's voor de keuzekaarten.
  * Bronnen zijn foto's uit het eigen Fillout-formulier (skf34nbCp4us).
- * Een lege src blijft "Foto volgt" tot er een passende foto is.
+ * Een lege src toont een leeg vlak, zonder tekst, tot er een passende foto is.
  * Geen foto van een andere winkel, geen render, geen doorsnede van een ander profiel.
  */
 export type DetailPhoto = {

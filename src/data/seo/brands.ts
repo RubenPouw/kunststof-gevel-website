@@ -281,7 +281,7 @@ export const brandStories: BrandStory[] = [
         heading: "Montage",
         paragraphs: [
           "Onderaan het startprofiel, daarna de planken, en de ventilatie open houden. Hoeken en naden sluit u met het Profex-profiel dat bij dat model hoort. Meng geen hoek van een ander merk op een Profex-plank.",
-          "Montage door Cavemen kan in dezelfde opdracht als het materiaal. U stuurt maten en foto's mee, wij rekenen planken, hulpstukken en montage in één offerte.",
+          "Montage door ons kan in dezelfde opdracht als het materiaal. U stuurt maten en foto's mee, wij rekenen planken, hulpstukken en montage in één offerte.",
         ],
       },
     ],
@@ -299,8 +299,8 @@ export const brandStories: BrandStory[] = [
         a: "Levering in max. 3 werkdagen wanneer de kleur op voorraad is. Staat een kleur er niet, dan hoort u de levertijd voordat u bestelt.",
       },
       {
-        q: "Kan Cavemen de gevel monteren?",
-        a: "Ja. Montage door Cavemen regelt u via de offerte. Materiaal en montage kunnen in één opdracht.",
+        q: "Kan de gevel gemonteerd worden?",
+        a: "Ja. Montage door ons regelt u via de offerte. Materiaal en montage kunnen in één opdracht.",
       },
       {
         q: "Welke hulpstukken heb ik nodig?",
@@ -310,7 +310,7 @@ export const brandStories: BrandStory[] = [
     links: [
       { href: "/gevelbekleding", label: "Alle gevelbekleding" },
       { href: "/hulpstukken", label: "Accessoires" },
-      { href: "/offerte-montage", label: "Montage door Cavemen" },
+      { href: "/offerte-montage", label: "Montage-offerte" },
       { href: "/staalaanvraag", label: "Kleurstalen aanvragen" },
     ],
   },
@@ -338,32 +338,6 @@ export const brandStories: BrandStory[] = [
     links: [
       { href: categoryPath("dakranden"), label: "Dakranden bekijken" },
       { href: "/offerte", label: "Gevel en dakrand in één offerte" },
-    ],
-  },
-  {
-    slug: "milinboard",
-    metaTitle: "Milinboard vensterbanken",
-    description:
-      "Milinboard kunststof vensterbanken en overzetbanken, inclusief eindkappen, voor kozijnafwerking.",
-    lead: "Milinboard is de vensterbank: kunststof banken en overzetbanken, met eindkappen zodat de zijkant dicht is.",
-    sections: [
-      {
-        heading: "Kozijnafwerking",
-        paragraphs: [
-          "Een overzetbank schuift over een bestaande bank heen als die nog vast zit en de maat klopt. Een nieuwe bank vervangt het blad. Eindkappen en aansluitprofielen bestelt u per kozijn, niet per strekkende meter gevel.",
-          "De kleur hoeft niet gelijk te zijn aan de gevel. Veel woningen houden een lichte bank bij een donker paneel. Een staal naast het kozijn scheelt een miskleur.",
-        ],
-      },
-    ],
-    faqs: [
-      {
-        q: "Zit de vensterbank in de m²-prijs van de gevel?",
-        a: "Nee. De indicatie per m² geldt voor gevelbekleding. Banken rekent u per stuk of via de offerte.",
-      },
-    ],
-    links: [
-      { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
-      { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
     ],
   },
   {

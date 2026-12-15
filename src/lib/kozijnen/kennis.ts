@@ -225,7 +225,7 @@ export const articles: Article[] = [
         heading: "Waar het rooster zit",
         paragraphs: [
           "Meestal boven in het kozijn, over de breedte van een vak. Bij een draaikiep kan kiepen een deel van de lucht geven, maar een kiepstand is geen vervanging van de eis voor de hele ruimte. Een rooster blijft de rustige keuze voor de nacht.",
-          "De kleur van het rooster volgt zo veel mogelijk het kozijn. De exacte typen en capaciteiten zetten we pas in de lijst als de leverancier ze bevestigt.",
+          "De kleur van het rooster sluit zo veel mogelijk aan op het kozijn.",
         ],
       },
     ],
@@ -285,7 +285,7 @@ export const articles: Article[] = [
       {
         heading: "Kleur en folie",
         paragraphs: [
-          "Wit, crème, antraciet, zwart en de nerfvarianten in de configurator zijn de snelle keuzes. De volledige AP-lijst volgt. Binnen en buiten kunnen verschillen, en de vleugel kan anders zijn dan het kader.",
+          "Wit, crème, antraciet, zwart en de nerfvarianten in de configurator zijn de snelle keuzes. Binnen en buiten kunnen verschillen, en de vleugel kan anders zijn dan het kader.",
           "De foliecode bevestigen we op de offerte. Een staal van de gevelbekleding legt u ernaast. Zo ziet u of antraciet op de gevel dezelfde indruk geeft als antraciet op het kozijn.",
         ],
       },
@@ -323,16 +323,16 @@ export const articles: Article[] = [
   },
   {
     slug: "montage",
-    title: "Kozijnen plaatsen: zelf of door Cavemen",
+    title: "Kozijnen plaatsen: zelf of laten monteren",
     description:
-      "Zelf plaatsen of montage door Cavemen, alleen of samen met de gevel. Wat u nodig hebt, en wat er met het oude kozijn gebeurt. Vraag een offerte aan.",
+      "Zelf plaatsen of montage door ons, alleen of samen met de gevel. Wat u nodig hebt, en wat er met het oude kozijn gebeurt. Vraag een offerte aan.",
     kicker: "Plaatsing",
     sections: [
       {
         heading: "Leveren, en desgewenst monteren",
         paragraphs: [
-          "Wij maken het kozijn op maat en leveren het. Montage door Cavemen kan, alleen of samen met de gevel, via dezelfde offerte. Zelf plaatsen blijft mogelijk. U meet zelf met de meetinstructie.",
-          "Bij een schuifpui of een deur tellen het gewicht en de dorpel. Montage door Cavemen kan dat meenemen. Een vast raam in een bestaande sparing is het meest overzichtelijk als u zelf plaatst.",
+          "Wij maken het kozijn op maat en leveren het. Montage door ons kan, alleen of samen met de gevel, via dezelfde offerte. Zelf plaatsen blijft mogelijk. U meet zelf met de meetinstructie.",
+          "Bij een schuifpui of een deur tellen het gewicht en de dorpel. Montage door ons kan dat meenemen. Een vast raam in een bestaande sparing is het meest overzichtelijk als u zelf plaatst.",
         ],
       },
       {
@@ -345,7 +345,7 @@ export const articles: Article[] = [
       {
         heading: "Het oude kozijn",
         paragraphs: [
-          "Hout en glas gaan niet bij het huisvuil. Glas is apart, hout kan naar de milieustraat. Of Cavemen het oude kozijn meeneemt bij montage, zetten we op de offerte. Dat is geen standaardbelofte op deze pagina, en we noemen hier geen tarief.",
+          "Hout en glas gaan niet bij het huisvuil. Glas is apart, hout kan naar de milieustraat. Of wij het oude kozijn meenemen bij montage, zetten we op de offerte. Dat is geen standaardbelofte op deze pagina, en we noemen hier geen tarief.",
         ],
       },
     ],
@@ -461,7 +461,7 @@ export const articles: Article[] = [
       },
       {
         q: "Plaatsen jullie ook?",
-        a: "Ja, montage door Cavemen kan, alleen of samen met de gevel. Vraag het aan via de offerte. Zelf plaatsen blijft mogelijk. In de configurator stelt u het kozijn samen.",
+        a: "Ja, montage door ons kan, alleen of samen met de gevel. Vraag het aan via de offerte. Zelf plaatsen blijft mogelijk. In de configurator stelt u het kozijn samen.",
       },
       {
         q: "Hoe meet ik?",

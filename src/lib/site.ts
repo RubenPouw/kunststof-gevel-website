@@ -276,7 +276,7 @@ export const homeGuides = [
     href: "/kunststof-vensterbank",
     kicker: "Kozijn",
     title: "Overzet vensterbank",
-    description: "Milinboard 380 mm over je oude bank, voor binnen, met eindkappen.",
+    description: "380 mm over je oude bank, voor binnen, met eindkappen.",
   },
   {
     href: "/boeidelen/keralit",
@@ -288,7 +288,7 @@ export const homeGuides = [
     href: "/gevel-en-kozijnen-renoveren",
     kicker: "Kozijn",
     title: "kunststof kozijnen en gevelbekleding",
-    description: "Gevel en kozijnen tegelijk renoveren. Montage door Cavemen, in één offerte.",
+    description: "Gevel en kozijnen tegelijk renoveren. Montage door ons, in één offerte.",
   },
 ] as const;
 

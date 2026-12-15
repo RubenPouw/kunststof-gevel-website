@@ -160,7 +160,7 @@ const corePosts: BlogPost[] = [
         ],
       },
       {
-        heading: "Montage door Cavemen",
+        heading: "Montage door ons",
         paragraphs: [
           "Liever niet zelf op de ladder? Wij monteren de bekleding aan je dakkapel. De prijs hangt af van je situatie, daarom werken wij met een offerte. [Vraag een offerte aan](/offerte) en stuur de maten en een paar foto's mee.",
         ],

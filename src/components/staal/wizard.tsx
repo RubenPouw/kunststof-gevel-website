@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { customerProductName } from "@/lib/catalog/customer-text";
 import { shopifyThumb } from "@/lib/shopify/image";
 import { site } from "@/lib/site";
 import {
@@ -121,15 +122,20 @@ function freshDraft(tree: StaalTree, groep?: string, product?: string): Draft {
   return base;
 }
 
+function shown(label: string) {
+  return customerProductName(label) || "Staal";
+}
+
 function lineSummary(tree: StaalTree, line: SavedLine) {
   const built = staalSteps(tree, { groupId: line.groupId, choiceIds: line.choiceIds, extraLine: true });
   if (!built.leaf) return "";
+  const label = shown(built.leaf.label);
   if (built.leaf.skipColor) {
     const only = built.leaf.colors[0]?.name;
-    return only ? `${built.leaf.label}: ${only}` : built.leaf.label;
+    return only ? `${label}: ${shown(only)}` : label;
   }
-  const names = built.leaf.colors.filter((color) => line.colorIds.includes(color.id)).map((color) => color.name);
-  return names.length ? `${built.leaf.label}: ${names.join(", ")}` : built.leaf.label;
+  const names = built.leaf.colors.filter((color) => line.colorIds.includes(color.id)).map((color) => shown(color.name));
+  return names.length ? `${label}: ${names.join(", ")}` : label;
 }
 
 function toPayload(tree: StaalTree, line: SavedLine): StaalLine | null {
@@ -199,7 +205,7 @@ function ChoiceGrid({
                 onChange={() => onChange(option.id)}
                 className="mt-1"
               />
-              {option.label}
+              {shown(option.label)}
             </span>
           </label>
         );
@@ -604,7 +610,7 @@ export function StaalWizard({
 
           {current.type === "empty" ? (
             <p className="mt-6 text-[15px]">
-              Voor {current.label} staan er nu geen stalen in de catalogus. Bel <a href={site.phoneHref}>{site.phone}</a>.
+              Voor {shown(current.label)} staan er nu geen stalen in de catalogus. Bel <a href={site.phoneHref}>{site.phone}</a>.
             </p>
           ) : null}
 

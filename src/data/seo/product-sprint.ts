@@ -346,7 +346,7 @@ export const productSprints: SprintStory[] = [
       {
         label: "Artikelgroep",
         value: "0755",
-        source: "Shopify-afbeelding PR4831…_0755_Milinboard_overzetvensterbank_380_mm en SKU-prefix 0755 (13 nov 2026)",
+        source: "Shopify-afbeelding bij de overzetvensterbank 380 mm en SKU-prefix 0755 (13 nov 2026)",
       },
     ],
     needIntro: "De zijkant werkt u af met de eindkap. Zonder eindkap blijft de kop open.",

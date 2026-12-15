@@ -1,5 +1,6 @@
 import { isExcludedCategoryBrand } from "@/lib/catalog/category-brands";
 import { colourParts, labelColour } from "@/lib/catalog/colours";
+import { customerProductName } from "@/lib/catalog/customer-text";
 import type { SampleColor } from "@/lib/catalog/types";
 
 import { isBannedSampleText } from "./banned";
@@ -103,7 +104,7 @@ export function staalPickerSections(
             id: `${leaf.path.join("/")}:${color.id}`,
             path: leaf.path,
             colorId: color.id,
-            name: parsed.name,
+            name: customerProductName(parsed.name) || parsed.name,
             code: parsed.code,
             lineLabel: sampleLineLabel(parsed.labeled, lineSource),
             hex: color.hex,
@@ -118,7 +119,7 @@ export function staalPickerSections(
             id: `${leaf.path.join("/")}:product`,
             path: leaf.path,
             colorId: "",
-            name: parsed.name,
+            name: customerProductName(parsed.name) || parsed.name,
             code: parsed.code,
             lineLabel: sampleLineLabel(parsed.labeled, group.label),
             productSlugs: leaf.node.productSlugs,
@@ -126,9 +127,9 @@ export function staalPickerSections(
         }
       }
       if (!swatches.length) continue;
-      const title = leaf.labels.slice(1).join(" · ") || leaf.node.label;
+      const title = customerProductName(leaf.labels.slice(1).join(" · ") || leaf.node.label);
       const id = leaf.path.join("/");
-      if (isVerbindingText(title) || isBannedStaalGroup({ id, title, swatches })) continue;
+      if (!title || isVerbindingText(title) || isBannedStaalGroup({ id, title, swatches })) continue;
       const image = leaf.node.image || swatches.find((swatch) => swatch.image)?.image;
       const category = staalCategoryOf(group.id, id, title);
       const matched = staalBrandOf({ id, title, image, swatches }, brandBySlug);

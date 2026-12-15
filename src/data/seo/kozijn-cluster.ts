@@ -40,7 +40,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
     path: pilaar,
     title: "Gevel en kozijnen tegelijk renoveren | Offerte",
     description:
-      "Renoveer gevelbekleding en kozijnen in één ronde. Eén steiger, kleur en aansluiting in samenhang. Vraag een offerte aan, inclusief montage door Cavemen.",
+      "Renoveer gevelbekleding en kozijnen in één ronde. Eén steiger, kleur en aansluiting in samenhang. Vraag een offerte aan, inclusief montage door ons.",
     kicker: "Gevel en kozijnen",
     h1: "Gevel en kozijnen tegelijk renoveren",
     intro:
@@ -54,9 +54,9 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
         ],
       },
       {
-        heading: "Wat Cavemen levert en monteert",
+        heading: "Wat wij leveren en monteren",
         paragraphs: [
-          "Cavemen levert de gevelbekleding en de kozijnen, en kan beide monteren. U vraagt dat in de montage-offerte. Die geldt voor de gevel en de kozijnen, en voor de dakrand als u die chip aanzet. Alleen materiaal vraagt u aan via de materiaal-offerte.",
+          "Wij leveren de gevelbekleding en de kozijnen, en kunnen beide monteren. U vraagt dat in de montage-offerte. Die geldt voor de gevel en de kozijnen, en voor de dakrand als u die chip aanzet. Alleen materiaal vraagt u aan via de materiaal-offerte.",
           "U meet zelf met de meetinstructie. Inmeten ter plaatse is geen belofte. Of het oude kozijn wordt meegenomen, zetten we als vraag op de offerte, niet als standaard.",
         ],
       },
@@ -77,14 +77,14 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Plaatsen",
         paragraphs: [
-          "Zelf plaatsen blijft mogelijk. Montage door Cavemen kan ook, alleen of samen met de gevel. De uitleg staat bij kozijnen plaatsen. De aanvraag doet u via de offerte hieronder.",
+          "Zelf plaatsen blijft mogelijk. Montage door ons kan ook, alleen of samen met de gevel. De uitleg staat bij kozijnen plaatsen. De aanvraag doet u via de offerte hieronder.",
         ],
       },
     ],
     faqs: [
       {
         q: "Monteren jullie gevel en kozijnen?",
-        a: "Ja. Montage door Cavemen kan voor de gevel en de kozijnen, in de montage-offerte. Alleen materiaal vraagt u aan via de materiaal-offerte.",
+        a: "Ja. Montage door ons kan voor de gevel en de kozijnen, in de montage-offerte. Alleen materiaal vraagt u aan via de materiaal-offerte.",
       },
       {
         q: "Moet ik twee offertes doen?",
@@ -118,7 +118,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
     path: "/aansluiting-kozijn-gevel",
     title: "Aansluiting kozijn en gevelbekleding | Waterdicht",
     description:
-      "Hoe gevelbekleding aansluit op het kozijn: dichting, kit en band, waterdicht en damp-open. Offerte voor kader en bekleding, met montage door Cavemen.",
+      "Hoe gevelbekleding aansluit op het kozijn: dichting, kit en band, waterdicht en damp-open. Offerte voor kader en bekleding, met montage door ons.",
     kicker: "Aansluiting",
     h1: "Aansluiting kozijn en gevelbekleding",
     intro:
@@ -161,7 +161,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Montage in één ronde",
         paragraphs: [
-          "Cavemen kan het kader en de bekleding in één ronde monteren. Zelf plaatsen blijft mogelijk. De uitleg over plaatsen staat in de kennisbank. De aanvraag doet u via de offerte.",
+          "Wij kunnen het kader en de bekleding in één ronde monteren. Zelf plaatsen blijft mogelijk. De uitleg over plaatsen staat in de kennisbank. De aanvraag doet u via de offerte.",
         ],
       },
     ],
@@ -259,11 +259,11 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
     path: "/boeidelen-en-kozijnen",
     title: "Boeidelen en kozijnen | Dakrand in één ronde",
     description:
-      "Nieuwe kozijnen met een houten boei die blijft schilferen is half werk. Dakrand, gevel en kozijn in dezelfde ronde. Offerte inclusief montage door Cavemen.",
+      "Nieuwe kozijnen met een houten boei die blijft schilferen is half werk. Dakrand, gevel en kozijn in dezelfde ronde. Offerte inclusief montage door ons.",
     kicker: "Dakrand",
     h1: "Boeidelen en kozijnen in één lijn",
     intro:
-      "Nieuwe kozijnen onder een houten boei die blijft schilferen is half werk. Dakrand, gevel en kozijn horen in dezelfde ronde, met montage door Cavemen als u dat aanvinkt.",
+      "Nieuwe kozijnen onder een houten boei die blijft schilferen is half werk. Dakrand, gevel en kozijn horen in dezelfde ronde, met montage door ons als u dat aanvinkt.",
     sections: [
       {
         heading: "Overstek en kader in aanzicht",
@@ -289,7 +289,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Eén offerte",
         paragraphs: [
-          "Gevel, dakrand en kozijn kunnen in één aanvraag. Montage door Cavemen geldt voor de gevel, de kozijnen en de dakrand als die chip aan staat.",
+          "Gevel, dakrand en kozijn kunnen in één aanvraag. Montage door ons geldt voor de gevel, de kozijnen en de dakrand als die chip aan staat.",
           "Zelf plaatsen blijft mogelijk. De uitleg over het kozijn staat bij kozijnen plaatsen, niet als tweede handleiding hier.",
         ],
       },
@@ -323,7 +323,7 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
     path: "/volgorde-kozijnen-en-gevel",
     title: "Eerst kozijnen of eerst de gevel? | Offerte",
     description:
-      "Welke volgorde bij nieuwe kozijnen en gevelbekleding: eerst meten, dan plaatsen, dan bekleden. Offerte voor beide, inclusief montage door Cavemen.",
+      "Welke volgorde bij nieuwe kozijnen en gevelbekleding: eerst meten, dan plaatsen, dan bekleden. Offerte voor beide, inclusief montage door ons.",
     kicker: "Volgorde",
     h1: "Eerst het kozijn, of eerst de gevel?",
     intro:
@@ -353,8 +353,8 @@ export const clusterPages: Record<ClusterSlug, ClusterPage> = {
       {
         heading: "Eén offerte, één steiger",
         paragraphs: [
-          "Cavemen zet gevel en kozijnen in één montage-offerte, op één steiger. Alleen materiaal vraagt u aan via de materiaal-offerte.",
-          "Het overzicht van die combi staat op de pilaar. Plaatsen, zelf of door Cavemen, staat in de kennisbank. Hier blijft de volgorde.",
+          "Wij zetten gevel en kozijnen in één montage-offerte, op één steiger. Alleen materiaal vraagt u aan via de materiaal-offerte.",
+          "Het overzicht van die combi staat op de pilaar. Plaatsen, zelf of door ons, staat in de kennisbank. Hier blijft de volgorde.",
         ],
       },
     ],

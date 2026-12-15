@@ -593,7 +593,7 @@ test("kunststof kozijnen hub keeps the phrase in the approved places", () => {
   assert.match(hubCopy.price, /inclusief btw/);
   assert.match(hubCopy.price, /prijs per m²/);
   assert.match(hubCopy.price, /vrijblijvende offerte/);
-  assert.match(hubCopy.price, /Direct afrekenen kan nog niet/);
+  assert.equal(/direct afrekenen|nog niet/i.test(hubCopy.price), false);
   assert.match(hubCopy.price, /4 weken/);
   assert.equal(body.includes("€"), false);
   assert.equal(body.includes("—"), false);

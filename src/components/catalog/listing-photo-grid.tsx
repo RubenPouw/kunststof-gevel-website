@@ -42,7 +42,7 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
           className="kg-card-photo"
         />
       </Link>
-      <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.brand}</p>
+      {card.brand ? <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.brand}</p> : null}
       <h3 className="mt-1 text-[16px] leading-snug font-medium break-words">
         <Link href={href} className="text-inherit no-underline hover:no-underline">
           {card.name}

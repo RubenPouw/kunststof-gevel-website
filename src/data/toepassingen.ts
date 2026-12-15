@@ -49,7 +49,7 @@ export const toepassingen: ToepassingPage[] = [
     heading: "Chalet en schuur in kunststof",
     intro: [
       "Een chalet of schuur bekleden doet u het liefst in één keer rondom. Kies een lijn met hoekprofielen in dezelfde folie, zodat de naad op de hoek niet een andere tint wordt.",
-      "Noteer het aantal buitenhoeken en de ramen. De rekenhulp gaat uit van twee buitenhoeken tot u een ander aantal invult. Voor een heel chalet zet u dat aantal hoger. Montage door Cavemen kan via een aparte offerte.",
+      "Noteer het aantal buitenhoeken en de ramen. De rekenhulp gaat uit van twee buitenhoeken tot u een ander aantal invult. Voor een heel chalet zet u dat aantal hoger. Montage door ons kan via een aparte offerte.",
     ],
     brands: ["kerrafront", "keralit", "vinyplus", "profex"],
     dakrand: false,

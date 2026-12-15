@@ -10,6 +10,7 @@ import { categoryPath, pageSeo } from "@/data/seo/category-pages";
 import { clusterList } from "@/data/seo/kozijn-cluster";
 import { listPublishedAntwoordPages } from "@/data/antwoord/pages";
 import { BE_LEAD_PATH } from "@/lib/be-lead";
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import { CONTENT_UPDATED } from "@/lib/seo/dates";
 
 export const revalidate = 3600;
@@ -70,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const stocked = new Set(catalog.products.map((product) => product.brandSlug));
   const brands = new Map<string, { slug: string }>();
   for (const brand of [...staticBrands, ...catalog.brands]) {
-    if (brand.slug === "overig") continue;
+    if (brand.slug === "overig" || isHiddenCustomerBrand(brand.slug, brand.name)) continue;
     // New lines stay out of the sitemap until a product exists. Empty legacy brands stay.
     if (!stocked.has(brand.slug) && brand.slug.startsWith("hpl")) continue;
     if (!stocked.has(brand.slug) && (brand.slug === "renolit" || brand.slug === "abet")) continue;

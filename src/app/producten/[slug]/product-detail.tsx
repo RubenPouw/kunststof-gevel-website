@@ -219,10 +219,14 @@ export function ProductDetail({
             <Link href={categoryHref ?? `/${product.category}`} className="no-underline hover:underline">
               {categoryName}
             </Link>
-            {" / "}
-            <Link href={`/merken/${product.brandSlug}`} className="no-underline hover:underline">
-              {product.brand}
-            </Link>
+            {product.brand ? (
+              <>
+                {" / "}
+                <Link href={`/merken/${product.brandSlug}`} className="no-underline hover:underline">
+                  {product.brand}
+                </Link>
+              </>
+            ) : null}
           </>
         )}
       </nav>
@@ -303,7 +307,8 @@ export function ProductDetail({
 
         <div className="flex flex-col gap-4">
           <p className="font-mono text-[13px] text-kg-text-2">
-            Art. {skuShort} · {product.brand}
+            Art. {skuShort}
+            {product.brand ? ` · ${product.brand}` : ""}
           </p>
           <h1 className="display-pdp">{heading ?? product.name}</h1>
           {reviews ? (

@@ -58,7 +58,8 @@ test("het montageformulier gebruikt de bestaande indicatie en linkt terug", () =
   assert.match(card, /Onze vakmensen monteren gevelbekleding en kozijnen\./);
   assert.equal(card.includes("(Cavemen)"), false);
   assert.match(projecten, /Zelf monteren of laten doen\?/);
-  assert.match(projecten, /Montage door Cavemen/);
+  assert.match(projecten, /Montage door ons/);
+  assert.equal(projecten.includes("Cavemen"), false);
   assert.match(projecten, /vrijblijvende prijs/);
   for (const phrase of banned) {
     assert.equal(card.includes(phrase), false, phrase);

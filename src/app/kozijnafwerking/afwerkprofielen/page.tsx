@@ -30,14 +30,13 @@ export default function AfwerkprofielenPage() {
           {
             heading: "Afwerking rond het kozijn",
             paragraphs: [
-              "Afwerkprofielen en hoeken horen bij het kozijn. Milin staat in deze groep. De vensterbank kiest u apart.",
+              "Afwerkprofielen en hoeken horen bij het kozijn. De vensterbank kiest u apart.",
             ],
           },
         ],
         faqs: [],
         links: [
           { href: categoryPath("kozijnafwerking"), label: "Alle kozijnafwerking" },
-          { href: "/merken/milin", label: "Milin" },
           { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
         ],
       }}

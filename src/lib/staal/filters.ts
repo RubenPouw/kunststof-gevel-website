@@ -1,5 +1,7 @@
 import { matchProductLine } from "@/lib/catalog/text-rules";
 
+import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
+
 import { isBannedSampleText } from "./banned";
 import { sampleBrandLabel } from "./labels";
 
@@ -105,8 +107,10 @@ export function staalBrandOf(
   const fromProducts = new Map<string, BrandRef>();
   for (const slug of slugs) {
     const brand = brandBySlug[slug];
-    if (!brand?.id || isBannedSampleText(`${brand.id} ${brand.label}`)) continue;
-    fromProducts.set(brand.id, { id: brand.id, label: sampleBrandLabel(brand.id) || brand.label });
+    if (!brand?.id || isHiddenCustomerBrand(brand.id, brand.label) || isBannedSampleText(`${brand.id} ${brand.label}`)) continue;
+    const label = sampleBrandLabel(brand.id);
+    if (!label) continue;
+    fromProducts.set(brand.id, { id: brand.id, label });
   }
   if (fromProducts.size === 1) return [...fromProducts.values()][0];
 

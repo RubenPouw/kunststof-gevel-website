@@ -47,14 +47,17 @@ test("staal filters come from the samples that are actually there", () => {
       ["Zierer", 11],
       ["Profex", 15],
       ["Milexx", 5],
-      ["Milinboard", 3],
     ],
+  );
+  assert.equal(
+    groups.every((group) => !/\bmilin(?:board)?\b|\bcavemen\b/i.test(`${group.brandLabel} ${group.title}`)),
+    true,
   );
   assert.equal(
     facets.categories.reduce((sum, item) => sum + item.swatches, 0),
     groups.reduce((sum, group) => sum + group.swatches.length, 0),
   );
-  assert.equal(groups.every((group) => group.brandId), true);
+  assert.equal(groups.some((group) => group.brandId === "keralit"), true);
   assert.equal(facets.categories.some((item) => item.id === "hpl" || item.id === "plafond"), false);
 });
 

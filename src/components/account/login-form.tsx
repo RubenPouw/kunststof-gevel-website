@@ -40,7 +40,7 @@ export function LoginForm() {
       <p className="font-mono text-[13px] text-kg-text-2">Account</p>
       <h1 className="mt-2">Inloggen</h1>
       <p className="mt-3 text-[15px] text-kg-text-2">
-        Uw account staat in deze browser. Bestellen en betalen koppelen we later via Shopify.
+        Uw account staat in deze browser.
       </p>
       <form onSubmit={onSubmit} className="mt-8 grid gap-4 border border-kg-lijn bg-white p-6">
         <label className="grid gap-1.5 text-[13px] font-medium">

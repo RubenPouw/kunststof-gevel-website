@@ -141,7 +141,7 @@ export function quoteDeliveryLines(
     ...(input.postcode?.trim() ? [`Postcode: ${input.postcode.trim()}`] : []),
     `Oppervlak: ${extras.area} m2`,
     `Profiel: ${input.profile}`,
-    `${input.montageForm ? "Montage door Cavemen" : "Montage"}: ${input.wantsMontage ? "ja" : "nee"}`,
+    `${input.montageForm ? "Montage door ons" : "Montage"}: ${input.wantsMontage ? "ja" : "nee"}`,
     `Waar gaat het om: ${parts.length ? parts.join(", ") : "-"}`,
   ];
   if (input.montageForm) {
