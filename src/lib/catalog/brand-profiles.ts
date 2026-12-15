@@ -7,13 +7,21 @@ export const PROFILE_CARD_LIMIT = 6;
 
 export const BRAND_PROFILE_COPY = {
   title: "Kies je profiel",
-  lead: "De prijs is de totaalprijs van de hele lengte, incl. btw.",
-  sheetLead: "De prijs is de totaalprijs van de hele plaat, incl. btw.",
+  leadIncl: "De prijs is de totaalprijs van de hele lengte, incl. btw.",
+  leadExcl: "De prijs is de totaalprijs van de hele lengte, excl. btw.",
+  sheetLeadIncl: "De prijs is de totaalprijs van de hele plaat, incl. btw.",
+  sheetLeadExcl: "De prijs is de totaalprijs van de hele plaat, excl. btw.",
   view: "Bekijk product",
   sample: "Vraag een staal aan",
   onRequest: "Prijs op aanvraag",
   all: "Bekijk alle panelen",
 } as const;
+
+/** Length boards and HPL sheets share this block. The sentence follows the btw mode. */
+export function profileBlockLead(sheets: boolean, vat: "incl" | "excl") {
+  if (sheets) return vat === "excl" ? BRAND_PROFILE_COPY.sheetLeadExcl : BRAND_PROFILE_COPY.sheetLeadIncl;
+  return vat === "excl" ? BRAND_PROFILE_COPY.leadExcl : BRAND_PROFILE_COPY.leadIncl;
+}
 
 /**
  * These lines stay off the block even when a product row still exists.
