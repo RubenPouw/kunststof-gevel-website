@@ -1,3 +1,4 @@
+import { afwerkCategoryOf, parseAfwerkCategoryParam, sortAfwerkCategories } from "./afwerk-categories";
 import { ceilingPlaceOf, type CeilingPlace } from "./ceiling";
 import { isHiddenCustomerBrand } from "./customer-text";
 import { colourCodeIn, colourSearchTokens, labelColour, supplierColourName } from "./colours";
@@ -46,6 +47,7 @@ export type ListingFilterPatch = {
   ral?: string | "";
   ceilingPlace?: CeilingPlace | "" | null;
   ceilingPlaces?: CeilingPlace[] | null;
+  afwerkCategories?: string[] | null;
 };
 
 function splitCsv(value: string | undefined) {
@@ -174,6 +176,12 @@ export function mergeListingFilters(current: ListingFilters, patch: ListingFilte
   const places = assignList(
     pickList<CeilingPlace>(patch, "ceilingPlaces", "ceilingPlace", current.ceilingPlaces, current.ceilingPlace),
   );
+  const afwerkCategories =
+    "afwerkCategories" in patch
+      ? patch.afwerkCategories?.length
+        ? patch.afwerkCategories
+        : undefined
+      : current.afwerkCategories;
   return {
     brandSlug: brands.one,
     brandSlugs: brands.many,
@@ -193,6 +201,7 @@ export function mergeListingFilters(current: ListingFilters, patch: ListingFilte
     ral: "ral" in patch ? patch.ral || undefined : current.ral,
     ceilingPlace: places.one,
     ceilingPlaces: places.many,
+    afwerkCategories,
   };
 }
 
@@ -276,6 +285,11 @@ export function applyListingFilters(list: Product[], filters: ListingFilters) {
     }
     const places = selectedPlaces(filters);
     if (places.length && !places.includes(ceilingPlaceOf(product) as CeilingPlace)) return false;
+    const categories = selectedAfwerkCategories(filters);
+    if (categories.length) {
+      const category = afwerkCategoryOf(product);
+      if (!category || !categories.includes(category.slug)) return false;
+    }
     return true;
   });
 }
@@ -322,6 +336,7 @@ export function parseListingSearchParams(
     (item): item is CeilingPlace => item === "binnen" || item === "buiten",
   );
   const places = assignList(plekParts);
+  const afwerkCategories = parseAfwerkCategoryParam(firstParam(searchParams.categorie));
 
   return {
     brandSlug: brands.one,
@@ -342,7 +357,12 @@ export function parseListingSearchParams(
     ral,
     ceilingPlace: places.one,
     ceilingPlaces: places.many,
+    afwerkCategories,
   };
+}
+
+export function selectedAfwerkCategories(filters: ListingFilters) {
+  return filters.afwerkCategories ?? [];
 }
 
 export function hasActiveFilters(filters: ListingFilters) {
@@ -357,7 +377,8 @@ export function hasActiveFilters(filters: ListingFilters) {
       filters.workingWidthMm ||
       selectedColorSlugs(filters).length ||
       filters.ral ||
-      selectedPlaces(filters).length,
+      selectedPlaces(filters).length ||
+      selectedAfwerkCategories(filters).length,
   );
 }
 
@@ -374,7 +395,7 @@ export function listingHref(
   const [path, existing] = basePath.split("?");
   const params = new URLSearchParams(existing);
   const next = mergeListingFilters(current, patch);
-  ["merk", "voorraad", "type", "systeem", "groep", "kleur", "breedte", "kleurnaam", "ral", "plek", "weergave", "sorteer", "pagina"].forEach(
+  ["merk", "voorraad", "type", "systeem", "groep", "kleur", "breedte", "kleurnaam", "ral", "plek", "categorie", "weergave", "sorteer", "pagina"].forEach(
     (key) => params.delete(key),
   );
   writeList(params, "merk", selectedBrands(next));
@@ -387,6 +408,7 @@ export function listingHref(
   writeList(params, "kleurnaam", selectedColorSlugs(next));
   if (next.ral) params.set("ral", next.ral);
   writeList(params, "plek", selectedPlaces(next));
+  writeList(params, "categorie", selectedAfwerkCategories(next));
   if (presentation?.view === "raster") params.set("weergave", "raster");
   if (presentation?.sort && presentation.sort !== "relevantie") params.set("sorteer", presentation.sort);
   const query = params.toString();
@@ -404,8 +426,15 @@ export function listingFacets(list: Product[]) {
   const sheetColors = new Map<string, { name: string; count: number; hex: string; family: ColorFamily }>();
   const rals = new Map<string, number>();
   const places = new Map<CeilingPlace, number>();
+  const afwerkCategories = new Map<string, { label: string; count: number }>();
 
   for (const product of list) {
+    const category = afwerkCategoryOf(product);
+    if (category) {
+      const current = afwerkCategories.get(category.slug);
+      if (current) current.count += 1;
+      else afwerkCategories.set(category.slug, { label: category.label, count: 1 });
+    }
     const place = ceilingPlaceOf(product);
     if (place) places.set(place, (places.get(place) ?? 0) + 1);
     types.set(product.profileType, (types.get(product.profileType) ?? 0) + 1);
@@ -491,6 +520,9 @@ export function listingFacets(list: Product[]) {
     rals: [...rals.entries()]
       .map(([code, count]) => ({ code, count }))
       .sort((a, b) => a.code.localeCompare(b.code, "nl", { numeric: true })),
+    afwerkCategories: sortAfwerkCategories(
+      [...afwerkCategories.entries()].map(([slug, value]) => ({ slug, label: value.label, count: value.count })),
+    ),
   };
 }
 

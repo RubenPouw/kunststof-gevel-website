@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ListingCard } from "@/components/catalog/listing-card";
 import { KozijnTypeTiles } from "@/components/catalog/kozijn-type-tiles";
-import { ActiveFilterChips, ListingFiltersPanel } from "@/components/catalog/listing-filters";
+import { ActiveFilterChips, AfwerkCategoryBar, ListingFiltersPanel } from "@/components/catalog/listing-filters";
 import { ListingPhotoGrid } from "@/components/catalog/listing-photo-grid";
 import { ListingRow } from "@/components/catalog/listing-row";
 import { buttonVariants } from "@/components/ui/button";
@@ -205,9 +205,12 @@ export function ProductListing({
   const remaining = Math.max(0, total - rangeEnd);
   const nextHref = listingPageHref(basePath, filters, nextPagina, presentation);
   const prevHref = originPage > 1 ? listingPageHref(basePath, filters, originPage - 1, presentation) : null;
+  const showAfwerkCategories =
+    basePath.split("?")[0] === "/kozijnafwerking/afwerkprofielen" && facets.afwerkCategories.length > 1;
   const showFilters =
     !cardsOnly &&
     (showStockChip ||
+    showAfwerkCategories ||
     facets.places.length > 0 ||
     facets.groups.length > 1 ||
     facets.kozijnTypes.length > 1 ||
@@ -272,6 +275,15 @@ export function ProductListing({
         )}
 
         <div className={cn("min-w-0 lg:min-w-0", cardsOnly ? "pb-0" : "pb-24 lg:pb-0")}>
+          {showAfwerkCategories ? (
+            <AfwerkCategoryBar
+              facets={facets}
+              filters={filters}
+              basePath={basePath}
+              presentation={presentation}
+              onFilter={onFilter}
+            />
+          ) : null}
           <ActiveFilterChips
             filters={filters}
             facets={facets}

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getProductsByBrand, getProductsByCategory, parseListingSearchParams, searchProducts } from "@/lib/catalog";
+import { AFWERKPROFIELEN_PATH, narrowToAfwerkprofielen } from "@/lib/catalog/afwerk-categories";
 import { withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { parseListingPresentation } from "@/lib/catalog/helpers";
 import { productsForLandingSlug } from "@/lib/catalog/landing-products";
@@ -34,9 +35,14 @@ export async function GET(request: Request) {
           ? await getProductsByCategory(basis.slug)
           : await getProductsByBrand(basis.slug);
   const basisPath = (url.searchParams.get("basis") ?? "").split("?")[0].replace(/\/$/, "");
-  const all = basisPath === "/boeidelen" || basisPath === "/dakranden" ? withoutUnipanel(loaded) : loaded;
+  const narrowed = basisPath === "/boeidelen" || basisPath === "/dakranden" ? withoutUnipanel(loaded) : loaded;
+  const onAfwerkprofielen = basisPath === AFWERKPROFIELEN_PATH;
+  const all = onAfwerkprofielen ? narrowToAfwerkprofielen(narrowed) : narrowed;
+  const scopedFilters = onAfwerkprofielen
+    ? { ...filters, productGroup: undefined, productGroups: undefined }
+    : filters;
   const pageSize = basis.kind === "categorie" || basis.kind === "land" ? CATEGORY_PAGE_SIZE : PAGE_SIZE;
-  const view = prepareListing(all, filters, Number.isFinite(pagina) ? pagina : 1, pageSize, presentation.sort);
+  const view = prepareListing(all, scopedFilters, Number.isFinite(pagina) ? pagina : 1, pageSize, presentation.sort);
 
   return NextResponse.json(
     {

@@ -5,8 +5,10 @@ import { useMemo, useState } from "react";
 import { ColourName } from "@/components/catalog/colour-name";
 import { ColourSwatch } from "@/components/catalog/colour-swatch";
 import { colourFilterMatches } from "@/lib/catalog/colours";
+import { AFWERKPROFIELEN_PATH } from "@/lib/catalog/afwerk-categories";
 import {
   listingHref,
+  selectedAfwerkCategories,
   selectedBrands,
   selectedColorSlugs,
   selectedEindkapSystems,
@@ -123,6 +125,16 @@ export function ActiveFilterChips({
       patch: { ral: "" },
     });
   }
+  for (const slug of selectedAfwerkCategories(filters)) {
+    const label = facets.afwerkCategories.find((item) => item.slug === slug)?.label ?? slug;
+    const next = toggleValue(selectedAfwerkCategories(filters), slug);
+    chips.push({
+      key: `categorie-${slug}`,
+      label,
+      href: listingHref(basePath, filters, { afwerkCategories: next }, presentation),
+      patch: { afwerkCategories: next },
+    });
+  }
   for (const place of selectedPlaces(filters)) {
     const label = place === "binnen" ? "Binnen" : "Buiten";
     chips.push({
@@ -157,6 +169,7 @@ export function ActiveFilterChips({
       ral: "",
       workingWidthMm: undefined,
       ceilingPlaces: null,
+      afwerkCategories: null,
     },
     presentation,
   );
@@ -211,9 +224,40 @@ export function ListingFiltersPanel({
   const showGroups = facets.groups.length > 1;
   const profileChoices = facets.profileTypes.filter((item) => item.slug !== "overig");
   const showPlaces = basePath.split("?")[0] === "/plafondpanelen" && facets.places.some((item) => item.count > 0);
+  const categories = selectedAfwerkCategories(filters);
+  const showCategories = basePath.split("?")[0] === AFWERKPROFIELEN_PATH && facets.afwerkCategories.length > 1;
 
   return (
     <div className="mt-2">
+      {showCategories ? (
+        <FilterSection title="Categorie">
+          <a
+            href={listingHref(basePath, filters, { afwerkCategories: null }, presentation)}
+            onClick={(event) => onFilter(event, { afwerkCategories: null })}
+            aria-current={categories.length === 0 ? "true" : undefined}
+            className={cn(
+              "mb-2 flex min-h-11 items-center text-[15px] text-kg-navy no-underline hover:no-underline",
+              categories.length === 0 && "font-medium underline underline-offset-4",
+            )}
+          >
+            Alles tonen
+          </a>
+          {facets.afwerkCategories.map((item) => {
+            const active = categories.includes(item.slug);
+            const next = toggleValue(categories, item.slug);
+            return (
+              <FilterCheck
+                key={item.slug}
+                href={listingHref(basePath, filters, { afwerkCategories: next }, presentation)}
+                active={active}
+                label={item.label}
+                count={item.count}
+                onClick={(event) => onFilter(event, { afwerkCategories: next })}
+              />
+            );
+          })}
+        </FilterSection>
+      ) : null}
       {showPlaces ? (
         <FilterSection title="Toepassing">
           {facets.places.map((item) => {
@@ -505,5 +549,62 @@ function FilterSection({ title, children }: { title: string; children: React.Rea
       <p className="border-b border-kg-lijn pb-2 font-mono text-[13px] text-kg-navy">{title}</p>
       <div className="mt-3">{children}</div>
     </section>
+  );
+}
+
+/** One scrolling row on a narrow screen. The desktop list stays in the sidebar. */
+export function AfwerkCategoryBar({
+  facets,
+  filters,
+  basePath,
+  presentation,
+  onFilter,
+}: {
+  facets: ListingFacets;
+  filters: ListingFilters;
+  basePath: string;
+  presentation: ListingPresentation;
+  onFilter: (event: React.MouseEvent<HTMLAnchorElement>, patch: ListingFilterPatch) => void;
+}) {
+  if (basePath.split("?")[0] !== AFWERKPROFIELEN_PATH || facets.afwerkCategories.length < 2) return null;
+  const selected = selectedAfwerkCategories(filters);
+  return (
+    <div className="mb-3 lg:hidden">
+      <div className="flex items-center gap-2">
+        <span className="shrink-0 font-mono text-[13px] text-kg-navy">Filter</span>
+        <div className="flex min-w-0 gap-2 overflow-x-auto pb-1">
+          <a
+            href={listingHref(basePath, filters, { afwerkCategories: null }, presentation)}
+            onClick={(event) => onFilter(event, { afwerkCategories: null })}
+            aria-current={selected.length === 0 ? "true" : undefined}
+            className={cn(
+              "inline-flex h-11 shrink-0 items-center border px-3 text-[14px] no-underline hover:no-underline",
+              selected.length === 0 ? "border-kg-navy bg-kg-navy text-kg-kalk" : "border-kg-lijn bg-white text-kg-navy",
+            )}
+          >
+            Alles tonen
+          </a>
+          {facets.afwerkCategories.map((item) => {
+            const active = selected.includes(item.slug);
+            const next = toggleValue(selected, item.slug);
+            return (
+              <a
+                key={item.slug}
+                href={listingHref(basePath, filters, { afwerkCategories: next }, presentation)}
+                onClick={(event) => onFilter(event, { afwerkCategories: next })}
+                aria-current={active ? "true" : undefined}
+                className={cn(
+                  "inline-flex h-11 shrink-0 items-center gap-2 border px-3 text-[14px] whitespace-nowrap no-underline hover:no-underline",
+                  active ? "border-kg-navy bg-kg-navy text-kg-kalk" : "border-kg-lijn bg-white text-kg-navy",
+                )}
+              >
+                {item.label}
+                <span className={cn("font-mono text-[12px]", active ? "text-kg-kalk" : "text-kg-text-2")}>{item.count}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
