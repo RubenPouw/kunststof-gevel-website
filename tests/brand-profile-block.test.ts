@@ -9,6 +9,7 @@ import {
   lengthCaption,
   lengthOffer,
   pickBrandProfiles,
+  profileBlockLead,
 } from "../src/lib/catalog/brand-profiles.ts";
 import { profileSampleHref } from "../src/lib/catalog/profile-sample-href.ts";
 import { staticBrands, staticProducts } from "../src/lib/catalog/static.ts";
@@ -186,10 +187,18 @@ test("profile copy skips banned words and dash characters", () => {
   assert.match(text, /Bekijk product/);
   assert.match(text, /Bekijk alle panelen/);
   assert.match(text, /incl\. btw/);
+  assert.match(text, /excl\. btw/);
   assert.equal(text.includes("—"), false);
   assert.equal(text.includes("–"), false);
   assert.equal(/per\s*m(eter|ètre)?|\/\s*m\b|per m²/i.test(text), false);
   for (const word of BANNED) assert.equal(text.includes(word), false, word);
+});
+
+test("the profile lead follows btw mode for lengths and for sheets", () => {
+  assert.equal(profileBlockLead(false, "incl"), "De prijs is de totaalprijs van de hele lengte, incl. btw.");
+  assert.equal(profileBlockLead(false, "excl"), "De prijs is de totaalprijs van de hele lengte, excl. btw.");
+  assert.equal(profileBlockLead(true, "incl"), "De prijs is de totaalprijs van de hele plaat, incl. btw.");
+  assert.equal(profileBlockLead(true, "excl"), "De prijs is de totaalprijs van de hele plaat, excl. btw.");
 });
 
 test("the block component does not hardcode a price", () => {
@@ -201,6 +210,10 @@ test("the block component does not hardcode a price", () => {
     assert.equal(/€\s*\d/.test(file), false);
   }
   assert.match(source, /lengthOffer/);
+  assert.match(source, /profileBlockLead\(selection\.sheets, "incl"\)/);
+  assert.match(source, /profileBlockLead\(selection\.sheets, "excl"\)/);
+  assert.match(source, /kg-vat-incl/);
+  assert.match(source, /kg-vat-excl/);
   assert.match(source, /kg-profile-photo mx-auto size-\[72px\]/);
   assert.equal(source.includes("kg-card-photo"), false);
   assert.equal(source.includes("aspect-square"), false);

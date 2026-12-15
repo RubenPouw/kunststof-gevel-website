@@ -11,6 +11,7 @@ import {
   lengthCaption,
   lengthOffer,
   pickBrandProfiles,
+  profileBlockLead,
   widthLabel,
 } from "@/lib/catalog/brand-profiles";
 import { profileSampleHref } from "@/lib/catalog/profile-sample-href";
@@ -59,7 +60,8 @@ export function BrandProfileBlock({
         {BRAND_PROFILE_COPY.title}
       </h2>
       <p className="mt-1 max-w-2xl text-[15px] text-kg-text-2">
-        {selection.sheets ? BRAND_PROFILE_COPY.sheetLead : BRAND_PROFILE_COPY.lead}
+        <span className="kg-vat-incl">{profileBlockLead(selection.sheets, "incl")}</span>
+        <span className="kg-vat-excl">{profileBlockLead(selection.sheets, "excl")}</span>
       </p>
       <div className={cn("mt-5 grid grid-cols-1 gap-4", columns)}>
         {selection.products.map((product) => {
