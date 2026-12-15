@@ -113,16 +113,15 @@ export const productNav = [
   { href: categoryPath("composiet-vlonderplanken"), label: "Vlonderplanken" },
 ] as const;
 
-/** Kozijnen is its own top item, next to Producten. The three types match the hub choices. */
+/** Kozijnen is its own top item, next to Producten. Ramen, schuifpuien and deuren sit under the hub link. */
 export const kozijnNav = [
-  { href: "/kunststof-kozijnen", label: "Kunststof kozijnen" },
-  { href: "/kunststof-kozijnen/ramen", label: "Ramen" },
-  { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien" },
-  { href: "/kunststof-kozijnen/deuren", label: "Deuren" },
-  { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking" },
-  { href: pageSeo.kozijnAfwerkprofielen.path, label: "Afwerkprofielen" },
-  { href: categoryPath("vensterbanken"), label: "Vensterbanken" },
-  { href: "/gevel-en-kozijnen-renoveren", label: "Gevel en kozijnen" },
+  { href: "/kunststof-kozijnen", label: "Kunststof kozijnen", nested: false },
+  { href: "/kunststof-kozijnen/ramen", label: "Ramen", nested: true },
+  { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien", nested: true },
+  { href: "/kunststof-kozijnen/deuren", label: "Deuren", nested: true },
+  { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking", nested: false },
+  { href: pageSeo.kozijnAfwerkprofielen.path, label: "Afwerkprofielen", nested: false },
+  { href: categoryPath("vensterbanken"), label: "Vensterbanken", nested: false },
 ] as const;
 
 export const shopNav = [

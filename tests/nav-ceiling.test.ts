@@ -10,7 +10,7 @@ import { labelForProductGroup, type Product } from "../src/lib/catalog/types.ts"
 import { sortProducts } from "../src/lib/catalog/listing.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 import { GROUPS } from "../src/lib/kozijnen/layouts.ts";
-import { activeNavHref, kozijnNav, milinAfwerkCrumb, productNav, shopNav } from "../src/lib/site.ts";
+import { activeNavHref, footerColumns, kozijnNav, milinAfwerkCrumb, productNav, shopNav } from "../src/lib/site.ts";
 
 const PRODUCT_HREFS = [
   "/gevelbekleding",
@@ -28,7 +28,6 @@ const KOZIJN_HREFS = [
   "/kozijnafwerking",
   "/kozijnafwerking/afwerkprofielen",
   "/kunststof-vensterbank",
-  "/gevel-en-kozijnen-renoveren",
 ];
 
 test("categories sit under Producten and kozijnen has its own menu", () => {
@@ -43,7 +42,21 @@ test("categories sit under Producten and kozijnen has its own menu", () => {
   );
   assert.deepEqual(
     kozijnNav.map((item) => item.label),
-    ["Kunststof kozijnen", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Afwerkprofielen", "Vensterbanken", "Gevel en kozijnen"],
+    ["Kunststof kozijnen", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Afwerkprofielen", "Vensterbanken"],
+  );
+  assert.deepEqual(
+    kozijnNav.filter((item) => item.nested).map((item) => item.label),
+    ["Ramen", "Schuifpuien", "Deuren"],
+  );
+  assert.equal(
+    kozijnNav.some((item) => item.href === "/gevel-en-kozijnen-renoveren"),
+    false,
+  );
+  assert.equal(
+    footerColumns
+      .find((column) => column.title === "Service")
+      ?.links.some((link) => link.href === "/gevel-en-kozijnen-renoveren" && link.label === "Gevel en kozijnen"),
+    true,
   );
   assert.deepEqual(
     kozijnNav.slice(1, 4).map((item) => ({ href: item.href, label: item.label })),
@@ -103,6 +116,12 @@ test("the header puts Kozijnen beside Producten, with its own mobile group", () 
   const mobileKozijnen = header.indexOf('aria-controls="kozijnen-mobiel"');
   const mobileRest = header.lastIndexOf("{shopNav.map");
   assert.ok(mobileProducts >= 0 && mobileKozijnen > mobileProducts && mobileRest > mobileKozijnen);
+  const desktopItems = header.indexOf('submenuLinkClass(item.nested, itemActive, "light")');
+  const mobileItems = header.indexOf('submenuLinkClass(item.nested, itemActive, "dark")');
+  assert.ok(desktopItems >= 0 && desktopItems < kozijnen);
+  assert.ok(mobileItems > mobileKozijnen && mobileItems < mobileRest);
+  assert.match(header, /function SubMarker/);
+  assert.match(header, /pl-8 pr-3 text-\[13px\]/);
 });
 
 test("vensterbanken list the sill before caps and fastening, per brand", () => {
