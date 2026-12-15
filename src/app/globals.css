@@ -350,16 +350,6 @@ a.kg-type-card:hover {
   object-fit: contain;
 }
 
-/* Category and brand grids. Shorter than the 3:2 card photo, image stays contained. */
-.kg-grid-photo {
-  aspect-ratio: 3 / 1;
-}
-
-.kg-grid-photo img {
-  object-fit: contain;
-  object-position: center;
-}
-
 .kg-soft-card.brand-row-tile[aria-current="true"] {
   border: 2px solid var(--kg-navy);
   background: var(--kg-kalk);

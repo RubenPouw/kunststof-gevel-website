@@ -201,8 +201,8 @@ test("the block component does not hardcode a price", () => {
     assert.equal(/€\s*\d/.test(file), false);
   }
   assert.match(source, /lengthOffer/);
-  assert.match(source, /kg-card-photo/);
-  assert.match(source, /kg-grid-photo/);
+  assert.match(source, /kg-profile-photo mx-auto size-\[72px\]/);
+  assert.equal(source.includes("kg-card-photo"), false);
   assert.equal(source.includes("aspect-square"), false);
   assert.match(source, /SampleAddButton/);
   assert.match(source, /\/staalaanvraag/);

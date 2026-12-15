@@ -214,7 +214,7 @@ export function HplHub({
                   : "Geen plaat met deze filters."}
               </p>
             ) : (
-              <ul className="mt-2 grid list-none grid-cols-2 gap-2 lg:grid-cols-4">
+              <ul className="mt-4 grid list-none grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {visible.map((card) => (
                   <li key={card.key}>
                     <HplColorCard card={card} heading={embedded ? "h3" : "h2"} />
@@ -224,7 +224,7 @@ export function HplHub({
             )}
           </>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-3 lg:grid-cols-2">
             {related.map((card) => (
               <ListingCard key={card.slug} card={card} />
             ))}
@@ -288,24 +288,24 @@ function HplColorCard({ card, heading }: { card: HplCard; heading: "h2" | "h3" }
     sheetM2: card.sheetM2,
   });
   return (
-    <article className="kg-soft-card flex h-full flex-col p-2">
+    <article className="kg-soft-card flex h-full flex-col p-3">
       <Link href={card.href} className="block text-inherit no-underline hover:no-underline">
         <ProductPhoto
           image={card.image}
           alt={`${card.colorName}, ${card.lineLabel}`}
           sizes="(min-width: 1024px) 240px, (min-width: 640px) 30vw, 50vw"
           fallback={card.hex}
-          className="kg-card-photo kg-grid-photo"
+          className="kg-card-photo"
         />
       </Link>
-      <p className="mt-1.5 font-mono text-[12px] text-kg-text-2">{card.lineLabel}</p>
-      <Heading className="mt-0.5 text-[15px] leading-tight font-medium">
+      <p className="mt-3 font-mono text-[12px] text-kg-text-2">{card.lineLabel}</p>
+      <Heading className="mt-1 text-[16px] leading-snug font-medium">
         <Link href={card.href} className="text-inherit no-underline hover:no-underline">
           <ColourName value={card.colorName} />
         </Link>
       </Heading>
       {card.ral ? <p className="mt-1 font-mono text-[12px] text-kg-text-2">{card.ral}</p> : null}
-      <p className="mt-auto border-t border-kg-lijn pt-1.5 text-right font-mono text-[16px]">
+      <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
         {priced ? (
           <>
             <VatPrice incl={card.price} labeled={false} />
