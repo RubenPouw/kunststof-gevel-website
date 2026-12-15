@@ -317,7 +317,7 @@ export const productSprints: SprintStory[] = [
   },
   {
     id: "overzet-380",
-    slugs: ["milinboard-overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380", "milinboard-overzetvensterbank-380-mm-1"],
+    slugs: ["overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380", "milinboard-overzetvensterbank-380-mm-1"],
     title: "Overzet vensterbank 380 mm kopen | Kunststof-gevel.nl",
     h1: "Overzet vensterbank 380 mm",
     description: `Overzet vensterbank 380 mm schuift u over de oude bank, zonder sloop. Inclusief eindkappen. ${deliveryTail}`,
@@ -353,7 +353,7 @@ export const productSprints: SprintStory[] = [
     need: [
       {
         label: "eindkap overzet vensterbank",
-        slugs: ["milinboard-overzetvensterbank-eindkap", "milinboard-eindkap-400"],
+        slugs: ["overzetvensterbank-eindkap", "milinboard-overzetvensterbank-eindkap", "milinboard-eindkap-400"],
       },
     ],
     montage: [
@@ -380,7 +380,7 @@ export const productSprints: SprintStory[] = [
       { label: "kunststof vensterbank", href: "/kunststof-vensterbank" },
       {
         label: "eindkap overzet vensterbank",
-        slugs: ["milinboard-overzetvensterbank-eindkap", "milinboard-eindkap-400"],
+        slugs: ["overzetvensterbank-eindkap", "milinboard-overzetvensterbank-eindkap", "milinboard-eindkap-400"],
       },
     ],
   },

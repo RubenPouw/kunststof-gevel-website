@@ -697,8 +697,8 @@
   },
   {
     "from": "/product/eindkap-vensterbank-type-b",
-    "to": "/producten/milinboard-type-b-eindkap-2-zijdig-420-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-eindkap-2-zijdig-420-mm",
+    "status": "308",
     "reason": "golive"
   },
   {
@@ -1375,8 +1375,8 @@
   },
   {
     "from": "/product/milinboard-overzetvensterbank-380-mm",
-    "to": "/producten/milinboard-overzetvensterbank-380-mm",
-    "status": "301",
+    "to": "/producten/overzetvensterbank-380-mm",
+    "status": "308",
     "reason": "same-handle"
   },
   {
@@ -1387,20 +1387,20 @@
   },
   {
     "from": "/product/milinboard-steenlook-vensterbank?attribute_pa_diepte-vensterbank=250-mm",
-    "to": "/producten/milinboard-steenlook-vensterbank-250-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-250-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
     "from": "/product/milinboard-steenlook-vensterbank?attribute_pa_diepte-vensterbank=300-mm",
-    "to": "/producten/milinboard-steenlook-vensterbank-300-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-300-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
     "from": "/product/milinboard-steenlook-vensterbank?attribute_pa_diepte-vensterbank=400-mm",
-    "to": "/producten/milinboard-steenlook-vensterbank-400-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-400-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
@@ -1411,26 +1411,26 @@
   },
   {
     "from": "/product/milinboard-vensterbank-type-b?attribute_pa_diepte-vensterbank=200-mm",
-    "to": "/producten/milinboard-vensterbank-type-b-200-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-200-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
     "from": "/product/milinboard-vensterbank-type-b?attribute_pa_diepte-vensterbank=250-mm",
-    "to": "/producten/milinboard-vensterbank-type-b-250-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-250-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
     "from": "/product/milinboard-vensterbank-type-b?attribute_pa_diepte-vensterbank=300-mm",
-    "to": "/producten/milinboard-vensterbank-type-b-300-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-300-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
     "from": "/product/milinboard-vensterbank-type-b?attribute_pa_diepte-vensterbank=400-mm",
-    "to": "/producten/milinboard-vensterbank-type-b-400-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-400-mm",
+    "status": "308",
     "reason": "golive-query"
   },
   {
@@ -2767,68 +2767,68 @@
   },
   {
     "from": "/producten/milinboard-overzetvensterbank-380-mm-1",
-    "to": "/producten/milinboard-overzetvensterbank-380-mm",
-    "status": "301",
+    "to": "/producten/overzetvensterbank-380-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-overzetvensterbank-eindkap-1",
-    "to": "/producten/milinboard-overzetvensterbank-eindkap",
-    "status": "301",
+    "to": "/producten/overzetvensterbank-eindkap",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-steenlook-eindkap-500-mm-1",
-    "to": "/producten/milinboard-steenlook-eindkap-500-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-eindkap-500-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-steenlook-vensterbank-250-mm-1",
-    "to": "/producten/milinboard-steenlook-vensterbank-250-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-250-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-steenlook-vensterbank-300-mm-1",
-    "to": "/producten/milinboard-steenlook-vensterbank-300-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-300-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-steenlook-vensterbank-400-mm-1",
-    "to": "/producten/milinboard-steenlook-vensterbank-400-mm",
-    "status": "301",
+    "to": "/producten/steenlook-vensterbank-400-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-type-b-eindkap-2-zijdig-420-mm-1",
-    "to": "/producten/milinboard-type-b-eindkap-2-zijdig-420-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-eindkap-2-zijdig-420-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-vensterbank-type-b-200-mm-1",
-    "to": "/producten/milinboard-vensterbank-type-b-200-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-200-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-vensterbank-type-b-250-mm-1",
-    "to": "/producten/milinboard-vensterbank-type-b-250-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-250-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-vensterbank-type-b-300-mm-1",
-    "to": "/producten/milinboard-vensterbank-type-b-300-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-300-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
     "from": "/producten/milinboard-vensterbank-type-b-400-mm-1",
-    "to": "/producten/milinboard-vensterbank-type-b-400-mm",
-    "status": "301",
+    "to": "/producten/vensterbank-type-b-400-mm",
+    "status": "308",
     "reason": "shopify-duplicate-handle"
   },
   {
@@ -4261,8 +4261,8 @@
   },
   {
     "from": "/wp-content/uploads/2022/08/Marmer-34-2-1.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4273,14 +4273,14 @@
   },
   {
     "from": "/wp-content/uploads/2022/08/Type-B1.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2022/08/creme-1.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4327,8 +4327,8 @@
   },
   {
     "from": "/wp-content/uploads/2022/08/wit-1.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4351,8 +4351,8 @@
   },
   {
     "from": "/wp-content/uploads/2022/09/Overzet3.jpg",
-    "to": "/producten/milinboard-overzetvensterbank-380-mm",
-    "status": "301",
+    "to": "/producten/overzetvensterbank-380-mm",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4363,26 +4363,26 @@
   },
   {
     "from": "/wp-content/uploads/2022/10/Carrera-marmer.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2022/10/Freestone-light.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2022/10/Freestone-mat.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2022/10/Parelgrijs.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4393,8 +4393,8 @@
   },
   {
     "from": "/wp-content/uploads/2022/10/Steenlook1-scaled-scaled.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4405,14 +4405,14 @@
   },
   {
     "from": "/wp-content/uploads/2022/10/creme.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
     "from": "/wp-content/uploads/2022/10/wit.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -4501,8 +4501,8 @@
   },
   {
     "from": "/wp-content/uploads/2023/07/Zwart.jpg",
-    "to": "/kozijnafwerking?merk=milinboard",
-    "status": "301",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
     "reason": "image-to-parent-page"
   },
   {
@@ -5344,5 +5344,77 @@
     "to": "/zierer-steenstrips",
     "status": "200",
     "reason": "ranking-page"
+  },
+  {
+    "from": "/producten/milinboard-overzetvensterbank-380-mm",
+    "to": "/producten/overzetvensterbank-380-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-overzetvensterbank-eindkap",
+    "to": "/producten/overzetvensterbank-eindkap",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-steenlook-vensterbank-250-mm",
+    "to": "/producten/steenlook-vensterbank-250-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-steenlook-vensterbank-300-mm",
+    "to": "/producten/steenlook-vensterbank-300-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-steenlook-vensterbank-400-mm",
+    "to": "/producten/steenlook-vensterbank-400-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-steenlook-eindkap-500-mm",
+    "to": "/producten/steenlook-vensterbank-eindkap-500-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-vensterbank-type-b-200-mm",
+    "to": "/producten/vensterbank-type-b-200-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-vensterbank-type-b-250-mm",
+    "to": "/producten/vensterbank-type-b-250-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-vensterbank-type-b-300-mm",
+    "to": "/producten/vensterbank-type-b-300-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-vensterbank-type-b-400-mm",
+    "to": "/producten/vensterbank-type-b-400-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/producten/milinboard-type-b-eindkap-2-zijdig-420-mm",
+    "to": "/producten/vensterbank-type-b-eindkap-2-zijdig-420-mm",
+    "status": "308",
+    "reason": "milinboard-slug"
+  },
+  {
+    "from": "/kozijnafwerking?merk=milinboard",
+    "to": "/kunststof-vensterbank",
+    "status": "308",
+    "reason": "milinboard-slug"
   }
 ]

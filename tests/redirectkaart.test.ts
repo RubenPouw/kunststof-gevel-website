@@ -7,6 +7,7 @@ import { projects } from "../src/data/projects.ts";
 import { landingMatches, landingSlugs } from "../src/data/seo/landings.ts";
 import { articles } from "../src/lib/kozijnen/kennis.ts";
 import { allLayouts, GROUPS, layoutPath } from "../src/lib/kozijnen/layouts.ts";
+import { publicProductSlug } from "../src/lib/catalog/dedupe.ts";
 import { lookupRedirect, resolveNavigation } from "../src/lib/seo/redirects.ts";
 import brands from "../src/data/catalog/brands.json" with { type: "json" };
 import handles from "../data/seo/catalog-handles.json" with { type: "json" };
@@ -64,9 +65,10 @@ for (const layout of allLayouts()) STATIC.add(layoutPath(layout));
 for (const article of articles) STATIC.add(`/kunststof-kozijnen/kennisbank/${article.slug}`);
 for (const slug of landingSlugs) STATIC.add(`/${slug}`);
 
-const productSlugs = new Set<string>(handles as string[]);
-for (const clean of Object.values(duplicatePublicSlugs as Record<string, string>)) productSlugs.add(clean);
-for (const item of (productsJson as { items: { slug: string }[] }).items) productSlugs.add(item.slug);
+const productSlugs = new Set<string>();
+for (const handle of handles as string[]) productSlugs.add(publicProductSlug(handle));
+for (const clean of Object.values(duplicatePublicSlugs as Record<string, string>)) productSlugs.add(publicProductSlug(clean));
+for (const item of (productsJson as { items: { slug: string }[] }).items) productSlugs.add(publicProductSlug(item.slug));
 
 function served(pathname: string) {
   if (STATIC.has(pathname)) return true;

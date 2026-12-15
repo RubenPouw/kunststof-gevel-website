@@ -9,9 +9,32 @@ import type { Product, ProductImage } from "@/lib/catalog/types";
 /** Shopify handle of the active `-1` copy → public slug of the empty handle, now draft. */
 const duplicateHandleToClean = duplicatePublicSlugs as Record<string, string>;
 
-/** Public product slug. Known `-1` copies are served on the clean handle. Other handles stay. */
+/**
+ * Vensterbank line. The Shopify handle keeps milinboard. The public URL does not.
+ * Keys are the clean handle, after the `-1` suffix is dropped.
+ */
+export const MILINBOARD_PUBLIC_SLUGS: Record<string, string> = {
+  "milinboard-overzetvensterbank-380-mm": "overzetvensterbank-380-mm",
+  "milinboard-overzetvensterbank-eindkap": "overzetvensterbank-eindkap",
+  "milinboard-steenlook-vensterbank-250-mm": "steenlook-vensterbank-250-mm",
+  "milinboard-steenlook-vensterbank-300-mm": "steenlook-vensterbank-300-mm",
+  "milinboard-steenlook-vensterbank-400-mm": "steenlook-vensterbank-400-mm",
+  "milinboard-steenlook-eindkap-500-mm": "steenlook-vensterbank-eindkap-500-mm",
+  "milinboard-vensterbank-type-b-200-mm": "vensterbank-type-b-200-mm",
+  "milinboard-vensterbank-type-b-250-mm": "vensterbank-type-b-250-mm",
+  "milinboard-vensterbank-type-b-300-mm": "vensterbank-type-b-300-mm",
+  "milinboard-vensterbank-type-b-400-mm": "vensterbank-type-b-400-mm",
+  "milinboard-type-b-eindkap-2-zijdig-420-mm": "vensterbank-type-b-eindkap-2-zijdig-420-mm",
+};
+
+/**
+ * Public product slug.
+ * Known `-1` copies first drop the suffix. The vensterbank line then drops the brand from the URL.
+ * Other handles stay. Nothing is written back to Shopify.
+ */
 export function publicProductSlug(handle: string) {
-  return duplicateHandleToClean[handle] ?? handle;
+  const clean = duplicateHandleToClean[handle] ?? handle;
+  return MILINBOARD_PUBLIC_SLUGS[clean] ?? clean;
 }
 
 function positivePrice(product: Product) {
@@ -56,7 +79,12 @@ function mergeGroup(group: Product[]): Product {
   const donor = ranked[0];
   const slug = publicProductSlug(donor.slug);
   const aliasSlugs = [
-    ...new Set(group.flatMap((product) => [product.slug, ...(product.aliasSlugs ?? [])])),
+    ...new Set(
+      group.flatMap((product) => {
+        const clean = duplicateHandleToClean[product.slug];
+        return [product.slug, ...(product.aliasSlugs ?? []), ...(clean ? [clean] : [])];
+      }),
+    ),
   ].filter((item) => item !== slug);
   const priced = donor.variants.filter((variant) => hasPurchasePrice(variant.price));
   const variants = priced.length ? priced : donor.variants;
@@ -96,7 +124,7 @@ export function findListedProduct<T extends { slug: string; aliasSlugs?: string[
 
 /**
  * Collapse a drafted empty handle and its active `-1` copy into one product.
- * The public URL is the clean handle. Price, variants, SKU and description come from the `-1` copy.
+ * The public URL is publicProductSlug. Price, variants, SKU and description come from the `-1` copy.
  * A handle that merely ends in `-1` and is not one of those pairs is left alone.
  * Nothing is written back to Shopify.
  */
