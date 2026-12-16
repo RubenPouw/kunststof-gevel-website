@@ -293,7 +293,70 @@ const products: Product[] = [
     name: "Lange slug",
     variants: [variant({ sku: "LANG-1", price: 11, length: "stuk", shopifyVariantId: "gid://shopify/ProductVariant/6007" })],
   }),
+  product({
+    slug: "volschuim-afwerkprofiel-20x6",
+    name: "Volschuim afwerkprofiel 20x6 mm",
+    vendor: "",
+    brand: "",
+    brandSlug: "",
+    category: "kozijnafwerking",
+    description:
+      "De Volschuim afwerkprofiel 20x6 mm van is een volschuim profiel voor kozijn- en ramenafwerking. Product: Volschuim afwerkprofiel 20x6 mm Merk: Categorie: Kozijnafwerking Afmeting: 20x6 mm",
+    variants: [
+      variant({
+        sku: "02620150",
+        ean: "",
+        price: 12.5,
+        length: "stuk",
+        colorName: "Standaard",
+        shopifyVariantId: "gid://shopify/ProductVariant/91001",
+      }),
+    ],
+  }),
+  product({
+    slug: "stoelprofiel-8mm",
+    name: "Stoelprofiel 8mm",
+    vendor: "Heering",
+    brand: "Heering",
+    brandSlug: "heering",
+    category: "kozijnafwerking",
+    description:
+      "De Stoelprofiel 8mm van Heering is een kunststof profiel. Onderdeel van het Heering-assortiment. Product: Stoelprofiel 8mm Merk: Heering Categorie: Kunststof profielen",
+    variants: [
+      variant({
+        sku: "02835030",
+        price: 14,
+        length: "stuk",
+        colorName: "Standaard",
+        shopifyVariantId: "gid://shopify/ProductVariant/91003",
+      }),
+    ],
+  }),
+  product({
+    slug: "canexel-gevelpaneel",
+    name: "Canexel gevelpaneel",
+    vendor: "Canexel",
+    brand: "Canexel",
+    brandSlug: "canexel",
+    category: "gevelbekleding",
+    productGroup: "gevelpaneel",
+    description:
+      "De Canexel gevelpaneel van Milin is een paneel voor de gevel. Onderdeel van het Duafort-assortiment. Merk: Linerio Categorie: Gevelbekleding. Niet van Eko4u, Eko, Wonderboard of Cavemen.",
+    variants: [
+      variant({
+        sku: "CX-1",
+        price: 55,
+        length: "stuk",
+        colorName: "Standaard",
+        shopifyVariantId: "gid://shopify/ProductVariant/91002",
+      }),
+    ],
+  }),
 ];
+
+function feedText(item: { title: string; description: string; brand?: string; productType: string }) {
+  return `${item.title}\n${item.description}\n${item.brand ?? ""}\n${item.productType}`;
+}
 
 test("de feed telt items, uitsluitingen en een steekproef van vijf", () => {
   const feed = buildMerchantFeed(products, { origin: ORIGIN });
@@ -338,7 +401,7 @@ test("de feed telt items, uitsluitingen en een steekproef van vijf", () => {
     assert.equal(item.condition, "new", item.id);
     assert.equal(item.imageLink.startsWith("https://"), true, item.id);
     assert.equal(item.title.includes("—") || item.description.includes("—"), false, item.id);
-    assert.equal(FORBIDDEN.test(`${item.title} ${item.description} ${item.brand ?? ""}`), false, item.id);
+    assert.equal(feedText(item).match(FORBIDDEN), null, item.id);
     assert.equal(item.description.toLowerCase().includes("inkoop"), false, item.id);
   }
 
@@ -412,17 +475,78 @@ test("de feed telt items, uitsluitingen en een steekproef van vijf", () => {
 
   assert.equal(feed.stats.milinBrandOmitted, 1);
   assert.equal(feed.stats.milinWithCustomerBrand, 1);
-  assert.equal(feed.stats.otherForbiddenBrandOmitted, 2);
+  assert.equal(feed.stats.otherForbiddenBrandOmitted, 3);
   assert.equal(feed.stats.withGtin, 1);
   assert.equal(feed.stats.outOfStock, 1);
   assert.equal(feed.stats.withWeight, 1);
   assert.equal(feed.stats.svgImages, 1);
-  assert.equal(feed.stats.identifierMissing, 1);
+  assert.equal(feed.stats.identifierMissing, 6);
   assert.equal(new Set(feed.items.map((item) => item.id)).size, feed.items.length);
 
   for (const item of feed.items) {
-    assert.equal(FORBIDDEN.test(`${item.title} ${item.description} ${item.brand ?? ""}`), false, item.id);
+    assert.equal(feedText(item).match(FORBIDDEN), null, item.id);
     assert.equal(item.description.toLowerCase().includes("inkoop"), false, item.id);
+  }
+});
+
+test("een item zonder vendor verliest de lege merkzin en houdt identifier_exists kloppend", () => {
+  const feed = buildMerchantFeed(products, { origin: ORIGIN });
+  const plain = feed.items.find((item) => item.id === "91001");
+  const heering = feed.items.find((item) => item.id === "91003");
+  assert.ok(plain);
+  assert.ok(heering);
+
+  assert.equal(plain.brand, undefined);
+  assert.equal(plain.mpn, "02620150");
+  assert.equal(plain.gtin, undefined);
+  assert.equal(plain.identifierExists, false);
+  assert.equal(plain.customLabel1, "zonder merk");
+  assert.equal(
+    plain.description,
+    "De Volschuim afwerkprofiel 20x6 mm is een volschuim profiel voor kozijn- en ramenafwerking. Product: Volschuim afwerkprofiel 20x6 mm Categorie: Kozijnafwerking Afmeting: 20x6 mm",
+  );
+  assert.equal(/merk\s*:/i.test(plain.description), false);
+  assert.equal(plain.description.includes("van is"), false);
+
+  assert.equal(heering.brand, "Heering");
+  assert.equal(heering.identifierExists, true);
+  assert.equal(
+    heering.description,
+    "De Stoelprofiel 8mm van Heering is een kunststof profiel. Onderdeel van het Heering-assortiment. Product: Stoelprofiel 8mm Merk: Heering Categorie: Kunststof profielen",
+  );
+
+  const xml = renderGoogleRss(feed);
+  const block = xml.split("<item>").find((part) => part.includes("<g:id>91001</g:id>"));
+  assert.ok(block);
+  assert.equal(block.includes("<g:brand>"), false);
+  assert.match(block, /<g:mpn>02620150<\/g:mpn>/);
+  assert.match(block, /<g:identifier_exists>no<\/g:identifier_exists>/);
+  assert.equal(block.includes("van is"), false);
+  assert.equal(/Merk\s*:/.test(block), false);
+
+  const csv = renderProductsCsv(feed);
+  const row = csv.split("\n").find((line) => line.startsWith('"91001"'));
+  assert.ok(row);
+  assert.match(row, /"02620150"/);
+  assert.match(row, /,"no",/);
+  assert.equal(row.includes("van is"), false);
+  assert.equal(/Merk\s*:/.test(row), false);
+});
+
+test("titel, omschrijving, brand en product_type bevatten geen verboden merknamen", () => {
+  const feed = buildMerchantFeed(products, { origin: ORIGIN });
+  const banned = feed.items.find((item) => item.id === "91002");
+  assert.ok(banned);
+  assert.equal(banned.brand, undefined);
+  assert.equal(banned.title, "Gevelpaneel");
+  assert.equal(banned.productType, "Gevelbekleding > Gevelpanelen");
+  assert.equal(banned.identifierExists, false);
+  assert.equal(
+    banned.description,
+    "De gevelpaneel is een paneel voor de gevel. Categorie: Gevelbekleding.",
+  );
+  for (const item of feed.items) {
+    assert.equal(feedText(item).match(FORBIDDEN), null, `${item.id}: ${feedText(item)}`);
   }
 });
 
