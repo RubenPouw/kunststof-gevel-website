@@ -57,7 +57,7 @@ const CATEGORY_RANK = [
   "plafond",
 ];
 
-const BRAND_RANK = ["keralit", "vinyplus", "eurotexx", "kerrafront", "zierer", "profex", "milexx", "milinboard", "florence", "novicell", "unipanel"];
+const BRAND_RANK = ["keralit", "vinyplus", "eurotexx", "kerrafront", "zierer", "profex", "milexx", "bank", "florence", "novicell", "unipanel"];
 
 /**
  * Vario and wildverband do not print a brand on the sample card.

@@ -48,7 +48,7 @@ const TILE_NAME: Record<KozijnType, RegExp> = {
   reiniging: /reinig/,
 };
 
-export const eindkapSystems = ["keralit", "novaboard", "lignodur", "milinboard"] as const;
+export const eindkapSystems = ["keralit", "novaboard", "lignodur", "bank"] as const;
 
 export type EindkapSystem = (typeof eindkapSystems)[number];
 
@@ -56,7 +56,7 @@ export const eindkapSystemLabels: Record<EindkapSystem, string> = {
   keralit: "Keralit",
   novaboard: "Novaboard",
   lignodur: "Lignodur",
-  milinboard: "Milinboard",
+  bank: "Overzetvensterbank",
 };
 
 export function isKozijnType(value: string): value is KozijnType {
@@ -114,7 +114,7 @@ export function kozijnTypeOf(product: { name: string; slug: string; tags?: strin
 export function eindkapSystemOf(product: { name: string; slug: string; tags?: string[] }): EindkapSystem | undefined {
   if (kozijnTypeOf(product) !== "eindkap") return undefined;
   const text = kozijnBlob(product);
-  if (/milinboard|subgroep-261|subgroep-265/.test(text)) return "milinboard";
+  if (/milinboard|subgroep-261|subgroep-265/.test(text)) return "bank";
   if (/novaboard|subgroep-030|subgroep-031/.test(text)) return "novaboard";
   if (/lignodur|subgroep-032|subgroep-034/.test(text)) return "lignodur";
   if (/keralit|subgroep-010|eindkap\s*\+\s*connector|eindkap connector|\b2814\b|\b2815\b|\b2817\b|\b2819\b|\b2827\b|\b2828\b/.test(text)) {

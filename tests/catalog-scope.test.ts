@@ -376,3 +376,56 @@ test("a Hulpstukken product type stays on hulpstukken, a vensterbank title does 
     "vensterbanken",
   );
 });
+
+test("a Foodcare panel leaves hulpstukken and a Foodcare profile stays", () => {
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Heering overig",
+      name: "Special Foodcare vlakwerkend 200x8mm",
+      slug: "special-foodcare-vlakwerkend-200x8mm",
+      brandSlug: "heering",
+    }),
+    "gevelbekleding",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "special-foodcare-vlakwerkend-200x8mm",
+        title: "Special Foodcare vlakwerkend 200x8mm",
+        productType: "Heering overig",
+      }),
+    ),
+    "gevelbekleding",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Kunststof profielen",
+      name: "Foodcare startprofiel 8mm",
+      slug: "foodcare-startprofiel-8mm",
+      brandSlug: "heering",
+    }),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "hoekpaneel-143-mm",
+        title: "Hoekpaneel 143 mm",
+        productType: "Hulpstukken > Hoekprofielen",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Hygienische wandbekleding",
+      name: "Foodcare paneel massief 200x8mm",
+      slug: "foodcare-paneel-massief-200x8mm",
+      brandSlug: "heering",
+    }),
+    "gevelbekleding",
+  );
+});

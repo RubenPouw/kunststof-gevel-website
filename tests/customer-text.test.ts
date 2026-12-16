@@ -48,13 +48,51 @@ test("the shop view blanks the supplier brand and keeps slug and sku", () => {
   assert.equal(shown.slug, "milinboard-overzetvensterbank-380");
   assert.equal(shown.sku, "0755-380");
   assert.equal(shown.brand, "");
-  assert.equal(shown.brandSlug, "milinboard");
+  assert.equal(shown.brandSlug, "bank");
   assert.equal(shown.vendor, "");
   assert.equal(shown.description, "Past over de oude bank.");
   assert.deepEqual(shown.specs, [{ label: "Diepte", value: "380 mm" }]);
   assert.equal(mentionsHiddenSupplier(shown.name), false);
   assert.equal(mentionsHiddenSupplier(shown.images[0]?.alt ?? ""), false);
   assert.equal(isHiddenCustomerBrand("kerrafront", "Kerrafront"), false);
+});
+
+test("serialized shop data keeps colour order and drops the supplier id", () => {
+  const shown = presentCustomerProduct({
+    name: "Hoekprofiel 20 mm",
+    slug: "hoekprofiel-20-mm",
+    description: "Aluminium hoek.",
+    brand: "Milin",
+    brandSlug: "milin",
+    vendor: "Milin",
+    sku: "MILIN-LOOD-1",
+    specs: [],
+    images: [{ alt: "Hoekprofiel wit" }],
+    tags: ["milin", "import-prijslijst"],
+    relatedSlugs: ["milin-loodvervanger-bitumen-300-mm-5-mtr", "hoekprofiel-30x20x2-mm"],
+    colors: [
+      { name: "Wit", sampleId: "milin:wit-f03" },
+      { name: "Creme", sampleId: "milin:creme-b35" },
+    ],
+    variants: [
+      { colorName: "Wit", sku: "MILIN-WIT-F03", sampleId: "milin:wit-f03" },
+      { colorName: "Creme", sku: "MILINBOARD-CREME", sampleId: "milinboard:creme-b23" },
+    ],
+  });
+  assert.equal(shown.slug, "hoekprofiel-20-mm");
+  assert.equal(shown.brandSlug, "profiel");
+  assert.equal(shown.sku, "profiel-LOOD-1");
+  assert.deepEqual(shown.tags, ["import-prijslijst"]);
+  assert.deepEqual(shown.relatedSlugs, ["hoekprofiel-30x20x2-mm"]);
+  assert.deepEqual(
+    shown.colors?.map((color) => color.sampleId),
+    ["profiel:wit-f03", "profiel:creme-b35"],
+  );
+  assert.deepEqual(
+    shown.variants.map((variant) => variant.sampleId),
+    ["profiel:wit-f03", "bank:creme-b23"],
+  );
+  assert.equal(/milin/i.test(JSON.stringify(shown)), false);
 });
 
 test("an unknown brand is not labelled Overig", () => {

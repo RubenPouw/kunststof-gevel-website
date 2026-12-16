@@ -3,7 +3,6 @@ import { matchProductLine } from "@/lib/catalog/text-rules";
 
 const LINE_LABEL: Record<string, string> = {
   novicell: "Novicell",
-  milinboard: "Milinboard",
   vinytherm: "VinyTherm",
   vinyplus: "VinyPlus",
   kerrafront: "Kerrafront",
@@ -19,7 +18,6 @@ const LINE_LABEL: Record<string, string> = {
   thomdeck: "ThomDeck",
   multitexx: "Multitexx",
   heering: "Heering",
-  milin: "Milin",
 };
 
 /** Display name for a known sample line. Unknown slugs stay unnamed. */
