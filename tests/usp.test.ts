@@ -5,7 +5,7 @@ import test from "node:test";
 import { hubCopy } from "../src/lib/kozijnen/content.ts";
 import { articles, getArticle } from "../src/lib/kozijnen/kennis.ts";
 import { STEPS } from "../src/lib/kozijnen/model.ts";
-import { isKozijnSection, uspBySection, uspForMobile, uspForPath } from "../src/lib/usp.ts";
+import { isKozijnSection, uspBySection, uspForMobile, uspForPath, uspMobileValue } from "../src/lib/usp.ts";
 
 const KOZIJN_PATHS = [
   "/kunststof-kozijnen",
@@ -57,10 +57,21 @@ test("kozijn routes get the kozijn bar, the shop bar keeps shipping and colour g
   assert.match(line(uspBySection.kozijnen), /Duidelijke meetinstructie/);
 });
 
-test("mobile USP bar hides pickup from stock and keeps two items", () => {
+test("mobile USP bar shows only the shipping line and keeps it on one line", () => {
   assert.equal(
     line(uspForMobile(uspForPath("/"))),
-    "Gratis verzending vanaf €499 binnen Nederland | 10 jaar garantie op kleur",
+    "Gratis verzending vanaf €499 binnen Nederland",
+  );
+  const shipping = uspBySection.site[0];
+  assert.ok(shipping);
+  assert.equal(uspMobileValue(shipping), "vanaf €499");
+  assert.equal(
+    uspMobileValue({ k: "Gratis verzending", v: "vanaf €412 excl. btw" }),
+    "vanaf €412 excl. btw",
+  );
+  assert.equal(
+    uspMobileValue({ k: "Gratis verzending", v: "vanaf €412 excl. btw binnen Nederland" }),
+    "vanaf €412 excl. btw",
   );
   assert.equal(
     line(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie"))),
@@ -69,7 +80,9 @@ test("mobile USP bar hides pickup from stock and keeps two items", () => {
   assert.equal(line(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie/"))).includes("Gratis verzending"), false);
   assert.equal(/afhalen uit voorraad/i.test(line(uspForMobile(uspBySection.site))), false);
   assert.equal(/afhalen uit voorraad/i.test(line(uspForMobile(uspBySection.belgie))), false);
-  assert.equal(uspForMobile(uspForPath("/")).length, 2);
+  assert.equal(/10 jaar/i.test(line(uspForMobile(uspBySection.site))), false);
+  assert.equal(/showroom/i.test(line(uspForMobile(uspBySection.site))), false);
+  assert.equal(uspForMobile(uspForPath("/")).length, 1);
   assert.equal(uspForMobile(uspForPath("/kunststof-gevelbekleding-belgie")).length, 2);
   assert.equal(uspForPath("/").length, 4);
   assert.equal(uspForPath("/kunststof-gevelbekleding-belgie").length, 4);
@@ -80,7 +93,12 @@ test("mobile USP bar hides pickup from stock and keeps two items", () => {
 
   const strip = readFileSync(new URL("../src/components/brand/facts-strip.tsx", import.meta.url), "utf8");
   assert.match(strip, /uspForMobile/);
+  assert.match(strip, /uspMobileValue/);
   assert.match(strip, /max-md:hidden/);
+  assert.match(strip, /max-md:whitespace-nowrap/);
+  assert.match(strip, /font-bold/);
+  assert.equal(strip.includes('pathname === "/"'), false);
+  assert.equal(strip.includes("\u2014") || strip.includes("\u2013"), false);
 });
 
 test("kozijn copy offers montage without promising a survey or removal", () => {

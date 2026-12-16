@@ -39,7 +39,24 @@ export function uspForPath(pathname: string): readonly UspItem[] {
   return isKozijnSection(pathname) ? uspBySection.kozijnen : uspBySection.site;
 }
 
-/** Onder md (768px): 'Afhalen uit voorraad' eruit, daarna maximaal twee regels. Volgorde blijft. */
+const SHIPPING_PLACE = / binnen Nederland$/i;
+
+export function isShippingUsp(item: UspItem) {
+  return /gratis verzending/i.test(item.k) || SHIPPING_PLACE.test(item.v);
+}
+
+/**
+ * Onder md past de volle plaatszin niet op één regel (360-390px).
+ * Alleen 'binnen Nederland' gaat eraf. Een afwijkende btw-tekst blijft staan.
+ */
+export function uspMobileValue(item: UspItem) {
+  if (!isShippingUsp(item)) return item.v;
+  return item.v.replace(SHIPPING_PLACE, "");
+}
+
+/** Onder md (768px): alleen de verzend-USP. Zonder die regel: Afhalen eruit, maximaal twee. */
 export function uspForMobile(items: readonly UspItem[]): readonly UspItem[] {
+  const shipping = items.filter(isShippingUsp);
+  if (shipping.length > 0) return shipping.slice(0, 1);
   return items.filter((item) => !/afhalen uit voorraad/i.test(`${item.k} ${item.v}`)).slice(0, 2);
 }
