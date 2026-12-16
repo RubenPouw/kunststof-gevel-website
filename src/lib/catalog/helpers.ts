@@ -1,7 +1,7 @@
 import { afwerkCategoryOf, parseAfwerkCategoryParam, sortAfwerkCategories } from "./afwerk-categories";
 import { publicProductSlug } from "./dedupe";
 import { ceilingPlaceOf, type CeilingPlace } from "./ceiling";
-import { isHiddenCustomerBrand } from "./customer-text";
+import { isHiddenCustomerBrand, publicSupplierSlug } from "./customer-text";
 import { colourCodeIn, colourSearchTokens, labelColour, supplierColourName } from "./colours";
 import type { ListingPresentation, ListingSort, ListingView } from "./listing";
 import { slugKey } from "./derive";
@@ -84,7 +84,7 @@ function brandParam(value: string | undefined) {
       break;
     }
   }
-  return soleBrand(splitCsv(current));
+  return soleBrand(splitCsv(current).map((item) => publicSupplierSlug(item)));
 }
 
 function pickList<T extends string>(
@@ -314,9 +314,9 @@ export function parseListingSearchParams(
   const typeRaw = splitCsv(firstParam(searchParams.type));
   const kozijnParts = typeRaw.filter((item): item is KozijnType => isKozijnType(item));
   const typeParts = typeRaw.filter((item): item is ProfileType => profileTypes.includes(item as ProfileType));
-  const systemParts = splitCsv(firstParam(searchParams.systeem)).filter((item): item is EindkapSystem =>
-    isEindkapSystem(item),
-  );
+  const systemParts = splitCsv(firstParam(searchParams.systeem))
+    .map((item) => (item === "milinboard" || item === "milin-board" ? "bank" : item))
+    .filter((item): item is EindkapSystem => isEindkapSystem(item));
   const groupParts = splitCsv(firstParam(searchParams.groep)).filter((item): item is ProductGroup =>
     productGroups.includes(item as ProductGroup),
   );
@@ -568,15 +568,18 @@ export function profileRole(product: Product): "noodzakelijk" | "aanbevolen" | n
 
 export function relatedProductsOf(product: Product, products: Product[]) {
   const bySlug = new Map(products.map((item) => [item.slug, item]));
+  const visible = (item: Product) => !/milin/i.test(item.slug);
   const fromField = product.relatedSlugs
     .map((slug) => bySlug.get(slug) ?? bySlug.get(publicProductSlug(slug)))
-    .filter((item): item is Product => Boolean(item));
+    .filter((item): item is Product => Boolean(item))
+    .filter(visible);
   if (fromField.length) return fromField;
 
   return products
     .filter(
       (item) =>
         item.slug !== product.slug &&
+        visible(item) &&
         (item.brandSlug === product.brandSlug || item.category === product.category),
     )
     .slice(0, 4);

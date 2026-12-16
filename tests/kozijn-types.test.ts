@@ -31,8 +31,8 @@ const LIVE: { slug: string; name: string; type: KozijnType | "hpl-platen"; syste
   { slug: "dagkant-bekleding-250-mm", name: "Dagkant bekleding 250 mm", type: "dagkantafwerking" },
   { slug: "koplat-100-mm", name: "Koplat 100 mm", type: "koplat" },
   { slug: "koplat-75-mm", name: "Koplat 75 mm", type: "koplat" },
-  { slug: "milinboard-steenlook-eindkap-500-mm", name: "Milinboard steenlook eindkap 500 mm", type: "eindkap", system: "milinboard" },
-  { slug: "milinboard-type-b-eindkap-2-zijdig-420-mm", name: "Milinboard type B eindkap 2-zijdig 420 mm", type: "eindkap", system: "milinboard" },
+  { slug: "milinboard-steenlook-eindkap-500-mm", name: "Milinboard steenlook eindkap 500 mm", type: "eindkap", system: "bank" },
+  { slug: "milinboard-type-b-eindkap-2-zijdig-420-mm", name: "Milinboard type B eindkap 2-zijdig 420 mm", type: "eindkap", system: "bank" },
   { slug: "eindkap-connector-links-voor-2814-5st", name: "Eindkap+connector links voor 2814 (5st)", type: "eindkap", system: "keralit" },
   { slug: "keralit-eindkap-voor-2827-2828", name: "Keralit eindkap voor 2827/2828", type: "eindkap", system: "keralit" },
   { slug: "eindkap-connector-rechts-voor-2814-5st", name: "Eindkap+connector rechts voor 2814 (5st)", type: "eindkap", system: "keralit" },
@@ -93,7 +93,7 @@ test("live kozijnafwerking titles land on the finer types", () => {
   assert.equal(systems.get("keralit"), 9);
   assert.equal(systems.get("novaboard"), 5);
   assert.equal(systems.get("lignodur"), 3);
-  assert.equal(systems.get("milinboard"), 2);
+  assert.equal(systems.get("bank"), 2);
   assert.equal(
     LIVE.filter((row) => row.type !== "hpl-platen").length,
     [...counts.values()].reduce((sum, count) => sum + count, 0),
@@ -245,6 +245,16 @@ test("a product without a gallery file keeps a real Shopify photo", () => {
   assert.equal(filled[1]?.images[0]?.url, "https://cdn.shopify.com/s/files/1/1091/6698/5554/files/FM2233.jpg");
   assert.equal(filled[2]?.images[0]?.url, "https://cdn.shopify.com/s/files/1/1091/6698/5554/files/FM2233.jpg");
   assert.equal(filled[2]?.images[0]?.alt, "Eindkap+connector links voor 2815 (5st)");
+});
+
+test("an old eindkap query uses the public id and the link does not repeat the supplier", () => {
+  const parsed = parseListingSearchParams({ systeem: "milinboard", merk: "milin" });
+  assert.equal(parsed.eindkapSystem, "bank");
+  assert.equal(parsed.brandSlug, "profiel");
+  const href = listingHref("/kunststof-vensterbank", parsed, {});
+  assert.equal(/milin/i.test(href), false);
+  assert.match(href, /systeem=bank/);
+  assert.match(href, /merk=profiel/);
 });
 
 function sheetish(slug: string, name: string): Product {

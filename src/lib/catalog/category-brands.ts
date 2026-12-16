@@ -21,7 +21,8 @@ export function brandsForCategoryStrip(brands: Brand[]): Brand[] {
   const seen = new Set<string>();
   const tiles: Brand[] = [];
   for (const brand of brands) {
-    if (seen.has(brand.slug) || brand.slug === "overig") continue;
+    if (seen.has(brand.slug) || brand.slug === "overig" || brand.slug === "profiel" || brand.slug === "bank") continue;
+    if (!brand.name.trim()) continue;
     if (isHiddenFromBrandSelector(brand.slug, brand.name)) continue;
     seen.add(brand.slug);
     tiles.push(brand);

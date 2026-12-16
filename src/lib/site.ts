@@ -192,7 +192,8 @@ export function milinAfwerkCrumb(product: {
   category: string;
   productGroup?: string;
 }): { name: string; path: string } | null {
-  if (product.brandSlug !== "milin" || product.category !== "kozijnafwerking" || product.productGroup !== "afwerkprofiel") {
+  const supplierLine = product.brandSlug === "milin" || product.brandSlug === "profiel";
+  if (!supplierLine || product.category !== "kozijnafwerking" || product.productGroup !== "afwerkprofiel") {
     return null;
   }
   return { name: "Kozijnafwerking", path: categoryPath("kozijnafwerking") };

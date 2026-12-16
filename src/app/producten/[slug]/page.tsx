@@ -14,7 +14,7 @@ import { formatDutchScore, googleReviewHref, googleReviewScoreText } from "@/lib
 import { getWebwinkelkeurScore } from "@/lib/reviews/read";
 import { getCategory, getProduct, getRelatedProducts, listProducts } from "@/lib/catalog";
 import { brandLogoSrc, officialBrandLogo } from "@/lib/catalog/brand-logos";
-import { isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
+import { customerPageProduct, isHiddenCustomerBrand } from "@/lib/catalog/customer-text";
 import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
@@ -87,9 +87,9 @@ export default async function ProductPage({ params }: Props) {
         { name: product.name, path: `/producten/${product.slug}` },
       ];
   const detail = {
-    product,
-    related,
-    companions,
+    product: customerPageProduct(product),
+    related: related.map((item) => customerPageProduct(item)),
+    companions: companions.map((item) => customerPageProduct(item)),
     categoryName,
     categoryHref: story ? (story.crumbs.at(-1)?.path ?? categoryHref) : categoryHref,
     crumbs: story ? story.crumbs : undefined,
