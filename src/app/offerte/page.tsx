@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/logo";
 import { QuoteForm } from "@/components/quote-form";
 import { buttonVariants } from "@/components/ui/button";
 import { MONTAGE_REQUEST_PATH } from "@/lib/montage-quote";
+import { inclVat, formatPrice } from "@/lib/format";
 import { materialIndicationPerM2 } from "@/lib/quote";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,15 @@ export default function OffertePage() {
           </li>
           <li>
             <span className="mr-2 font-bold text-brand">✓</span>
-            Indicatie tussen € {materialIndicationPerM2.low} en € {materialIndicationPerM2.high} per m² excl. btw
+            <span className="kg-vat">
+              <span className="kg-vat-incl">
+                Indicatie tussen {formatPrice(inclVat(materialIndicationPerM2.low))} en{" "}
+                {formatPrice(inclVat(materialIndicationPerM2.high))} per m² incl. btw
+              </span>
+              <span className="kg-vat-excl">
+                Indicatie tussen € {materialIndicationPerM2.low} en € {materialIndicationPerM2.high} per m² excl. btw
+              </span>
+            </span>
           </li>
           <li>
             <span className="mr-2 font-bold text-brand">✓</span>

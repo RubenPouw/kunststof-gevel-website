@@ -2,6 +2,7 @@
 
 import { FormEvent, useState, type ReactNode } from "react";
 
+import { MontageRequestNotice, NewsletterOptIn } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { useLeadDefaults } from "@/lib/account";
 import { buildCartMontageQuote, type CartMontageItem } from "@/lib/cart-montage-request";
@@ -182,7 +183,8 @@ function RequestFields({
       <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary", block: true }))}>
         {pending ? "Verzenden…" : "Aanvraag versturen"}
       </button>
-      <p className="text-[13px] leading-snug text-kg-text-2">We gebruiken uw gegevens alleen voor deze aanvraag.</p>
+      <NewsletterOptIn />
+      <MontageRequestNotice />
     </form>
   );
 }

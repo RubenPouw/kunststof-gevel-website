@@ -40,7 +40,7 @@ export function leadTimeLabel(weeks: number | null, fallback: string) {
 
 /** Indication on the product page. Kozijnen stay at the confirmed 4 weeks. */
 export function deliveryIndication(input: { category?: string | null; inStock: boolean; kozijn?: boolean }): string {
-  if (input.kozijn || input.category === "kozijnen") return "Levertijd: 4 weken";
+  if (input.kozijn || input.category === "kozijnen") return "Levering binnen 4 weken";
   if (!input.inStock) return "Levertijd in overleg";
-  return "Indicatie: max. 3 werkdagen";
+  return "Op voorraad: levering binnen 3 werkdagen";
 }

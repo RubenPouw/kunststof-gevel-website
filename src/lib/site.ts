@@ -17,15 +17,19 @@ export const site = {
   mobile: "06 13639368",
   mobileDisplay: "+31 6 1363 9368",
   mobileHref: "tel:+31613639368",
-  email: "info@kunststof-gevel.nl",
-  emailHref: "mailto:info@kunststof-gevel.nl",
+  email: "info@pouwonlinegroup.com",
+  emailHref: "mailto:info@pouwonlinegroup.com",
   whatsapp: "https://wa.me/31613639368",
   hours: "ma t/m vr 08:00-17:00",
   address: "Binnenkamp 7a, 5321 KA Hedel",
   street: "Binnenkamp 7a",
   postalCode: "5321 KA",
   city: "Hedel",
-  addressNote: "Showroom, alleen op afspraak",
+  addressNote: "Showroom, afhaalpunt en retouradres, alleen op afspraak",
+  officeStreet: "Spinsterlaan 6A",
+  officePostalCode: "3454 WZ",
+  officeCity: "Utrecht",
+  officeAddress: "Spinsterlaan 6A, 3454 WZ Utrecht",
   company: "Pouw Online Group B.V.",
   region: "Heel Nederland",
   kvk: "66527376",
@@ -169,11 +173,12 @@ export const footerColumns = [
 ] as const;
 
 export const legalNav = [
+  { href: "/algemene-voorwaarden", label: "Algemene voorwaarden (consumenten)" },
+  { href: "/algemene-voorwaarden-zakelijk", label: "Algemene voorwaarden zakelijk" },
+  { href: "/herroepingsrecht", label: "Herroepingsrecht en retourneren" },
+  { href: "/verzenden-retour", label: "Verzenden en levertijden" },
+  { href: "/klachtenprocedure", label: "Klachtenprocedure" },
   { href: "/privacy", label: "Privacy" },
-  { href: "/algemene-voorwaarden", label: "Algemene voorwaarden" },
-  { href: "/herroepingsrecht", label: "Herroepingsrecht" },
-  { href: "/verzenden-retour", label: "Verzenden en retour" },
-  { href: "/klachtenprocedure", label: "Klachten" },
 ] as const;
 
 export const footerNav: { href: string; label: string }[] = footerColumns.flatMap((column) => [
@@ -221,7 +226,7 @@ export const uspItems = [
 
 export const businessPoints = [
   "Zakelijk kopen met voordeel",
-  "Bestellen op rekening is mogelijk",
+  "Op rekening voor zakelijke klanten",
   "Gemakkelijk herbestellen",
 ] as const;
 

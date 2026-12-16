@@ -11,6 +11,7 @@ import { LimitAlert } from "@/components/kozijnen/limit-alert";
 import { InfoTip, TipHeading, TipLegend } from "@/components/kozijnen/info-tip";
 import { KozijnOrderSummary } from "@/components/kozijnen/order-summary";
 import { DETAIL_PHOTOS } from "@/lib/kozijnen/detail-photos";
+import { MaterialRequestNotice } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { kozijnCartLine, kozijnConfigQuery } from "@/lib/kozijnen/cart-line";
@@ -1564,7 +1565,9 @@ function Overview({
           <button type="submit" className={cn(buttonVariants(), "sm:col-span-2")} disabled={sending}>
             {sending ? "Versturen" : "Vrijblijvende offerte aanvragen"}
           </button>
-          <p className="text-[13px] text-kg-navy sm:col-span-2">Je gegevens gebruiken we alleen voor deze aanvraag.</p>
+          <div className="sm:col-span-2">
+            <MaterialRequestNotice />
+          </div>
         </form>
       )}
     </div>

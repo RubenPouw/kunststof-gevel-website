@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 
 import { submitBelgiumQuote, type BelgiumLeadState } from "@/app/kunststof-gevelbekleding-belgie/actions";
+import { MaterialRequestNotice, NewsletterOptIn } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { BE_BRANDS, BE_CUSTOMER_TYPES, beLeadDataLayer } from "@/lib/be-lead";
 import { site } from "@/lib/site";
@@ -240,13 +241,11 @@ export function BelgiumLeadForm() {
                 {pending ? "Verzenden…" : "Vraag een vrijblijvende offerte aan"}
               </button>
               <p className="max-w-xl text-[13px] text-[var(--color-text-muted)]">
-                U krijgt binnen 24 uur een vrijblijvende offerte, inclusief transport naar uw Belgische postcode. Geen
-                spam. We gebruiken uw gegevens alleen voor deze aanvraag.{" "}
-                <a href="/privacy" className="underline">
-                  Privacy
-                </a>
-                . Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
+                U krijgt binnen 24 uur een vrijblijvende offerte, inclusief transport naar uw Belgische postcode. Liever
+                bellen? <a href={site.phoneHref}>{site.phone}</a>.
               </p>
+              <NewsletterOptIn />
+              <MaterialRequestNotice />
             </div>
           </form>
         )}

@@ -136,7 +136,7 @@ function OutsideBlock({ postcode, onChange }: { postcode: string; onChange: () =
         In postcode {postcode} monteren wij niet.
       </p>
       <p className="mt-2 text-[14px] leading-snug text-kg-navy">
-        De knop hierboven blijft Naar bestellen. Zelf monteren is goed te doen. De handleiding van het merk gaat met
+        De knop hierboven blijft Bestelling met betalingsverplichting. Zelf monteren is goed te doen. De handleiding van het merk gaat met
         uw bestelling mee.
       </p>
       <button type="button" onClick={onChange} className="mt-3 font-mono text-[13px] text-kg-navy underline">

@@ -357,7 +357,7 @@ export function ProductDetail({
                   <ShippingEstimate />
                 </p>
               ) : null}
-              <p className="kg-vat-excl mt-1 font-mono text-[13px] text-kg-navy">Op rekening mogelijk</p>
+              <p className="kg-vat-excl mt-1 font-mono text-[13px] text-kg-navy">Op rekening voor zakelijke klanten</p>
             </div>
             <p className="text-right font-mono text-[13px]">
               <span className="block whitespace-nowrap" style={{ color: status.color }}>

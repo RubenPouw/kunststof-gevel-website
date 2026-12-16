@@ -49,6 +49,7 @@ export async function submitQuote(
     colour: textField("colour"),
     frameCount: textField("frameCount"),
     removal: textField("removal"),
+    newsletter: formData.get("newsletter") === "ja",
   });
 
   if (!input) {

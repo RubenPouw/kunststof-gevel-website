@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { submitQuote, type QuoteActionState } from "@/app/offerte/actions";
+import { MaterialRequestNotice, MontageRequestNotice, NewsletterOptIn } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { useLeadDefaults } from "@/lib/account";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, inclVat } from "@/lib/format";
+import { useVatMode } from "@/components/brand/vat-provider";
 import { FRAME_REMOVAL_OPTIONS, MONTAGE_PARTS, MONTAGE_REQUEST_PATH, type MontagePart } from "@/lib/montage-quote";
 import { photoError } from "@/lib/quote-photos";
 import { estimateRange, quoteProfiles } from "@/lib/quote";
@@ -89,6 +91,7 @@ function QuoteFields({
   const [dragOver, setDragOver] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const fieldId = (name: string) => `${idPrefix}-${name}`;
+  const vatMode = useVatMode();
 
   const area = Number(areaM2.replace(",", "."));
   const liveEstimate =
@@ -417,9 +420,10 @@ function QuoteFields({
         <p className="mt-5 bg-kg-kalk px-4 py-3 text-[14px] text-kg-navy">{indicativeNote}</p>
       ) : liveEstimate ? (
         <p className="mt-5 bg-kg-offwhite px-4 py-3 text-[14px]">
-          Indicatie materiaal, excl. btw:{" "}
+          Indicatie materiaal, {vatMode === "incl" ? "incl. btw" : "excl. btw"}:{" "}
           <strong className="font-mono text-[22px] font-medium">
-            {formatPrice(liveEstimate.low)} tot {formatPrice(liveEstimate.high)}
+            {formatPrice(vatMode === "incl" ? inclVat(liveEstimate.low) : liveEstimate.low)} tot{" "}
+            {formatPrice(vatMode === "incl" ? inclVat(liveEstimate.high) : liveEstimate.high)}
           </strong>
         </p>
       ) : null}
@@ -436,20 +440,18 @@ function QuoteFields({
         </p>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <NewsletterOptIn />
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start">
         <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary", size: "lg" }))}>
           {pending ? "Verzenden…" : "Aanvraag versturen"}
         </button>
-        <p className="text-[13px] text-[var(--color-text-muted)]">
-          We gebruiken uw gegevens alleen voor deze aanvraag.
-          {montageExtras ? (
-            <>
-              {" "}
-              Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
-            </>
-          ) : null}
-        </p>
+        {montageExtras ? <MontageRequestNotice /> : <MaterialRequestNotice />}
       </div>
+      {montageExtras ? (
+        <p className="mt-3 text-[13px] text-[var(--color-text-muted)]">
+          Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
+        </p>
+      ) : null}
       {montageExtras ? null : (
         <p className="mt-4 text-[14px]">
           <Link href={MONTAGE_REQUEST_PATH} className="font-medium underline underline-offset-4">

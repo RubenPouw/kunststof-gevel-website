@@ -131,10 +131,19 @@ test("een geslaagde montage-aanvraag leegt het formulier en zet de bestelknoppen
     assert.match(after.textContent ?? "", new RegExp(MONTAGE_REQUEST_SENT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.equal(MONTAGE_REQUEST_SENT.includes("\u2014"), false);
 
+    const blocked = after.querySelector("#naar-bestellen");
+    assert.ok(blocked);
+    assert.equal(blocked?.getAttribute("href"), null);
+    const terms = after.querySelector<HTMLInputElement>('input[name="terms"]');
+    assert.ok(terms);
+    assert.equal(terms?.checked, false);
+    await act(async () => {
+      terms?.click();
+    });
     const order = after.querySelector("#naar-bestellen");
     const status = after.querySelector("[role='status']");
     assert.ok(order);
-    assert.equal(order?.textContent?.trim(), "Naar bestellen");
+    assert.equal(order?.textContent?.trim(), "Bestelling met betalingsverplichting");
     assert.equal(order?.getAttribute("href"), "/afrekenen");
     const orderClass = order?.className.split(/\s+/) ?? [];
     assert.equal(orderClass.includes("pointer-events-none"), false);

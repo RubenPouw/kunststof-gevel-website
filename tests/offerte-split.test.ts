@@ -32,7 +32,7 @@ test("de materiaalpagina noemt geen montageband en linkt naar de montage-aanvraa
   assert.equal(form.includes("Inclusief montage in de offerte"), false);
   assert.equal(form.includes("Uitvinken"), false);
   assert.equal(form.includes("Geen spam"), false);
-  assert.match(form, /We gebruiken uw gegevens alleen voor deze aanvraag\./);
+  assert.match(form, /MaterialRequestNotice/);
   assert.match(form, /Liever bellen\?/);
   assert.match(form, /wantsMontage/);
   assert.match(form, /Liever met montage\? Vraag een montage-offerte aan/);
@@ -75,6 +75,7 @@ test("de materiaalband komt uit de bestaande tekst, de 95-140 niet meer op de si
     story,
     new RegExp(`€ ${materialIndicationPerM2.low} en € ${materialIndicationPerM2.high} per m² excl\\. btw`),
   );
+  assert.match(story, /€ 78,65 en € 145,20 per m² incl\. btw/);
   const post = getBlogPost("wat-kost-kunststof-gevelbekleding");
   assert.ok(post);
   const text = JSON.stringify(post);

@@ -119,7 +119,7 @@ test("showroom mail, faq and schema stay on known facts", () => {
   assert.match(shop, /Bron: Showroomafspraak/);
   assert.match(shop, /Duur: 45 minuten/);
   assert.match(shop, /Buffer: 15 minuten/);
-  assert.match(shop, /Agenda: info@kunststof-gevel\.nl/);
+  assert.match(shop, /Agenda: info@pouwonlinegroup\.com/);
   assert.match(customer, /45 minuten/);
   assert.match(customer, /15 minuten/);
   assert.match(shop, /Voorkeursdag:/);
@@ -185,7 +185,7 @@ test("old showroom urls reach /showroom in one hop and the page is linked", () =
   assert.match(form, /Neem gekozen stalen mee/);
   assert.match(form, /nog geen bevestigde afspraak|Dit is een aanvraag/);
   assert.equal(form.includes("Geen spam"), false);
-  assert.match(form, /Je hoort van ons\. We gebruiken je gegevens alleen voor deze aanvraag\./);
+  assert.match(form, /Je hoort van ons\. We gebruiken je gegevens voor deze aanvraag\./);
   assert.equal(visible.includes("\u2014") || visible.includes("\u2013"), false);
   assert.equal(/duafort|profex|canexel/i.test(visible), false);
   assert.equal(/085[\s-]?4010650|06[\s-]?46011057/.test(visible), false);

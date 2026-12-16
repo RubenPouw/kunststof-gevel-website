@@ -11,6 +11,7 @@ type Choice = "granted" | "denied";
 export function ConsentAndGtm() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [ready, setReady] = useState(false);
+  const [forced, setForced] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -21,7 +22,12 @@ export function ConsentAndGtm() {
       }
       setReady(true);
     });
-    return () => window.cancelAnimationFrame(frame);
+    const open = () => setForced(true);
+    window.addEventListener("kg-consent-open", open);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("kg-consent-open", open);
+    };
   }, []);
 
   async function choose(next: Choice) {
@@ -29,12 +35,13 @@ export function ConsentAndGtm() {
     await publishConsent(next);
     window.localStorage.setItem(STORAGE_KEY, next);
     setChoice(next);
+    setForced(false);
     window.dispatchEvent(new Event("kg-consent"));
   }
 
   return (
     <>
-      {ready && choice === null ? (
+      {ready && (choice === null || forced) ? (
         <div data-kg-dock="" className="fixed inset-x-0 bottom-0 z-50 border-t border-kg-navy bg-white px-4 py-3">
           <div className="container-kg flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-2xl text-[14px] leading-snug">

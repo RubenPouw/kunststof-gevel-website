@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import Link from "next/link";
+
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -140,6 +142,12 @@ export function ZakelijkAccountForm() {
             <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary" }))}>
               {pending ? "Verzenden…" : "Zakelijk account aanvragen"}
             </button>
+            <p className="text-[13px] leading-snug text-[var(--color-text-muted)]">
+              Wij gebruiken uw gegevens voor deze aanvraag, zie onze <Link href="/privacy">privacyverklaring</Link>. Op
+              een latere overeenkomst zijn de{" "}
+              <Link href="/algemene-voorwaarden-zakelijk">algemene voorwaarden voor zakelijke klanten</Link> van
+              toepassing.
+            </p>
           </div>
         </form>
       )}

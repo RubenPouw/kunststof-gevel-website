@@ -46,6 +46,7 @@ export type CheckoutCustomer = {
   /** Only BE when Shopify localization already lists Belgium. */
   country?: "NL" | "BE";
   payment?: "checkout" | "rekening" | "klarna" | "riverty";
+  newsletterOptOut?: boolean;
 };
 
 export function storefrontCountryCode(country: "NL" | "BE" | undefined): "NL" | "BE" {
@@ -161,7 +162,7 @@ async function createStorefrontCart(input: {
   const errors = data.cartCreate.userErrors.map((error) => error.message).filter(Boolean);
   const checkoutUrl = data.cartCreate.cart?.checkoutUrl ?? "";
   if (!checkoutUrl || !isShopifyCheckoutUrl(checkoutUrl)) {
-    return failure(errors[0] || "Shopify gaf geen betaallink terug.");
+    return failure(errors[0] || "Er is geen betaallink teruggekomen. Er is niets besteld.");
   }
   return { ok: true as const, checkoutUrl };
 }
@@ -287,8 +288,8 @@ async function createKozijnCartCheckout(
   }
 
   const paymentLabel = {
-    checkout: "Betalen in de Shopify-checkout",
-    rekening: "Op rekening",
+    checkout: "Direct betalen in de checkout",
+    rekening: "Op rekening voor zakelijke klanten",
     klarna: "Klarna, via Shopify Payments",
     riverty: "Riverty",
   }[input.customer.payment ?? "checkout"];
@@ -306,6 +307,9 @@ async function createKozijnCartCheckout(
     input.customer.company ? `Bedrijf: ${input.customer.company}` : "",
     input.customer.kvk ? `KvK: ${input.customer.kvk}` : "",
     input.customer.btw ? `Btw: ${input.customer.btw}` : "",
+    input.customer.newsletterOptOut
+      ? "Nieuwsbrief: klant wil geen nieuwsbrief"
+      : "Nieuwsbrief: soft opt-in, afmelden kan in elke mail",
     `${input.customer.name}, ${input.customer.phone}, ${input.customer.address}, ${input.customer.postcode} ${input.customer.city}`,
   ]
     .filter(Boolean)
@@ -341,7 +345,7 @@ async function createKozijnCartCheckout(
     );
   }
   if (!isShopifyCheckoutUrl(draft.checkoutUrl)) {
-    return failure("Shopify gaf geen betaallink terug.");
+    return failure("Er is geen betaallink teruggekomen. Er is niets besteld.");
   }
   return { ok: true, checkoutUrl: draft.checkoutUrl };
 }
@@ -390,8 +394,8 @@ export async function createShopifyCheckout(input: {
     name: item.product?.name ?? item.line.variantSku,
   }));
   const paymentLabel = {
-    checkout: "Betalen in de Shopify-checkout",
-    rekening: "Op rekening",
+    checkout: "Direct betalen in de checkout",
+    rekening: "Op rekening voor zakelijke klanten",
     klarna: "Klarna, via Shopify Payments",
     riverty: "Riverty",
   }[input.customer.payment ?? "checkout"];
@@ -405,6 +409,9 @@ export async function createShopifyCheckout(input: {
     input.customer.company ? `Bedrijf: ${input.customer.company}` : "",
     input.customer.kvk ? `KvK: ${input.customer.kvk}` : "",
     input.customer.btw ? `Btw: ${input.customer.btw}` : "",
+    input.customer.newsletterOptOut
+      ? "Nieuwsbrief: klant wil geen nieuwsbrief"
+      : "Nieuwsbrief: soft opt-in, afmelden kan in elke mail",
     `${input.customer.name}, ${input.customer.phone}, ${input.customer.address}, ${input.customer.postcode} ${input.customer.city}`,
   ]
     .filter(Boolean)

@@ -73,6 +73,7 @@ export function proxy(request: NextRequest) {
   const url = new URL(request.url);
   url.pathname = decision.pathname;
   url.search = decision.search;
+  url.hash = decision.hash;
   if (decision.host) {
     url.protocol = "https:";
     url.hostname = decision.host;

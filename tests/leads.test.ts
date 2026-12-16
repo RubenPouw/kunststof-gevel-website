@@ -19,7 +19,7 @@ const quote = {
 
 test("the confirmed BTW number is used for the company", () => {
   assert.equal(site.btw, "NL856594842B01");
-  assert.equal(site.email, "info@kunststof-gevel.nl");
+  assert.equal(site.email, "info@pouwonlinegroup.com");
 });
 
 test("validateQuote rejects a missing phone", () => {

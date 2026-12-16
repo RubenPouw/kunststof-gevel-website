@@ -32,7 +32,7 @@ export function VatSwitch({
           Zakelijk
         </button>
       </div>
-      <span className="kg-vat-excl font-mono text-[13px] text-kg-signal">Op rekening mogelijk</span>
+      <span className="kg-vat-excl font-mono text-[13px] text-kg-signal">Op rekening voor zakelijke klanten</span>
     </div>
   );
 }

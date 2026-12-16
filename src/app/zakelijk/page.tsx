@@ -36,7 +36,7 @@ export default function ZakelijkPage() {
       <p className="kicker">Zakelijk</p>
       <h1 className="mt-2">Voor aannemers die vaker bestellen</h1>
       <ul className="mt-6 grid gap-2 text-[16px] text-[var(--color-text-soft)]">
-        <li>Op rekening mogelijk, na een zakelijk account.</li>
+        <li>Op rekening voor zakelijke klanten, na een zakelijk account.</li>
         <li>
           Verzending {formatPrice(SHIPPING_FLAT)}, gratis vanaf € {FREE_SHIPPING_FROM}.
         </li>
@@ -52,8 +52,12 @@ export default function ZakelijkPage() {
             </span>
           </span>
         </li>
-        <li>Levering in max. 3 werkdagen. 10 jaar garantie op kleur.</li>
+        <li>Op voorraad: levering binnen 3 werkdagen. Kozijnen: levering binnen 4 weken. 10 jaar garantie op kleur.</li>
       </ul>
+      <p className="mt-4 text-[15px]">
+        Voor zakelijke klanten gelden de{" "}
+        <Link href="/algemene-voorwaarden-zakelijk">algemene voorwaarden zakelijke klanten</Link>.
+      </p>
       <p className="mt-6 flex flex-wrap gap-3">
         <a href="#zakelijk-account" className={cn(buttonVariants({ variant: "primary" }), "no-underline hover:no-underline")}>
           Zakelijk account aanvragen

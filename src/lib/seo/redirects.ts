@@ -226,6 +226,8 @@ export function lookupRedirect(pathname: string, search = ""): RedirectRow {
   }
   const blog = blogPostRedirects[path];
   if (blog) return { from: path, to: blog, status: "301", reason: "blogpost" };
+  const legal = legalTarget(path);
+  if (legal) return legal;
   const known = byFrom.get(path);
   if (known) return known;
   const categoryHop = categoryRedirectTarget(path);
@@ -241,12 +243,38 @@ export function lookupRedirect(pathname: string, search = ""): RedirectRow {
 
 export type NavDecision =
   | { action: "next"; noindex: boolean }
-  | { action: "redirect"; pathname: string; search: string; host: string | null; noindex: boolean };
+  | { action: "redirect"; pathname: string; search: string; hash: string; host: string | null; noindex: boolean };
 
 function splitTarget(target: string) {
-  const index = target.indexOf("?");
-  if (index === -1) return { pathname: target, search: "" };
-  return { pathname: target.slice(0, index) || "/", search: `?${target.slice(index + 1)}` };
+  const hashAt = target.indexOf("#");
+  const hash = hashAt === -1 ? "" : target.slice(hashAt);
+  const bare = hashAt === -1 ? target : target.slice(0, hashAt);
+  const index = bare.indexOf("?");
+  if (index === -1) return { pathname: bare || "/", search: "", hash };
+  return { pathname: bare.slice(0, index) || "/", search: `?${bare.slice(index + 1)}`, hash };
+}
+
+/** Oude voorwaarden-URL's en het WP-modelformulier. Het anker zit in de doel-URL. */
+export function legalTarget(path: string): RedirectRow | null {
+  const key = path.toLowerCase();
+  if (key === "/wp-content/uploads/2022/05/formulier_voor_herroeping.pdf") {
+    return {
+      from: path,
+      to: "/downloads/modelformulier-herroeping-kunststof-gevel.pdf",
+      status: "301",
+      reason: "herroeping-pdf",
+    };
+  }
+  if (path === "/leveringsvoorwaarden") {
+    return { from: path, to: "/algemene-voorwaarden#deel-b", status: "301", reason: "av-deel" };
+  }
+  if (path === "/montagevoorwaarden") {
+    return { from: path, to: "/algemene-voorwaarden#deel-c", status: "301", reason: "av-deel" };
+  }
+  if (path === "/kassa") {
+    return { from: path, to: "/winkelwagen", status: "301", reason: "oude-kassa" };
+  }
+  return null;
 }
 
 export function resolveNavigation(
@@ -272,6 +300,7 @@ export function resolveNavigation(
     action: "redirect",
     pathname: target.pathname,
     search: preserveClickSearch(target.search || (pathChanged && !carryQuery ? "" : input.search), input.search),
+    hash: target.hash,
     host: apex ? "www.kunststof-gevel.nl" : null,
     noindex,
   };

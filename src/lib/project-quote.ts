@@ -67,6 +67,7 @@ export type ProjectQuoteInput = {
   delen: string[];
   maand: string;
   afmetingen: string;
+  nieuwsbrief?: boolean;
   companyWebsite: string;
   attribution: ProjectAttribution;
 };
@@ -196,6 +197,7 @@ export function projectQuoteMail(
     `Maand: ${input.maand.trim() || "-"}`,
     `Afmetingen en wensen: ${input.afmetingen.trim() || "-"}`,
     `Foto's: ${extras.photoNames.length ? extras.photoNames.join(", ") : "-"}`,
+    ...(input.nieuwsbrief ? ["Nieuwsbrief: ja, toestemming bij de aanvraag"] : []),
   ];
   for (const key of PROJECT_UTM_KEYS) {
     const value = input.attribution[key];
@@ -220,6 +222,7 @@ export function emptyProjectQuote(raw: {
   delen?: string[];
   maand?: string;
   afmetingen?: string;
+  nieuwsbrief?: boolean;
   companyWebsite?: string;
   attribution?: Record<string, string | undefined>;
 }): ProjectQuoteInput {
@@ -236,6 +239,7 @@ export function emptyProjectQuote(raw: {
     delen: chosen(raw.delen ?? [], PROJECT_HOUSE_PARTS),
     maand: maand === "Selecteer" ? "" : maand,
     afmetingen: (raw.afmetingen ?? "").replace(/\0/g, "").trim().slice(0, 2000),
+    nieuwsbrief: raw.nieuwsbrief === true,
     companyWebsite: raw.companyWebsite ?? "",
     attribution: cleanProjectAttribution(raw.attribution ?? {}),
   };

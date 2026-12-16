@@ -173,7 +173,7 @@ export function withCartLines(orders: CustomerOrder[], products: Product[]): Acc
 export async function createCustomerAccessToken(email: string, password: string) {
   const cleanEmail = email.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || password.length < 5) {
-    return { ok: false as const, error: "Vul het e-mailadres en wachtwoord van uw Shopify-account in." };
+    return { ok: false as const, error: "Vul het e-mailadres en wachtwoord van uw account in." };
   }
   let data: TokenData;
   try {
@@ -192,7 +192,7 @@ export async function createCustomerAccessToken(email: string, password: string)
   if (!token) {
     return {
       ok: false as const,
-      error: userError || "Dit e-mailadres en wachtwoord horen niet bij een Shopify-account.",
+      error: userError || "Dit e-mailadres en wachtwoord horen niet bij een account.",
     };
   }
   return { ok: true as const, accessToken: token.accessToken, expiresAt: token.expiresAt };
@@ -202,7 +202,7 @@ export async function fetchCustomerOrders(accessToken: string) {
   try {
     const data = await storefrontFetch<OrdersData>(ORDERS_QUERY, { customerAccessToken: accessToken });
     if (!data.customer) {
-      return { ok: false as const, error: "De Shopify-sessie is verlopen. Haal de bestellingen opnieuw op." };
+      return { ok: false as const, error: "De sessie is verlopen. Haal de bestellingen opnieuw op." };
     }
     return { ok: true as const, orders: parseCustomerOrders(data) };
   } catch {
