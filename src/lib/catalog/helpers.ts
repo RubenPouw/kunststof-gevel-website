@@ -1,4 +1,5 @@
 import { afwerkCategoryOf, parseAfwerkCategoryParam, sortAfwerkCategories } from "./afwerk-categories";
+import { publicProductSlug } from "./dedupe";
 import { ceilingPlaceOf, type CeilingPlace } from "./ceiling";
 import { isHiddenCustomerBrand } from "./customer-text";
 import { colourCodeIn, colourSearchTokens, labelColour, supplierColourName } from "./colours";
@@ -568,7 +569,7 @@ export function profileRole(product: Product): "noodzakelijk" | "aanbevolen" | n
 export function relatedProductsOf(product: Product, products: Product[]) {
   const bySlug = new Map(products.map((item) => [item.slug, item]));
   const fromField = product.relatedSlugs
-    .map((slug) => bySlug.get(slug))
+    .map((slug) => bySlug.get(slug) ?? bySlug.get(publicProductSlug(slug)))
     .filter((item): item is Product => Boolean(item));
   if (fromField.length) return fromField;
 
