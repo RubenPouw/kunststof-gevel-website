@@ -254,4 +254,9 @@ export type ListingFilters = {
   ceilingPlace?: "binnen" | "buiten";
   /** Two places. Same `plek` param, comma-separated. */
   ceilingPlaces?: ("binnen" | "buiten")[];
+  /**
+   * One or more categories on /kozijnafwerking/afwerkprofielen.
+   * Query `categorie`, comma-separated. Not a listing rewrite key.
+   */
+  afwerkCategories?: string[];
 };

@@ -83,6 +83,9 @@ export function decodeListingState(kind: string, slug: string, state: string[]) 
 
 export function parseBasis(basis: string): { kind: "categorie" | "merk" | "zoeken" | "land"; slug: string } | null {
   const path = basis.split("?")[0] || "";
+  if (path.replace(/\/$/, "") === "/kozijnafwerking/afwerkprofielen") {
+    return { kind: "categorie", slug: "kozijnafwerking" };
+  }
   if (path === "/zoeken") return { kind: "zoeken", slug: "" };
   const category = path.replace(/^\//, "");
   if (isLandingSlug(category) && path === `/${category}`) return { kind: "land", slug: category };

@@ -228,8 +228,10 @@ function facetsForPage(all: Product[], filters: ListingFilters) {
   const places = listingFacets(
     applyListingFilters(all, withoutFilters(filters, ["ceilingPlace", "ceilingPlaces"])),
   );
+  const afwerk = listingFacets(applyListingFilters(all, withoutFilters(filters, ["afwerkCategories"])));
   return {
     ...groups,
+    afwerkCategories: afwerk.afwerkCategories,
     profileTypes: types.profileTypes,
     kozijnTypes: kozijn.kozijnTypes,
     eindkapSystems: systems.eindkapSystems,

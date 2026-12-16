@@ -13,6 +13,7 @@ import type { SeoFaq, SeoLink, SeoSection } from "@/data/seo/brands";
 import { getCategoryStory } from "@/data/seo/categories";
 import { hplSheetLink } from "@/data/seo/product-sprint";
 import { brandsInProducts, getCategory, getProductsByCategory, listProducts, type CategorySlug } from "@/lib/catalog";
+import { narrowToAfwerkprofielen } from "@/lib/catalog/afwerk-categories";
 import { brandsForCategoryPage, brandsForCategoryStrip, withoutExcludedCategoryBrand, withoutUnipanel } from "@/lib/catalog/category-brands";
 import { selectedBrands } from "@/lib/catalog/helpers";
 import { CATEGORY_PAGE_SIZE, DEFAULT_PRESENTATION, prepareListing, type ListingPresentation } from "@/lib/catalog/listing";
@@ -33,6 +34,7 @@ export async function CategoryListing({
   belowIntro,
   omitUnipanel = false,
   cardsOnly = false,
+  productNarrow,
 }: {
   slug: CategorySlug;
   filters: ListingFilters;
@@ -47,6 +49,8 @@ export async function CategoryListing({
   omitUnipanel?: boolean;
   /** Product cards in a grid. No filter sidebar and no list view. */
   cardsOnly?: boolean;
+  /** Keep the page on afwerkprofielen. The group is not a shareable filter. */
+  productNarrow?: "afwerkprofielen";
 }) {
   const category = await getCategory(slug);
   if (!category) return null;
@@ -108,8 +112,13 @@ export async function CategoryListing({
 
   const loaded = await getProductsByCategory(slug);
   const all = omitUnipanel ? withoutUnipanel(loaded) : loaded;
+  const listingSource = productNarrow === "afwerkprofielen" ? narrowToAfwerkprofielen(all) : all;
   const listingFilters = withoutExcludedCategoryBrand(slug, filters);
-  const view = prepareListing(all, listingFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
+  const scopedFilters =
+    productNarrow === "afwerkprofielen"
+      ? { ...listingFilters, productGroup: undefined, productGroups: undefined }
+      : listingFilters;
+  const view = prepareListing(listingSource, scopedFilters, page, CATEGORY_PAGE_SIZE, presentation.sort);
   const stream = slug === "gevelbekleding";
 
   return (
@@ -129,7 +138,7 @@ export async function CategoryListing({
         pageSize={view.pageSize}
         brandOptions={brandsForCategoryPage(slug, await brandsInProducts(all))}
         basePath={path}
-        filters={listingFilters}
+        filters={scopedFilters}
         presentation={presentation}
         showStockChip
         sampleHref={sampleHref}
