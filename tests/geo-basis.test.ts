@@ -9,6 +9,7 @@ import { voorbeeldAntwoord } from "../src/data/antwoord/voorbeeld.ts";
 import { getPublishedAntwoordPage, listPublishedAntwoordPages } from "../src/data/antwoord/pages.ts";
 import { getBlogPost } from "../src/data/blog/posts.ts";
 import { getCategoryStory } from "../src/data/seo/categories.ts";
+import { getDefaultVariant } from "../src/lib/catalog/helpers.ts";
 import { staticProducts } from "../src/lib/catalog/static.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 import { MONTAGE_INDICATION_PHRASE } from "../src/lib/cart-montage-request.ts";
@@ -54,7 +55,7 @@ test("organization schema names the company, the site, the logo and the registry
   assert.equal(JSON.stringify(data).includes("—"), false);
 });
 
-test("product schema uses a Shopify price in EUR and skips stock and invented skus", () => {
+test("product schema uses a Shopify price in EUR, the same stock signal as the feed, and skips invented skus", () => {
   const base = staticProducts.find((item) => item.slug === "keralit-sponning-143");
   assert.ok(base);
   const shopify = {
@@ -70,15 +71,17 @@ test("product schema uses a Shopify price in EUR and skips stock and invented sk
   const data = productJsonLd(shopify, "Gevelbekleding", { includeBrand: true });
   parseJsonLd(data);
   assert.deepEqual(productSchemaErrors(data, `/producten/${shopify.slug}`), []);
+  const chosen = getDefaultVariant(shopify);
   const offers = data.offers as { price: string; priceCurrency: string; availability?: string };
   assert.equal(offers.priceCurrency, "EUR");
-  assert.equal(Number(offers.price) > 0, true);
-  assert.equal("availability" in offers, false);
+  assert.equal(offers.price, chosen.price.toFixed(2));
+  assert.equal(
+    offers.availability,
+    chosen.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+  );
   assert.equal(data.sku, undefined);
   const brand = data.brand as { name: string };
   assert.equal(brand.name, shopify.brand);
-  assert.equal(JSON.stringify(data).includes("InStock"), false);
-  assert.equal(JSON.stringify(data).includes("OutOfStock"), false);
 
   const hiddenBrand = productJsonLd(shopify, "Gevelbekleding", { includeBrand: false });
   assert.equal("brand" in hiddenBrand, false);

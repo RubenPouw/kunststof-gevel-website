@@ -1,5 +1,6 @@
 import { categoryRedirectTarget } from "@/data/seo/category-pages";
 import { hiddenBrandTarget } from "@/lib/catalog/customer-text";
+import { isMerchantFeedPath } from "@/lib/feeds/paths";
 import rows from "../../../data/seo/redirects.json" with { type: "json" };
 
 import { preserveClickSearch } from "../tracking/clicks";
@@ -253,10 +254,13 @@ export function resolveNavigation(
   env: { noindex?: string } = { noindex: process.env.NOINDEX },
 ): NavDecision {
   const hostname = input.host.split(":")[0].toLowerCase();
-  const noindex = hostname.endsWith(".onrender.com") || env.noindex === "1" || env.noindex === "true";
+  const normalized = normalizePath(input.pathname);
+  // De feed moet opgehaald kunnen worden, ook op de Render-host die verder noindex is.
+  const noindex =
+    !isMerchantFeedPath(normalized) &&
+    (hostname.endsWith(".onrender.com") || env.noindex === "1" || env.noindex === "true");
   const row = lookupRedirect(input.pathname, input.search);
   const target = splitTarget(row.to);
-  const normalized = normalizePath(input.pathname);
   const apex = hostname === "kunststof-gevel.nl";
   const slash = input.pathname.length > 1 && input.pathname.endsWith("/") && !keepsTrailingSlash(input.pathname);
   const pathChanged = target.pathname !== normalized;
