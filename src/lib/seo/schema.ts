@@ -111,16 +111,22 @@ export function faqJsonLd(faqs: readonly { q: string; a: string }[]) {
 }
 
 /**
- * Geen availability. De shop levert availableForSale, geen getelde voorraad.
- * De statische fallback zet inStock zonder Shopify-prijs standaard op true.
+ * Zelfde voorraadsignaal als de Merchant-feed: Shopify availableForSale, geen getal.
+ * in_stock hoort bij InStock, out_of_stock bij OutOfStock.
+ * Een statische fallback zonder Shopify-prijs krijgt geen offer, dus ook geen availability.
  */
-function offerJsonLd(price: number, url: string) {
+export function schemaAvailability(inStock: boolean) {
+  return inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+}
+
+function offerJsonLd(price: number, url: string, inStock: boolean) {
   const amount = price.toFixed(2);
   return {
     "@type": "Offer",
     url,
     priceCurrency: "EUR",
     price: amount,
+    availability: schemaAvailability(inStock),
     itemCondition: "https://schema.org/NewCondition",
     priceSpecification: {
       "@type": "UnitPriceSpecification",
@@ -210,7 +216,7 @@ export function productJsonLd(
     }));
   }
   const offerPrice = shopifyOfferPrice(product, variant.price);
-  if (offerPrice != null) data.offers = offerJsonLd(offerPrice, url);
+  if (offerPrice != null) data.offers = offerJsonLd(offerPrice, url, variant.inStock);
   if (priced.length > 1) {
     data.hasVariant = priced.map((item) => {
       const variantSku = catalogSku(product, item);
@@ -218,7 +224,7 @@ export function productJsonLd(
         "@type": "Product",
         name: `${name}, ${item.colorName}`,
         image: item.image?.url || images[0],
-        offers: offerJsonLd(item.price, url),
+        offers: offerJsonLd(item.price, url, item.inStock),
       };
       if (variantSku) row.sku = variantSku;
       return row;
@@ -256,7 +262,9 @@ export function productSchemaErrors(data: Record<string, unknown>, canonicalPath
     if (!offers.price || Number(offers.price) <= 0) errors.push("offers.price");
     if (offers.priceCurrency !== "EUR") errors.push("offers.currency");
     if (offers.itemCondition !== "https://schema.org/NewCondition") errors.push("offers.condition");
-    if (offers.availability) errors.push("offers.availability");
+    if (offers.availability !== "https://schema.org/InStock" && offers.availability !== "https://schema.org/OutOfStock") {
+      errors.push("offers.availability");
+    }
   }
   if (type === "ProductGroup") {
     const variants = data.hasVariant;
@@ -264,7 +272,13 @@ export function productSchemaErrors(data: Record<string, unknown>, canonicalPath
     for (const item of Array.isArray(variants) ? variants : []) {
       const row = item as { sku?: string; offers?: { url?: string; availability?: string } };
       if ("sku" in row && !row.sku) errors.push("variant.sku");
-      if (row.offers && "availability" in row.offers) errors.push("variant.offers.availability");
+      if (
+        row.offers &&
+        row.offers.availability !== "https://schema.org/InStock" &&
+        row.offers.availability !== "https://schema.org/OutOfStock"
+      ) {
+        errors.push("variant.offers.availability");
+      }
       if (row.offers?.url !== canonical) errors.push("variant.offers.url");
     }
   }
