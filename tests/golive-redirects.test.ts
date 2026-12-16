@@ -12,6 +12,7 @@ import { landingSlugs } from "../src/data/seo/landings.ts";
 import { isHiddenOnKunststofGevel } from "../src/lib/catalog/visibility.ts";
 import { articles } from "../src/lib/kozijnen/kennis.ts";
 import { allLayouts, GROUPS, layoutPath } from "../src/lib/kozijnen/layouts.ts";
+import { publicProductSlug } from "../src/lib/catalog/dedupe.ts";
 import { lookupRedirect, normalizePath, resolveNavigation } from "../src/lib/seo/redirects.ts";
 import handles from "../data/seo/catalog-handles.json" with { type: "json" };
 import duplicatePublicSlugs from "../data/seo/duplicate-public-slugs.json" with { type: "json" };
@@ -69,9 +70,10 @@ for (const layout of allLayouts()) STATIC.add(layoutPath(layout));
 for (const article of articles) STATIC.add(`/kunststof-kozijnen/kennisbank/${article.slug}`);
 for (const slug of landingSlugs) STATIC.add(`/${slug}`);
 
-const productSlugs = new Set<string>(handles as string[]);
-for (const clean of Object.values(duplicatePublicSlugs as Record<string, string>)) productSlugs.add(clean);
-for (const item of (productsJson as { items: { slug: string }[] }).items) productSlugs.add(item.slug);
+const productSlugs = new Set<string>();
+for (const handle of handles as string[]) productSlugs.add(publicProductSlug(handle));
+for (const clean of Object.values(duplicatePublicSlugs as Record<string, string>)) productSlugs.add(publicProductSlug(clean));
+for (const item of (productsJson as { items: { slug: string }[] }).items) productSlugs.add(publicProductSlug(item.slug));
 
 function served(pathname: string) {
   if (STATIC.has(pathname)) return true;
@@ -179,9 +181,9 @@ test("the approved go-live map is one hop onto a real page", () => {
     assert.equal(settled.action, "next", `${row.oud} still moves after ${expected}`);
   }
 
-  assert.equal(counts["301"], 306);
+  assert.equal(counts["301"], 297);
   assert.equal(counts["200"], 12);
-  assert.equal(counts["308"], 1);
+  assert.equal(counts["308"], 10);
   assert.equal(counts.query, 47);
   assert.deepEqual(chains, []);
   assert.deepEqual(missing, []);

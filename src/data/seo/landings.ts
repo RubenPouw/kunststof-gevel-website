@@ -273,9 +273,9 @@ export const landingStories: Record<LandingSlug, LandingStory> = {
     links: [
       { href: "/blog/overzet-vensterbank-meten", label: "Overzet vensterbank meten en monteren" },
       {
-        href: "/producten/milinboard-overzetvensterbank-380-mm",
+        href: "/producten/overzetvensterbank-380-mm",
         label: "Overzet vensterbank 380 mm",
-        slugs: ["milinboard-overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380"],
+        slugs: ["overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380-mm", "milinboard-overzetvensterbank-380"],
       },
       { href: "/kunststof-vensterbank", label: "Kunststof vensterbank" },
       { href: "/staalaanvraag?groep=vensterbank", label: "Gratis staal" },

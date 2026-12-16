@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { publicProductSlug } from "../src/lib/catalog/dedupe.ts";
 import { lookupRedirect, redirectRows, resolveNavigation } from "../src/lib/seo/redirects.ts";
 import duplicatePublicSlugs from "../data/seo/duplicate-public-slugs.json" with { type: "json" };
 
@@ -121,12 +122,13 @@ test("unknown old product paths fall back to a brand or category, not the homepa
   assert.equal(decision.host, null);
 });
 
-test("active -1 product urls 301 to the clean slug", () => {
+test("active -1 product urls redirect to the public slug in one hop", () => {
   const pairs = duplicatePublicSlugs as Record<string, string>;
   const targets = new Map(redirectRows.map((row) => [row.from, row.to.split("?")[0]]));
   for (const [duplicate, clean] of Object.entries(pairs)) {
     const from = `/producten/${duplicate}`;
-    const to = `/producten/${clean}`;
+    const published = publicProductSlug(duplicate);
+    const to = `/producten/${published}`;
     if (/linerio|wonderboard/i.test(duplicate)) {
       assert.equal(targets.get(from), "/gevelbekleding", from);
     } else {
@@ -141,12 +143,17 @@ test("active -1 product urls 301 to the clean slug", () => {
     if (decision.action !== "redirect") return;
     if (/linerio|wonderboard/i.test(duplicate)) {
       assert.equal(decision.pathname, "/gevelbekleding", from);
-      assert.equal(lookupRedirect(to).to, "/gevelbekleding", to);
-      assert.equal(lookupRedirect(to).status, "301", to);
+      assert.equal(lookupRedirect(`/producten/${clean}`).to, "/gevelbekleding", from);
+      assert.equal(lookupRedirect(`/producten/${clean}`).status, "301", from);
       continue;
     }
     assert.equal(targets.has(to), false, `${to} must stay a 200`);
     assert.equal(decision.pathname, to);
+    if (published !== clean) {
+      const legacy = lookupRedirect(`/producten/${clean}`);
+      assert.equal(legacy.status, "308", clean);
+      assert.equal(legacy.to, to, clean);
+    }
   }
   const kept = lookupRedirect("/producten/h-verbindingprofiel-4mm-1");
   assert.equal(kept.status, "200");

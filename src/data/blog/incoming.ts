@@ -67,7 +67,7 @@ export const incomingPosts: BlogPost[] = [
       {
         heading: "De juiste diepte kiezen",
         paragraphs: [
-          "De steenlook vensterbank is er in drie dieptes: [250 mm](/producten/milinboard-steenlook-vensterbank-250-mm), [300 mm](/producten/milinboard-steenlook-vensterbank-300-mm) en [400 mm](/producten/milinboard-steenlook-vensterbank-400-mm). De 250 mm is de meest gekozen maat bij nieuwbouw en renovatie. Diepe vensterbanken, bijvoorbeeld bij dikke muren of als je er planten op wilt zetten, doe je met 300 of 400 mm.",
+          "De steenlook vensterbank is er in drie dieptes: [250 mm](/producten/steenlook-vensterbank-250-mm), [300 mm](/producten/steenlook-vensterbank-300-mm) en [400 mm](/producten/steenlook-vensterbank-400-mm). De 250 mm is de meest gekozen maat bij nieuwbouw en renovatie. Diepe vensterbanken, bijvoorbeeld bij dikke muren of als je er planten op wilt zetten, doe je met 300 of 400 mm.",
           "Ligt er al een oude vensterbank die nog vlak en stevig is? Dan kun je ook overzetten in plaats van vervangen. Lees in [vensterbank vervangen zonder slopen](/blog/vensterbank-vervangen) wanneer welke aanpak het beste werkt.",
         ],
         list: {
@@ -94,7 +94,7 @@ export const incomingPosts: BlogPost[] = [
             "Zagen: zaag met een fijngetande zaag of cirkelzaag met fijn blad. Werk vanaf de goede kant om uitbrokkelen te voorkomen.",
             "Verlijmen: zet de bank vast met een lijm die geschikt is voor kunststof. Verzwaar hem even tijdens het uitharden.",
             "Afkitten: kit de naad tegen het kozijn en de muur af voor een strak resultaat.",
-            "Eindkappen: werk de zijkanten af met de [eindkap steenlook vensterbank 500 mm](/producten/milinboard-steenlook-eindkap-500-mm). Die is er in wit, crème, lichtgrijs en donkergrijs. Op de productpagina staat welk eindkap bij welke steenkleur past.",
+            "Eindkappen: werk de zijkanten af met de [eindkap steenlook vensterbank 500 mm](/producten/steenlook-vensterbank-eindkap-500-mm). Die is er in wit, crème, lichtgrijs en donkergrijs. Op de productpagina staat welk eindkap bij welke steenkleur past.",
           ],
         },
         image: {
@@ -456,7 +456,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "Overzet vensterbank",
         level: 3,
         paragraphs: [
-          "De [overzetvensterbank 380 mm](/producten/milinboard-overzetvensterbank-380-mm) is gemaakt om over een bestaande bank te passen. Het profiel heeft een omgezette voorzijde die de oude neus volledig afdekt. Resultaat: een strakke, nieuwe vensterbank zonder dat je ziet wat eronder zit.",
+          "De [overzetvensterbank 380 mm](/producten/overzetvensterbank-380-mm) is gemaakt om over een bestaande bank te passen. Het profiel heeft een omgezette voorzijde die de oude neus volledig afdekt. Resultaat: een strakke, nieuwe vensterbank zonder dat je ziet wat eronder zit.",
         ],
         image: {
           src: "/images/blog/vensterbank-novaboard.webp",
@@ -519,7 +519,7 @@ export const incomingPosts: BlogPost[] = [
         heading: "5. Afwerken",
         level: 3,
         paragraphs: [
-          "Plaats de [eindkappen voor de overzet vensterbank](/producten/milinboard-overzetvensterbank-eindkap) en kit de aansluiting tegen het kozijn en de muur af. Strakke kitnaden maken het verschil.",
+          "Plaats de [eindkappen voor de overzet vensterbank](/producten/overzetvensterbank-eindkap) en kit de aansluiting tegen het kozijn en de muur af. Strakke kitnaden maken het verschil.",
         ],
       },
       {

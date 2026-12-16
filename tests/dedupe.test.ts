@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import duplicatePublicSlugs from "../data/seo/duplicate-public-slugs.json" with { type: "json" };
-import { dedupeProducts, findListedProduct, publicProductSlug } from "../src/lib/catalog/dedupe.ts";
+import { dedupeProducts, findListedProduct, MILINBOARD_PUBLIC_SLUGS, publicProductSlug } from "../src/lib/catalog/dedupe.ts";
 import type { Product, ProductVariant } from "../src/lib/catalog/types.ts";
 import { productJsonLd } from "../src/lib/seo/schema.ts";
 
@@ -57,8 +57,10 @@ function product(
 test("every active -1 handle is published on the clean slug", () => {
   assert.equal(Object.keys(pairs).length, 301);
   for (const [duplicate, clean] of Object.entries(pairs)) {
-    assert.equal(publicProductSlug(duplicate), clean);
-    assert.equal(publicProductSlug(clean), clean);
+    const published = MILINBOARD_PUBLIC_SLUGS[clean] ?? clean;
+    assert.equal(publicProductSlug(duplicate), published);
+    assert.equal(publicProductSlug(clean), published);
+    assert.equal(publicProductSlug(published), published);
     assert.equal(duplicate, `${clean}-1`);
   }
   assert.equal(publicProductSlug("h-verbindingprofiel-4mm-1"), "h-verbindingprofiel-4mm-1");
@@ -112,6 +114,37 @@ test("the empty clean copy does not replace the active -1 product", () => {
   assert.equal(listed[0]?.variants[0]?.sku, "ET-180-ANTR");
   assert.equal(listed[0]?.variants[0]?.shopifyVariantId, "gid://shopify/ProductVariant/live");
   assert.equal(listed[0]?.price, 89.5);
+});
+
+test("milinboard handles keep their shopify name and publish without the brand", () => {
+  const handle = "milinboard-overzetvensterbank-380-mm-1";
+  const current = "milinboard-overzetvensterbank-380-mm";
+  const published = "overzetvensterbank-380-mm";
+  assert.equal(publicProductSlug(handle), published);
+  assert.equal(publicProductSlug(current), published);
+  assert.equal(publicProductSlug(published), published);
+
+  const listed = dedupeProducts([
+    product(handle, 121.4, "gid://shopify/ProductVariant/bank", {
+      name: "Overzetvensterbank 380 mm",
+      brand: "Milinboard",
+      brandSlug: "milinboard",
+      category: "vensterbanken",
+      description: "Kunststof overzetvensterbank van 380 mm.",
+      variants: [variant("0755-380", 121.4, "gid://shopify/ProductVariant/bank")],
+    }),
+  ]);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0]?.slug, published);
+  assert.deepEqual(listed[0]?.aliasSlugs, [handle, current]);
+  assert.equal(findListedProduct(listed, published)?.name, "Overzetvensterbank 380 mm");
+  assert.equal(findListedProduct(listed, current)?.slug, published);
+  assert.equal(findListedProduct(listed, handle)?.slug, published);
+  assert.equal(listed[0]?.variants[0]?.sku, "0755-380");
+
+  const schema = productJsonLd(listed[0]!, "Vensterbanken");
+  assert.equal(schema.url, "https://www.kunststof-gevel.nl/producten/overzetvensterbank-380-mm");
+  assert.equal(String(schema.url).includes("milinboard"), false);
 });
 
 test("a real handle that ends in -1 is not rewritten", () => {
