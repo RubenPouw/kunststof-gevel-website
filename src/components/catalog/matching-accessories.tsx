@@ -9,7 +9,7 @@ import { ColourName } from "@/components/catalog/colour-name";
 import { buttonVariants } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { cartLineFromVariant } from "@/lib/facade/cart-line";
-import { lineIdForProduct } from "@/lib/facade/rules";
+import { hulpstukkenLineHref } from "@/lib/facade/rules";
 import {
   ROLE_LABEL,
   isCladdingPanel,
@@ -37,8 +37,6 @@ export function MatchingAccessories({
   const [added, setAdded] = useState<string | null>(null);
 
   if (!isCladdingPanel(panel)) return null;
-
-  const line = lineIdForProduct(panel);
 
   return (
     <section className="mt-16 mb-8">
@@ -71,7 +69,7 @@ export function MatchingAccessories({
         </ul>
       )}
       <p className="mt-4 text-[15px]">
-        <Link href={`/hulpstukken#${line}`}>Alle hulpstukken van deze lijn</Link>
+        <Link href={hulpstukkenLineHref(panel)}>Alle hulpstukken van deze lijn</Link>
       </p>
     </section>
   );

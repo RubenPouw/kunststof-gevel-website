@@ -57,6 +57,25 @@ test("the shop view blanks the supplier brand and keeps slug and sku", () => {
   assert.equal(isHiddenCustomerBrand("kerrafront", "Kerrafront"), false);
 });
 
+test("an unknown brand is not labelled Overig", () => {
+  const shown = presentCustomerProduct({
+    name: "Hoekprofiel 100x20x3 mm afgerond",
+    description: "Aluminium hoek.",
+    brand: "Overig",
+    brandSlug: "overig",
+    vendor: "Overig",
+    specs: [
+      { label: "Merk", value: "Overig" },
+      { label: "Lengte", value: "6 m" },
+    ],
+    images: [{ alt: "Hoekprofiel" }],
+    variants: [{ colorName: "Blank" }],
+  });
+  assert.equal(shown.brand, "");
+  assert.equal(shown.vendor, "");
+  assert.deepEqual(shown.specs, [{ label: "Lengte", value: "6 m" }]);
+});
+
 test("hidden brand pages go to the category, other brands stay", () => {
   assert.equal(hiddenBrandTarget("milin"), "/kozijnafwerking");
   assert.equal(hiddenBrandTarget("milinboard"), "/kunststof-vensterbank");

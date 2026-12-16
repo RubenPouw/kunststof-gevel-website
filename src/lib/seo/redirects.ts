@@ -162,14 +162,13 @@ export function fallbackTarget(path: string) {
 }
 
 /**
- * De productcategorie /montage is van de site. /offerte-montage en de kennisbank blijven.
- * Subpaden en de gefilterde weergave gaan mee naar de hulpstukken.
+ * De oude URL /montage hoort bij /hulpstukken.
+ * /offerte-montage en de kennisbank blijven.
+ * De gefilterde weergave blijft staan, anders werkt paginering niet.
  */
 export function montageCategoryTarget(path: string): string | null {
   if (path === "/montage" || path.startsWith("/montage/")) return "/hulpstukken";
-  if (path === "/weergave/categorie/montage" || path.startsWith("/weergave/categorie/montage/")) {
-    return "/hulpstukken";
-  }
+  if (path === "/weergave/categorie/montage") return "/hulpstukken";
   return null;
 }
 

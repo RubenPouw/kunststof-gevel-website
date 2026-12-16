@@ -152,7 +152,11 @@ export function normalizeTypeKey(value: string) {
 }
 
 export function categoryFromProductType(productType: string): CategorySlug | undefined {
-  return PRODUCT_TYPE_TO_CATEGORY[normalizeTypeKey(productType)];
+  const key = normalizeTypeKey(productType);
+  if (key === "hulpstukken" || key.startsWith("hulpstukken >") || key.startsWith("hulpstukken/")) {
+    return "montage";
+  }
+  return PRODUCT_TYPE_TO_CATEGORY[key];
 }
 
 export function categoryFromCollectionHandle(handle: string): CategorySlug | undefined {
