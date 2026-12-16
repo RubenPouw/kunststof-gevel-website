@@ -26,7 +26,6 @@ const KOZIJN_HREFS = [
   "/kunststof-kozijnen/schuifpuien",
   "/kunststof-kozijnen/deuren",
   "/kozijnafwerking",
-  "/kozijnafwerking/afwerkprofielen",
   "/kunststof-vensterbank",
 ];
 
@@ -42,7 +41,7 @@ test("categories sit under Producten and kozijnen has its own menu", () => {
   );
   assert.deepEqual(
     kozijnNav.map((item) => item.label),
-    ["Kunststof kozijnen", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Afwerkprofielen", "Vensterbanken"],
+    ["Kunststof kozijnen", "Ramen", "Schuifpuien", "Deuren", "Kozijnafwerking", "Vensterbanken"],
   );
   assert.deepEqual(
     kozijnNav.filter((item) => item.nested).map((item) => item.label),
@@ -85,7 +84,8 @@ test("the kozijnen hub links to kozijnafwerking in the subnav and as a tile", ()
   assert.equal(sills.length, 2);
   assert.match(source, /aria-label="Kozijnen"/);
   assert.match(source, />Kozijnafwerking</);
-  assert.match(source, /Afwerkprofielen/);
+  assert.equal(source.includes("Afwerkprofielen"), false);
+  assert.equal(source.includes("/kozijnafwerking/afwerkprofielen"), false);
   assert.match(source, />Vensterbanken</);
 });
 
@@ -96,11 +96,11 @@ test("a kozijn type link stays current on its own pages", () => {
   assert.equal(activeNavHref("/kunststof-kozijnen/schuifpuien", kozijnNav), "/kunststof-kozijnen/schuifpuien");
   assert.equal(activeNavHref("/kunststof-kozijnen/deuren", kozijnNav), "/kunststof-kozijnen/deuren");
   assert.equal(activeNavHref("/kozijnafwerking", kozijnNav), "/kozijnafwerking");
-  assert.equal(activeNavHref("/kozijnafwerking/afwerkprofielen", kozijnNav), "/kozijnafwerking/afwerkprofielen");
+  assert.equal(activeNavHref("/kozijnafwerking/afwerkprofielen", kozijnNav), "/kozijnafwerking");
   assert.equal(activeNavHref("/", kozijnNav), null);
   assert.deepEqual(
     milinAfwerkCrumb({ brandSlug: "milin", category: "kozijnafwerking", productGroup: "afwerkprofiel" }),
-    { name: "Afwerkprofielen", path: "/kozijnafwerking/afwerkprofielen" },
+    { name: "Kozijnafwerking", path: "/kozijnafwerking" },
   );
   assert.equal(milinAfwerkCrumb({ brandSlug: "milin", category: "gevelbekleding", productGroup: "afwerkprofiel" }), null);
   assert.equal(milinAfwerkCrumb({ brandSlug: "keralit", category: "kozijnafwerking", productGroup: "afwerkprofiel" }), null);

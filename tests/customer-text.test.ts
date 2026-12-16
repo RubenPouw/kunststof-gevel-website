@@ -58,11 +58,11 @@ test("the shop view blanks the supplier brand and keeps slug and sku", () => {
 });
 
 test("hidden brand pages go to the category, other brands stay", () => {
-  assert.equal(hiddenBrandTarget("milin"), "/kozijnafwerking/afwerkprofielen");
+  assert.equal(hiddenBrandTarget("milin"), "/kozijnafwerking");
   assert.equal(hiddenBrandTarget("milinboard"), "/kunststof-vensterbank");
   assert.equal(hiddenBrandTarget("cavemen"), "/gevelbekleding");
   assert.equal(hiddenBrandTarget("keralit"), null);
-  assert.equal(lookupRedirect("/merken/milin").to, "/kozijnafwerking/afwerkprofielen");
+  assert.equal(lookupRedirect("/merken/milin").to, "/kozijnafwerking");
   assert.equal(lookupRedirect("/merken/milin").status, "301");
   assert.equal(lookupRedirect("/merken/milinboard").to, "/kunststof-vensterbank");
   assert.equal(lookupRedirect("/merken/milinboard/").reason, "merk-verborgen");

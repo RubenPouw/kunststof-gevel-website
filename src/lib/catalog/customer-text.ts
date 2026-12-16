@@ -25,7 +25,7 @@ export function isHiddenCustomerBrand(slug = "", name = "") {
 export function hiddenBrandTarget(slug: string): string | null {
   const key = slug.trim().toLowerCase();
   if (key === "milinboard" || key === "milin-board") return "/kunststof-vensterbank";
-  if (key === "milin") return "/kozijnafwerking/afwerkprofielen";
+  if (key === "milin") return "/kozijnafwerking";
   if (key === "cavemen") return "/gevelbekleding";
   return null;
 }
