@@ -2,7 +2,7 @@ import { ROLE_LABEL } from "@/lib/facade/match";
 import { slugKey } from "@/lib/catalog/derive";
 import { kozijnTypeLabels, kozijnTypeOf, kozijnTypes, type KozijnType } from "@/lib/catalog/kozijn-types";
 
-/** Public path of the afwerkprofielen listing. Not a new route. */
+/** Old listing path. The shop 308s it to /kozijnafwerking. The catalog API still accepts it as a basis. */
 export const AFWERKPROFIELEN_PATH = "/kozijnafwerking/afwerkprofielen";
 
 export type AfwerkCategory = {

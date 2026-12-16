@@ -10,11 +10,12 @@ import {
 import { applyListingFilters, listingFacets, listingHref, parseListingSearchParams } from "../src/lib/catalog/helpers.ts";
 import { kozijnTypeLabels } from "../src/lib/catalog/kozijn-types.ts";
 import { listingRewriteTarget, parseBasis } from "../src/lib/catalog/paths.ts";
+import { lookupRedirect } from "../src/lib/seo/redirects.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 
 const BANNED = /—|–|\b(?:Milin|Cavemen|Duafort|Canexel|Linerio|Wonderboard|Eko4u|Eko)\b/;
 
-/** Names on /kozijnafwerking/afwerkprofielen, December 2026. */
+/** Afwerkprofiel names that used to sit on the separate listing, December 2026. */
 const LIVE = [
   "Volschuim afwerkprofiel 20x6 mm",
   "Volschuim afwerkprofiel 22x20 mm",
@@ -135,8 +136,13 @@ test("afwerkprofielen use the catalog labels and keep a shareable categorie quer
   assert.equal(parseBasis("/kozijnafwerking/afwerkprofielen")?.slug, "kozijnafwerking");
   assert.equal(narrowToAfwerkprofielen([{ productGroup: "afwerkprofiel" }, { productGroup: "toebehoren" }]).length, 1);
 
-  const source = readFileSync(new URL("../src/app/kozijnafwerking/afwerkprofielen/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /canonical: page\.path/);
-  assert.equal(source.includes("generateMetadata"), false);
-  assert.equal(source.includes("—"), false);
+  for (const path of ["/kozijnafwerking/afwerkprofielen", "/kozijnafwerking/afwerkprofielen/"]) {
+    const row = lookupRedirect(path);
+    assert.equal(row.status, "308", path);
+    assert.equal(row.to, "/kozijnafwerking", path);
+  }
+  assert.equal(lookupRedirect("/kozijnafwerking").status, "200");
+  const sitemap = readFileSync(new URL("../src/app/sitemap.ts", import.meta.url), "utf8");
+  assert.equal(sitemap.includes("/kozijnafwerking/afwerkprofielen"), false);
+  assert.match(sitemap, /categoryPath\("kozijnafwerking"\)/);
 });

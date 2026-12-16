@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { categoryPath, pageSeo } from "@/data/seo/category-pages";
+import { categoryPath } from "@/data/seo/category-pages";
 import { FREE_SHIPPING_FROM } from "@/lib/format";
 
 export const site = {
@@ -120,7 +120,6 @@ export const kozijnNav = [
   { href: "/kunststof-kozijnen/schuifpuien", label: "Schuifpuien", nested: true },
   { href: "/kunststof-kozijnen/deuren", label: "Deuren", nested: true },
   { href: categoryPath("kozijnafwerking"), label: "Kozijnafwerking", nested: false },
-  { href: pageSeo.kozijnAfwerkprofielen.path, label: "Afwerkprofielen", nested: false },
   { href: categoryPath("vensterbanken"), label: "Vensterbanken", nested: false },
 ] as const;
 
@@ -196,7 +195,7 @@ export function milinAfwerkCrumb(product: {
   if (product.brandSlug !== "milin" || product.category !== "kozijnafwerking" || product.productGroup !== "afwerkprofiel") {
     return null;
   }
-  return { name: "Afwerkprofielen", path: pageSeo.kozijnAfwerkprofielen.path };
+  return { name: "Kozijnafwerking", path: categoryPath("kozijnafwerking") };
 }
 
 /** Longest matching href, so a child link wins over its parent. */

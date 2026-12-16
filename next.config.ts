@@ -27,12 +27,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/merken/milin",
-        destination: "/kozijnafwerking/afwerkprofielen",
+        destination: "/kozijnafwerking",
         permanent: true,
       },
       {
         source: "/merken/milin/",
-        destination: "/kozijnafwerking/afwerkprofielen",
+        destination: "/kozijnafwerking",
         permanent: true,
       },
       {

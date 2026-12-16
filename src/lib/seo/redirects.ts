@@ -104,7 +104,7 @@ function brandOf(value: string) {
 function supplierBrandTarget(path: string): string | null {
   if (!/milin|cavemen/i.test(path)) return null;
   if (/milinboard|vensterbank|overzet/i.test(path)) return "/kunststof-vensterbank";
-  if (/\bmilin\b|\/milin(?:\/|$)/i.test(path)) return "/kozijnafwerking/afwerkprofielen";
+  if (/\bmilin\b|\/milin(?:\/|$)/i.test(path)) return "/kozijnafwerking";
   if (/cavemen/i.test(path)) return "/gevelbekleding";
   return null;
 }
@@ -210,6 +210,9 @@ export function lookupRedirect(pathname: string, search = ""): RedirectRow {
   const retired = retiredKgTarget(path);
   if (retired) {
     return { from: path, to: retired, status: "301", reason: "niet-op-kunststof-gevel" };
+  }
+  if (path === "/kozijnafwerking/afwerkprofielen") {
+    return { from: path, to: "/kozijnafwerking", status: "308", reason: "afwerkprofielen-een-categorie" };
   }
   const queried = matchQuery(path, searchInput);
   if (queried) return queried;
