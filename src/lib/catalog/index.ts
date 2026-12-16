@@ -3,7 +3,7 @@ import { cache } from "react";
 import { enrichProduct } from "@/lib/catalog/derive";
 import { applySellingPrices } from "@/lib/catalog/length-price";
 import { withManuals } from "@/lib/catalog/manuals";
-import { findListedProduct } from "@/lib/catalog/dedupe";
+import { dedupeProducts, findListedProduct, publicProductSlug } from "@/lib/catalog/dedupe";
 import { correctVariantImages } from "@/lib/catalog/variant-images";
 import { isHiddenOnKunststofGevel } from "@/lib/catalog/visibility";
 import { databaseUrl } from "@/lib/db/client";
@@ -137,9 +137,10 @@ async function loadCatalog(): Promise<CatalogData> {
 }
 
 function withColourLabels(data: CatalogData): CatalogData {
-  // Re-apply name mapping on stored rows so an old width, type or category does not stick.
+  // Stored rows keep the slug from the last sync. Publish that slug again on every read,
+  // including Postgres, so a later public-slug map cannot 308 against the product page.
   const products = withKozijnPhotos(
-    data.products
+    dedupeProducts(data.products)
       .filter((product) => !isHiddenOnKunststofGevel(product))
       .map((product) =>
         presentCustomerProduct(
@@ -212,7 +213,7 @@ export async function searchProducts(query: string) {
       for (const alias of product.aliasSlugs ?? []) byHandle.set(alias, product);
     }
     const fromSearch = handles
-      .map((handle) => byHandle.get(handle))
+      .map((handle) => byHandle.get(handle) ?? byHandle.get(publicProductSlug(handle)))
       .filter((product): product is Product => Boolean(product));
     const extra = local.filter((product) => !fromSearch.some((item) => item.slug === product.slug));
     return [...fromSearch, ...extra];

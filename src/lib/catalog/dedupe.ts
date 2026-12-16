@@ -97,6 +97,9 @@ function mergeGroup(group: Product[]): Product {
     ...donor,
     slug,
     aliasSlugs,
+    relatedSlugs: [...new Set((donor.relatedSlugs ?? []).map((item) => publicProductSlug(item)))].filter(
+      (item) => item !== slug,
+    ),
     images: uniqueImages([donor, ...group]),
     description: sanitizeDescription(description, donor.name),
     variants,
