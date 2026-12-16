@@ -32,7 +32,7 @@ export function CategoryHeader({
         <div className="mt-1.5 flex items-center gap-2 md:mt-4 md:flex-wrap md:gap-x-3 md:gap-y-2">
           <CategoryBrandStrip brands={brands} />
           {sampleHref ? (
-            <Link href={sampleHref} className="shrink-0 text-[14px] leading-none font-medium">
+            <Link href={sampleHref} className="hidden shrink-0 text-[14px] leading-none font-medium md:inline">
               Gratis kleurstalen aanvragen
             </Link>
           ) : null}

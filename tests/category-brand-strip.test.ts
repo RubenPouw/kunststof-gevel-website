@@ -108,9 +108,18 @@ test("strip copy names the choice and skips banned words", () => {
   assert.match(source, /\/merken\/\$\{brand\.slug\}/);
   assert.match(source, /CATEGORY_BRAND_COPY\.title/);
   assert.match(source, /kies-je-merk/);
+  assert.match(source, /flex-col/);
+  assert.match(source, /flex-wrap/);
+  assert.match(source, /md:contents/);
+  assert.match(source, /min-h-11/);
+  assert.match(source, /md:h-8/);
+  assert.equal(source.includes("overflow-x-auto"), false);
+  assert.equal(source.includes("Alle merken"), false);
   assert.equal(source.includes("—"), false);
   assert.match(header, /<CategoryBrandStrip/);
   assert.match(header, /Gratis kleurstalen aanvragen/);
+  assert.match(header, /hidden[\s\S]*md:inline/);
+  assert.equal(header.includes("—"), false);
   assert.match(intro, /Lees meer/);
   assert.match(intro, /line-clamp-1/);
   assert.match(intro, /md:line-clamp-2/);
