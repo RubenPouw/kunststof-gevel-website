@@ -184,7 +184,7 @@ test("linerio and wonderboard urls land on gevelbekleding in one hop", () => {
 });
 
 test("the montage product category redirects to hulpstukken and the offerte page stays", () => {
-  for (const path of ["/montage", "/montage/", "/montage/extra", "/weergave/categorie/montage", "/weergave/categorie/montage/p/2"]) {
+  for (const path of ["/montage", "/montage/", "/montage/extra", "/weergave/categorie/montage"]) {
     const row = lookupRedirect(path);
     assert.equal(row.status, "301", path);
     assert.equal(row.to, "/hulpstukken", path);
@@ -198,6 +198,8 @@ test("the montage product category redirects to hulpstukken and the offerte page
     assert.equal(decision.pathname, "/hulpstukken", path);
     assert.equal(decision.search, "?gclid=abcdefghij", path);
   }
+  assert.equal(lookupRedirect("/weergave/categorie/montage/p/2").status, "200");
+  assert.equal(lookupRedirect("/hulpstukken?pagina=2").status, "200");
   assert.equal(lookupRedirect("/hulpstukken").status, "200");
   assert.equal(lookupRedirect("/offerte-montage").status, "200");
   assert.equal(lookupRedirect("/offerte-montage").to, "/offerte-montage");

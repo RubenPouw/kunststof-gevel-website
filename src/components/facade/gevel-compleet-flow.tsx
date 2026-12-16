@@ -30,7 +30,7 @@ import { facadePhoto } from "@/lib/facade/photo-lookup";
 import { orderPlane, planeShapeLabel, type PlaneShape } from "@/lib/facade/planes";
 import { buildFacadeQuote, quoteMaterialMoney, type FacadeQuote, type FacadeQuoteLine } from "@/lib/facade/quote";
 import { choiceFromCart, choiceFromQuery, variantForChoice, type FacadeChoice, type FacadeQuery } from "@/lib/facade/select";
-import { lineIdForProduct, ruleForProduct } from "@/lib/facade/rules";
+import { hulpstukkenLineHref, ruleForProduct } from "@/lib/facade/rules";
 import { centsToEuros, formatNlNumber, formatPrice, lineFromUnitIncl, pdpAmounts } from "@/lib/format";
 import { deliveryIndication } from "@/lib/lead-time";
 import { montagePartForLine, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
@@ -1035,7 +1035,7 @@ function StepProfiles({
           })}
         </ul>
         <p className="mt-4 text-[14px]">
-          <Link href={`/hulpstukken#${lineIdForProduct(panel)}`}>Alle hulpstukken van deze lijn</Link>
+          <Link href={hulpstukkenLineHref(panel)}>Alle hulpstukken van deze lijn</Link>
         </p>
       </div>
     </section>
@@ -1163,7 +1163,7 @@ function StepOverview({
       </div>
       <p className="mt-3 text-[14px] text-kg-text-2">
         Paneel: {panel.name}. Ontbreekt er een profiel in deze kleur, dan bestelt u alleen de artikelen die er zijn.{" "}
-        <Link href={`/hulpstukken#${lineIdForProduct(panel)}`}>Alle hulpstukken van deze lijn</Link>
+        <Link href={hulpstukkenLineHref(panel)}>Alle hulpstukken van deze lijn</Link>
       </p>
       <p className="mt-2 text-[13px] text-kg-text-2">
         <Link href={GEVEL_PATH}>Opnieuw beginnen zonder een paneel uit de winkelwagen</Link>

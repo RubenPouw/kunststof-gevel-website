@@ -120,6 +120,7 @@ type CustomerFields = {
 export function presentCustomerProduct<T extends CustomerFields>(product: T): T {
   const name = customerProductName(product.name) || "Artikel";
   const hiddenBrand = isHiddenCustomerBrand(product.brandSlug, product.brand);
+  const unnamedBrand = hiddenBrand || product.brandSlug === "overig" || /^overig$/i.test(product.brand);
   const altOf = (alt: string) => {
     const next = customerAlt(alt);
     return next && !mentionsHiddenSupplier(next) ? next : name;
@@ -128,10 +129,10 @@ export function presentCustomerProduct<T extends CustomerFields>(product: T): T 
     ...product,
     name,
     description: customerDescription(product.description),
-    brand: hiddenBrand ? "" : product.brand,
-    vendor: isHiddenCustomerBrand("", product.vendor) ? "" : product.vendor,
+    brand: unnamedBrand ? "" : product.brand,
+    vendor: isHiddenCustomerBrand("", product.vendor) || /^overig$/i.test(product.vendor) ? "" : product.vendor,
     specs: product.specs.flatMap((spec) => {
-      if (/^merk$/i.test(spec.label) && isHiddenCustomerBrand("", spec.value)) return [];
+      if (/^merk$/i.test(spec.label) && (isHiddenCustomerBrand("", spec.value) || /^overig$/i.test(spec.value))) return [];
       const value = customerDescription(spec.value);
       if (!value.trim() || mentionsHiddenSupplier(value)) return [];
       return [{ ...spec, value }];

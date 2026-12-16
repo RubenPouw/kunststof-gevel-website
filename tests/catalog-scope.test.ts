@@ -330,3 +330,49 @@ test("linerio and wonderboard stay out of the kunststof-gevel catalog", () => {
   assert.equal(catalog.brands.some((brand) => brand.slug === "linerio" || brand.slug === "wonderboard"), false);
   assert.equal(mapShopifyProduct(shop({ handle: "linerio-startprofiel-s-2650x28x12", title: "Linerio startprofiel S" })), null);
 });
+
+test("a Hulpstukken product type stays on hulpstukken, a vensterbank title does not", () => {
+  assert.equal(categoryFromProductType("Hulpstukken"), "montage");
+  assert.equal(categoryFromProductType("Hulpstukken > Hoekprofielen"), "montage");
+  assert.equal(categoryFromProductType("Hulpstukken > Toebehoren"), "montage");
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "hoekprofiel-100x20x3-mm-afgerond",
+        title: "Hoekprofiel 100x20x3 mm afgerond",
+        productType: "Hulpstukken > Afwerkprofielen",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "unifix-primer",
+        title: "Unifix primer",
+        productType: "Hulpstukken > Dakafwerking",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "gevelbekleding",
+      productType: "Hulpstukken > Gevelbekleding",
+      name: "Hoekprofiel 30x20x2 mm",
+      slug: "hoekprofiel-30x20x2-mm",
+      brandSlug: "overig",
+    }),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "steenlook-vensterbank-eindkap-500-mm",
+        title: "Steenlook eindkap 500 mm",
+        productType: "Hulpstukken > Eindkappen",
+      }),
+    ),
+    "vensterbanken",
+  );
+});
