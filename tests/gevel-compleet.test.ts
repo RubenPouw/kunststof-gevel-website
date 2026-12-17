@@ -16,6 +16,7 @@ import { buildFacadeQuote } from "../src/lib/facade/quote.ts";
 import { gevelCompleetHref, showsGevelCompleetLink } from "../src/lib/facade/link.ts";
 import { choiceFromCart, choiceFromQuery } from "../src/lib/facade/select.ts";
 import { FACADE_LINE_RULES, ruleForProduct } from "../src/lib/facade/rules.ts";
+import { resolvePublicCategory } from "../src/lib/shopify/map.ts";
 import { site } from "../src/lib/site.ts";
 import type { Product } from "../src/lib/catalog/types.ts";
 
@@ -345,4 +346,55 @@ test("step 1 only lists gevelbekleding and ignores a panel that is not one", () 
   assert.equal(flow.includes("isCalculablePanel"), false);
   assert.equal(select.includes("isCalculablePanel"), false);
   assert.equal(select.includes("showsGevelCompleetLink"), true);
+});
+
+test("Heering ceiling and hygiene boards are not a gevel panel", () => {
+  const base = staticProducts.find((item) => item.slug === "keralit-sponning-143");
+  assert.ok(base);
+  const offer = (name: string, slug: string, productType: string, brandSlug: string) => {
+    const category = resolvePublicCategory({
+      category: "gevelbekleding",
+      productType,
+      name,
+      slug,
+      brandSlug,
+    });
+    return showsGevelCompleetLink({ ...base, name, slug, category, brandSlug });
+  };
+  const removed = [
+    ["Platpaneel 100x9mm", "platpaneel-100x9mm", "Wandpanelen"],
+    ["Platpaneel 400x9mm", "platpaneel-400x9mm", "Wandpanelen"],
+    ["Paneelvulling 125x24mm", "paneelvulling-125x24mm", "Wandpanelen"],
+    ["Paneelplusvulling 100x20mm", "paneelplusvulling-100x20mm", "Wandpanelen"],
+    ["Paneel afgerond 150x25x9mm", "paneel-afgerond-150x25x9mm", "Wandpanelen"],
+    ["Sponningschroot 100x10mm", "sponningschroot-100x10mm", "Sponningdelen"],
+    ["Sponningschroot 250x10mm", "sponningschroot-250x10mm", "Sponningdelen"],
+    ["Foodcare paneel massief 200x8mm", "foodcare-paneel-massief-200x8mm", "Wandpanelen"],
+    ["Rabatdeel hardschuim 150mm", "rabatdeel-hardschuim-150mm", "Rabatdelen"],
+    ["Extra Stabil paneel 100x10mm", "extra-stabil-paneel-100x10mm", "Wandpanelen"],
+  ] as const;
+  for (const [name, slug, productType] of removed) {
+    assert.equal(
+      resolvePublicCategory({ category: "gevelbekleding", productType, name, slug, brandSlug: "heering" }),
+      "plafondpanelen",
+    );
+    assert.equal(offer(name, slug, productType, "heering"), false);
+    assert.equal(choiceFromQuery([{ ...base, name, slug, category: "plafondpanelen", brandSlug: "heering" }], { paneel: slug }), null);
+  }
+  assert.equal(offer("Novicell sponningdeel 167 mm fijne nerf", "novicell-sponningdeel-167-mm-fijne-nerf", "Sponningdelen", "novicell"), true);
+  assert.equal(offer("Novicell rabat 167 mm fijne nerf (enkel)", "novicell-rabat-167-mm-fijne-nerf-enkel", "Rabatdelen", "novicell"), true);
+  assert.equal(offer("Novicell potdeksel 167mm grove nerf", "novicell-potdeksel-167mm-grove-nerf", "Heering overig", "novicell"), true);
+  assert.equal(offer("Multitexx gevelpaneel 250 mm structuur", "multitexx-gevelpaneel-250-mm-structuur", "Sponningdelen", "multitexx"), true);
+  assert.equal(offer("Milexx Rabatdeel 150 mm", "milexx-rabatdeel-150-mm", "Milexx", "milexx"), true);
+  assert.equal(offer("Keralit sponningdeel 143mm", "keralit-sponningdeel-143mm", "Sponningdelen", "keralit"), true);
+  assert.equal(
+    resolvePublicCategory({
+      category: "dakranden",
+      productType: "Dakrand",
+      name: "Volschuim platpaneel 150x9 mm",
+      slug: "volschuim-platpaneel-150x9-mm",
+      brandSlug: "milin",
+    }),
+    "dakranden",
+  );
 });
