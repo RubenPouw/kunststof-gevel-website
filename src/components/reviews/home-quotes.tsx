@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 import { SectionHead } from "@/components/brand/section-head";
 import { ReviewStars } from "@/components/reviews/stars";
@@ -18,20 +21,38 @@ export function HomeQuotes({ reviews }: { reviews: PublicReview[] }) {
           </Link>
         }
       />
-      <ul className="grid gap-12 lg:grid-cols-3 lg:gap-16">
+      <ul className="grid items-start gap-12 lg:grid-cols-3 lg:gap-16">
         {quotes.map((review) => (
-          <li key={review.id}>
-            <p className="font-mono text-[13px] text-kg-text-2">
-              {review.authorName}
-              {formatReviewDate(review.createdAt) ? ` · ${formatReviewDate(review.createdAt)}` : ""}
-            </p>
-            <div className="mt-3">
-              <ReviewStars rating={review.rating} />
-            </div>
-            <blockquote className="mt-4 line-clamp-4 text-[17px] leading-[1.65]">{review.text}</blockquote>
-          </li>
+          <QuoteCard key={review.id} review={review} />
         ))}
       </ul>
     </section>
+  );
+}
+
+function QuoteCard({ review }: { review: PublicReview }) {
+  const [open, setOpen] = useState(false);
+  const long = review.text.length > 180;
+  return (
+    <li>
+      <p className="font-mono text-[13px] text-kg-text-2">
+        {review.authorName}
+        {formatReviewDate(review.createdAt) ? ` · ${formatReviewDate(review.createdAt)}` : ""}
+      </p>
+      <div className="mt-3">
+        <ReviewStars rating={review.rating} />
+      </div>
+      <blockquote className={`mt-4 text-[17px] leading-[1.65] ${open ? "" : "line-clamp-4"}`}>{review.text}</blockquote>
+      {long ? (
+        <button
+          type="button"
+          className="mt-2 font-mono text-[13px] text-kg-navy underline"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Minder" : "Lees verder"}
+        </button>
+      ) : null}
+    </li>
   );
 }

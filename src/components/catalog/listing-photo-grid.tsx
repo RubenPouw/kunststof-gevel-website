@@ -4,6 +4,7 @@ import { ProductPhoto } from "@/components/brand/product-photo";
 import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { SquareMetrePrice } from "@/components/catalog/square-metre-price";
 import type { ListingCardModel } from "@/lib/catalog/listing";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { productAlt } from "@/lib/seo/alt";
 
@@ -55,9 +56,19 @@ function ListingPhotoCard({ card }: { card: ListingCardModel }) {
       <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
         {priced ? (
           <>
-            <VatPrice incl={incl}  />
+            <VatPrice
+              incl={incl}
+              labeled={false}
+              suffix={` ${priceUnitSuffix({
+                saleUnit: card.saleUnit,
+                length: card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length,
+                category: card.category,
+                name: card.name,
+              })}`}
+            />
             <VatLengthCaption
               length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : swatch?.length}
+              withVat={false}
               className="mt-1 block text-[12px] font-normal text-kg-text-2"
             />
             <SquareMetrePrice incl={perM2} />

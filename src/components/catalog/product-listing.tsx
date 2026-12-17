@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { VatSwitch } from "@/components/brand/vat-switch";
 import { ListingCard } from "@/components/catalog/listing-card";
 import { KozijnTypeTiles } from "@/components/catalog/kozijn-type-tiles";
 import { ActiveFilterChips, AfwerkCategoryBar, ListingFiltersPanel } from "@/components/catalog/listing-filters";
@@ -300,7 +301,14 @@ export function ProductListing({
                   ? "Geen artikelen"
                   : "Geen producten met deze filters."
                 : `${rangeStart} - ${rangeEnd} van ${total} ${productWord}`}
+              <span className="kg-vat ml-3">
+                <span className="kg-vat-incl">Prijzen incl. btw</span>
+                <span className="kg-vat-excl">Prijzen excl. btw</span>
+              </span>
             </p>
+            <div className="mt-2 xl:hidden">
+              <VatSwitch tone="light" compact />
+            </div>
             <div className="flex items-center gap-2">
               {showFilters ? (
                 <button

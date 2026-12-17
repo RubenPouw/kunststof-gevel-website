@@ -88,7 +88,10 @@ export function ChatButton() {
     <div
       data-chat-launcher=""
       className="fixed z-[80] flex flex-col items-end gap-3"
-      style={{ right: CHAT_EDGE, bottom }}
+      style={{
+        right: `calc(${CHAT_EDGE}px + env(safe-area-inset-right, 0px))`,
+        bottom: `calc(${bottom}px + env(safe-area-inset-bottom, 0px))`,
+      }}
     >
       {open ? (
         <div

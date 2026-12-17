@@ -308,10 +308,10 @@ function HplColorCard({ card, heading }: { card: HplCard; heading: "h2" | "h3" }
       <p className="mt-auto border-t border-kg-lijn pt-2.5 text-right font-mono text-[14px]">
         {priced ? (
           <>
-            <VatPrice incl={card.price}  />
+            <VatPrice incl={card.price} labeled={false} suffix=" /plaat" />
             <span className="kg-vat mt-1 block text-[12px] font-normal text-kg-text-2">
-              <span className="kg-vat-incl">per plaat van 3050 × 1300 mm incl. btw</span>
-              <span className="kg-vat-excl">per plaat van 3050 × 1300 mm excl. btw</span>
+              <span className="kg-vat-incl">per plaat van 3050 × 1300 mm</span>
+              <span className="kg-vat-excl">per plaat van 3050 × 1300 mm</span>
             </span>
             <SquareMetrePrice incl={perM2} />
           </>

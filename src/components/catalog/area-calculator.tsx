@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { VatPrice } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
@@ -47,6 +47,11 @@ export function AreaCalculator({
   }, [height, openings, panelsPerM2, width]);
 
   const wastePct = Math.round(FACADE_WASTE * 100);
+
+  useEffect(() => {
+    if (!assumedLength) return;
+    console.warn("[catalog] ontbrekend veld", { field: "Lengte" });
+  }, [assumedLength]);
 
   return (
     <div className="border border-kg-lijn bg-white p-4">
@@ -95,11 +100,8 @@ export function AreaCalculator({
         </label>
       </div>
       {order.ok ? (
-        <p className="mt-3 font-mono text-[14px]">
-          {formatNlNumber(order.grossM2, 1)} m² bruto
-          {order.openingsM2 > 0 ? ` minus ${formatNlNumber(order.openingsM2, 1)} m² openingen` : ""} ={" "}
-          {formatNlNumber(order.netM2, 1)} m². Met {wastePct}% snijverlies: {order.panels} panelen van{" "}
-          {lengthLabel} ·{" "}
+        <p className="mt-3 font-mono text-[14px] tabular-nums">
+          {formatNlNumber(order.netM2, 1)} m² + {wastePct}% snijverlies → {order.panels} panelen van {lengthLabel} ·{" "}
           <VatPrice
             incl={centsToEuros(lineFromUnitIncl(unitIncl, order.panels).inclCents)}
             excl={centsToEuros(lineFromUnitIncl(unitIncl, order.panels).exclCents)}
@@ -118,7 +120,7 @@ export function AreaCalculator({
             onClick={() => order.ok && onOrder(order.panels)}
             className={cn(buttonVariants({ variant: "primary", size: "sm" }))}
           >
-            Zet {order.ok ? order.panels : ""} panelen in winkelwagen
+            In winkelwagen · {order.ok ? order.panels : ""} panelen
           </button>
           <button
             type="button"
@@ -140,7 +142,7 @@ export function AreaCalculator({
       )}
       <p className="mt-2 font-mono text-[13px] text-kg-text-2">
         {assumedLength
-          ? "Lengte 6 m aangehouden, omdat de artikeldata geen paneellengte geeft. Controleer het aantal voor je bestelt."
+          ? "Berekend met paneellengte 6.000 mm."
           : taken
             ? "Aantal staat bij de bestelling. Je past het nog aan voor je op de knop drukt."
             : "Ramen en deuren trek je af. Snijverlies zit in het aantal panelen."}
