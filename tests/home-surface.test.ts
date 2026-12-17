@@ -91,15 +91,16 @@ test("HPL category starts with the colour hub and leaves other listings alone", 
 test("listing rows keep a readable name and aligned controls", () => {
   const row = read("../src/components/catalog/listing-row.tsx");
   assert.equal(row.includes("lg:contents"), false);
-  assert.match(row, /min-w-0 flex-1/);
+  assert.match(row, /min-w-0/);
   assert.match(row, /break-words/);
-  assert.match(row, /@min-\[640px\]:grid-cols-\[minmax\(7\.5rem,1fr\)_7\.5rem_8\.5rem_10\.5rem\]/);
+  assert.match(row, /min-\[1200px\]:\[grid-template-areas:'thumb_info_tools_price_buy'\]/);
+  assert.equal(row.includes("10.5rem"), false);
   const products = read("../src/components/catalog/product-listing.tsx");
   assert.match(products, /photoGrid \? \(\s*<ListingPhotoGrid/);
   assert.match(products, /<ListingRow/);
 });
 
-test("category cards are a carousel of packshots in the fixed order", () => {
+test("category cards are a five-column grid of packshots in the fixed order", () => {
   const grid = read("../src/components/home/assortment-grid.tsx");
   assert.equal(grid.includes("/categorie/gevelbekleding.webp"), false);
   assert.equal(grid.includes("/categorie/kozijnen.webp"), false);
@@ -108,10 +109,11 @@ test("category cards are a carousel of packshots in the fixed order", () => {
   assert.equal(grid.includes("canexel"), false);
   assert.equal(grid.includes("linerio"), false);
   assert.equal(grid.includes("wonderboard"), false);
-  assert.match(grid, /aria-label="Vorige categorieën"/);
-  assert.match(grid, /aria-label="Volgende categorieën"/);
+  assert.equal(grid.includes("Vorige categorieën"), false);
+  assert.match(grid, /min-\[1200px\]:grid-cols-5/);
+  assert.match(grid, /grid-cols-2/);
   assert.match(grid, /aspect-\[4\/3\]/);
-  assert.match(grid, /fit="contain"/);
+  assert.match(grid, /fit="cover"/);
   const names = [...grid.matchAll(/name: "([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(names, [
     "Gevelbekleding",

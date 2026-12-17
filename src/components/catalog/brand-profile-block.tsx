@@ -93,7 +93,7 @@ export function BrandProfileBlock({
                   {offer ? (
                     <>
                       <span className="mr-1 text-[13px] font-normal text-kg-text-2">Vanaf</span>
-                      <VatPrice incl={offer.incl}  />
+                      <VatPrice incl={offer.incl} labeled={false} suffix={offer.length && /\d/.test(offer.length) ? " /paneel" : " /stuk"} />
                     </>
                   ) : (
                     BRAND_PROFILE_COPY.onRequest

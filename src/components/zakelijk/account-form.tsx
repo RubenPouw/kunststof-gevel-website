@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { useVatChoose } from "@/components/brand/vat-provider";
 import { buttonVariants } from "@/components/ui/button";
+import { ACCOUNT_KIND_STORAGE } from "@/lib/vat-mode";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
@@ -14,6 +16,7 @@ export function ZakelijkAccountForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const chooseVat = useVatChoose();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +45,12 @@ export function ZakelijkAccountForm() {
         return;
       }
       setSent(true);
+      try {
+        localStorage.setItem(ACCOUNT_KIND_STORAGE, "zakelijk");
+      } catch {
+        /* storage can be blocked */
+      }
+      chooseVat("excl");
     } catch {
       setError("De aanvraag is niet aangekomen. Probeer het opnieuw.");
     } finally {

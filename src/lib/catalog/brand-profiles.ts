@@ -113,14 +113,15 @@ export function lengthMeters(length: string | undefined): number | undefined {
   return undefined;
 }
 
-export function lengthCaption(length: string | undefined, vat: "incl" | "excl"): string {
+export function lengthCaption(length: string | undefined, vat: "incl" | "excl", withVat = true): string {
+  const tail = withVat ? ` ${vat}. btw` : "";
   const raw = length?.trim();
-  if (raw && /\d\s*[x×]\s*\d/i.test(raw)) return `per plaat van ${raw} ${vat}. btw`;
+  if (raw && /\d\s*[x×]\s*\d/i.test(raw)) return `per plaat van ${raw}${tail}`;
   const meters = lengthMeters(raw);
-  if (!meters) return `per stuk ${vat}. btw`;
+  if (!meters) return `per stuk${tail}`;
   const cmExact = meters * 100;
   const cm = Math.abs(cmExact - Math.round(cmExact)) < 0.05 ? Math.round(cmExact) : Math.round(cmExact * 10) / 10;
-  return `per lengte van ${cm.toLocaleString("nl-NL")} cm ${vat}. btw`;
+  return `per lengte van ${cm.toLocaleString("nl-NL")} cm${tail}`;
 }
 
 export function widthLabel(product: Product): string | null {

@@ -12,7 +12,8 @@ import { buttonVariants } from "@/components/ui/button";
 import type { ListingCardModel } from "@/lib/catalog/listing";
 import { describeMeasure } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
-import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
+import { customerDeliveryLine } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
 import { stockLabel } from "@/lib/week";
@@ -32,10 +33,18 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
   const shown = hover ?? index;
   const selected = card.swatches[shown] ?? card.swatches[0];
   const status = stockLabel(selected?.inStock ?? false, selected?.stockText);
-  const delivery = leadTimeLabel(
-    selected?.inStock ? null : confirmedLeadTimeWeeks(card.category, card.slug),
-    status.text,
-  );
+  const delivery = customerDeliveryLine({
+    category: card.category,
+    slug: card.slug,
+    inStock: selected?.inStock ?? false,
+    stockText: selected?.stockText,
+  });
+  const unit = priceUnitSuffix({
+    saleUnit: card.saleUnit,
+    length: card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length,
+    category: card.category,
+    name: card.name,
+  });
   const incl = selected?.price ?? 0;
   const sku = (selected?.sku ?? card.slug).replace(/-3M$/, "");
   const priced = card.hasPrice && (selected?.price ?? 0) > 0;
@@ -92,9 +101,10 @@ export function ListingCard({ card }: { card: ListingCardModel }) {
           <span className="text-right">
             {priced ? (
               <>
-                <VatPrice incl={incl}  />
+                <VatPrice incl={incl} labeled={false} suffix={` ${unit}`} />
                 <VatLengthCaption
                   length={card.saleUnit === "sheet" ? "3050 × 1300 mm" : selected?.length}
+                  withVat={false}
                   className="mt-1 block text-[12px] font-normal text-kg-text-2"
                 />
                 <SquareMetrePrice incl={perM2} />

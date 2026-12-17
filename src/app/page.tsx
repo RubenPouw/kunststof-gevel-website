@@ -9,13 +9,15 @@ import { HomeGuides } from "@/components/seo/home-guides";
 import { HomeHero } from "@/components/home/home-hero";
 import { ProjectMosaic } from "@/components/home/project-mosaic";
 import { HomeQuotes } from "@/components/reviews/home-quotes";
-import { ReviewBar } from "@/components/reviews/review-bar";
+import { ReviewBar, ReviewOneLine } from "@/components/reviews/review-bar";
 import { SamplesSection } from "@/components/home/samples-section";
 import { RichText } from "@/components/seo/article";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getFeaturedProducts, listBrands, listCategories, listProducts } from "@/lib/catalog";
 import { faqJsonLd } from "@/lib/seo/schema";
 import { getReviewSnapshot } from "@/lib/reviews/read";
+import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
+import { formatPrice } from "@/lib/format";
 import { faqs, homeCanonical, homePageMetadata, homeSeoText } from "@/lib/site";
 
 export const metadata: Metadata = homePageMetadata();
@@ -36,6 +38,16 @@ export default async function HomePage() {
     ]),
   );
   const reviews = await getReviewSnapshot();
+  const heroProduct = products.find((item) => item.slug === "vinyplus-rondkantpaneel-150");
+  const heroVariant = heroProduct?.variants.find((item) => item.price > 0) ?? heroProduct?.variants[0];
+  const heroM2 = heroProduct
+    ? pricePerSquareMetre({
+        priceIncl: heroVariant?.price ?? heroProduct.price,
+        workingWidthMm: heroProduct.workingWidthMm,
+        length: heroVariant?.length || heroProduct.length,
+      })
+    : undefined;
+  const heroPrice = heroVariant?.price ?? heroProduct?.price;
 
   return (
     <div className="pb-8">
@@ -45,7 +57,21 @@ export default async function HomePage() {
       <div className="max-md:hidden">
         <ReviewBar />
       </div>
-      <HomeHero />
+      <HomeHero
+        badge={
+          heroProduct
+            ? {
+                name: "VinyPlus rondkant 150 mm",
+                priceLine: heroM2
+                  ? `${formatPrice(heroM2)} /m²`
+                  : heroPrice
+                    ? `${formatPrice(heroPrice)} /paneel`
+                    : undefined,
+              }
+            : undefined
+        }
+      />
+      <ReviewOneLine />
       <AssortmentGrid counts={counts} total={products.length} />
       <BrandMarquee brands={brands} />
       <Bestsellers products={featured} />

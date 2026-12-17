@@ -46,10 +46,11 @@ test("shipping copy uses the customer incl amounts and derives excl by dividing"
   assert.match(shippingEstimateInclCopy(), /499,00/);
   assert.equal(shippingEstimateInclCopy().includes("59,29"), false);
   assert.equal(shippingEstimateInclCopy().includes("603,79"), false);
-  assert.match(shippingEstimateBothCopy(), /41,28/);
-  assert.match(shippingEstimateBothCopy(), /412,40/);
+  assert.equal(shippingEstimateBothCopy().includes("41,28"), false);
+  assert.equal(shippingEstimateBothCopy().includes("412,40"), false);
   assert.match(shippingEstimateBothCopy(), /49,95/);
-  assert.match(shippingEstimateBothCopy(), /incl\. 21% btw/);
+  assert.match(shippingEstimateBothCopy(), /499,00/);
+  assert.match(shippingEstimateBothCopy(), /incl\. btw/);
   assert.equal(shippingEstimateBothCopy().includes("—"), false);
   assert.equal(exclVat(121), 100);
   assert.notEqual(inclVat(SHIPPING_FLAT), SHIPPING_FLAT);

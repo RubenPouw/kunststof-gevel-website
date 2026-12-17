@@ -6,9 +6,11 @@ import { cn } from "@/lib/utils";
 
 export function VatSwitch({
   tone = "dark",
+  compact = false,
   className,
 }: {
   tone?: "dark" | "light";
+  compact?: boolean;
   className?: string;
 }) {
   const mode = useVatMode();
@@ -19,20 +21,25 @@ export function VatSwitch({
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className={cn("flex items-center", compact ? "gap-0" : "gap-3")}>
       <div
         role="group"
-        aria-label="Particulier of zakelijk"
-        className={cn("kg-btw-switch", tone === "light" && "kg-btw-switch-light", className)}
+        aria-label="Incl. of excl. btw"
+        className={cn(
+          "kg-btw-switch",
+          compact && "kg-btw-switch-compact",
+          tone === "light" && "kg-btw-switch-light",
+          className,
+        )}
       >
         <button type="button" data-mode="incl" aria-pressed={mode === "incl"} onClick={() => pick("incl")}>
-          Particulier
+          Incl.
         </button>
         <button type="button" data-mode="excl" aria-pressed={mode === "excl"} onClick={() => pick("excl")}>
-          Zakelijk
+          Excl.
         </button>
       </div>
-      <span className="kg-vat-excl font-mono text-[13px] text-kg-signal">Op rekening mogelijk</span>
+      {compact ? null : <span className="kg-vat-excl font-mono text-[13px] text-kg-signal">Op rekening mogelijk</span>}
     </div>
   );
 }

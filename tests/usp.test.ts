@@ -92,10 +92,11 @@ test("mobile USP bar shows only the shipping line and keeps it on one line", () 
   );
 
   const strip = readFileSync(new URL("../src/components/brand/facts-strip.tsx", import.meta.url), "utf8");
-  assert.match(strip, /uspForMobile/);
   assert.match(strip, /uspMobileValue/);
-  assert.match(strip, /max-md:hidden/);
-  assert.match(strip, /max-md:whitespace-nowrap/);
+  assert.match(strip, /md:hidden/);
+  assert.match(strip, /h-10/);
+  assert.match(strip, /4000/);
+  assert.match(strip, /prefers-reduced-motion/);
   assert.match(strip, /font-bold/);
   assert.equal(strip.includes('pathname === "/"'), false);
   assert.equal(strip.includes("\u2014") || strip.includes("\u2013"), false);

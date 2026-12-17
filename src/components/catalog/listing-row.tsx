@@ -25,8 +25,9 @@ import {
 } from "@/lib/catalog/listing-row-choice";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
 import { formatLengthMm } from "@/lib/format";
-import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
+import { customerDeliveryLine } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
 import { stockLabel } from "@/lib/week";
@@ -56,10 +57,22 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
     selectedPrice: incl,
   });
   const buttonLabel = rowCartButtonLabel({ canBuy, lengthMode, lengthChosen, added });
+  const singleLength = lengthMode === "text" ? lengthChoices[0]?.length : "";
   const status = stockLabel(variant?.inStock ?? false, variant?.stockText);
   const delivery = variant
-    ? leadTimeLabel(variant.inStock ? null : confirmedLeadTimeWeeks(card.category, card.slug), status.text)
+    ? customerDeliveryLine({
+        category: card.category,
+        slug: card.slug,
+        inStock: variant.inStock,
+        stockText: variant.stockText,
+      })
     : "";
+  const unit = priceUnitSuffix({
+    saleUnit: card.saleUnit,
+    length: card.saleUnit === "sheet" ? "3050 × 1300 mm" : (variant?.length || singleLength || lengthChoices[0]?.length),
+    category: card.category,
+    name: card.name,
+  });
   const sku = (variant?.sku ?? "").replace(/-3M$/, "");
   const perM2 = variant
     ? pricePerSquareMetre({
@@ -72,7 +85,6 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
   const image = variant?.image ?? swatch?.image;
   const measure = describeMeasure(card.name, lengthChoices.length ? (variant?.length ?? "") : "stuk", card.workingWidthMm);
   const captionLength = card.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length;
-  const singleLength = lengthMode === "text" ? lengthChoices[0]?.length : "";
 
   function pickColour(nextIndex: number) {
     const match = card.swatches[nextIndex];
@@ -100,7 +112,7 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
       skuLabel: sku,
     });
     setAdded(true);
-    window.setTimeout(() => setAdded(false), 1600);
+    window.setTimeout(() => setAdded(false), 2000);
   }
 
   function onCartClick() {
@@ -118,26 +130,25 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
         ? `${measure.text} werkend`
         : `${measure.label} ${measure.text}`;
 
-  const wideControls =
-    lengthMode === "text"
-      ? "@min-[640px]:grid-cols-[7.5rem_minmax(8.5rem,1fr)_10.5rem]"
-      : "@min-[420px]:grid-cols-2 @min-[640px]:grid-cols-[minmax(7.5rem,1fr)_7.5rem_8.5rem_10.5rem]";
+  const cartText =
+    added && buttonLabel === "Toegevoegd"
+      ? `Toegevoegd · ${cart.lines.length} ${cart.lines.length === 1 ? "regel" : "regels"}`
+      : buttonLabel;
 
   return (
-    <article className="@container kg-soft-card flex w-full min-w-0 flex-col gap-3 p-4">
-      <div className="flex min-w-0 gap-3">
-        <Link href={`/producten/${card.slug}`} className="shrink-0 text-inherit no-underline hover:no-underline">
-          <ProductPhoto
-            image={image}
-            alt={productAlt(card, swatch?.name)}
-            sizes="72px"
-            fallback={swatch?.hex}
-            bevel={8}
-            className="size-[72px]"
-            imageClassName="p-1"
-          />
-        </Link>
-        <div className="min-w-0 flex-1">
+    <article className="kg-soft-card grid w-full min-w-0 items-center gap-3 p-4 [grid-template-areas:'thumb_info_price'_'tools_tools_buy'] grid-cols-[72px_minmax(0,1fr)_auto] min-[1200px]:grid-cols-[72px_minmax(0,1fr)_minmax(0,auto)_auto_auto] min-[1200px]:[grid-template-areas:'thumb_info_tools_price_buy']">
+      <Link href={`/producten/${card.slug}`} className="shrink-0 text-inherit no-underline hover:no-underline [grid-area:thumb]">
+        <ProductPhoto
+          image={image}
+          alt={productAlt(card, swatch?.name)}
+          sizes="72px"
+          fallback={swatch?.hex}
+          bevel={8}
+          className="size-[72px]"
+          imageClassName="p-1"
+        />
+      </Link>
+      <div className="min-w-0 [grid-area:info]">
           {sku ? <p className="font-mono text-[13px] break-words text-kg-text-2">Art. {sku}</p> : null}
           <h3 className="mt-0.5 text-[16px] leading-snug font-medium break-words">
             <Link href={`/producten/${card.slug}`} className="text-inherit no-underline hover:no-underline">
@@ -155,21 +166,22 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
               {delivery}
             </p>
           ) : null}
+      </div>
+
+      <div className="flex min-w-0 flex-wrap items-center gap-2 [grid-area:tools]">
           {colourMode === "text" && swatch ? (
-            <div className="mt-3 min-w-0">
-              <ColourName value={swatch.name} className="font-mono text-[12px] text-kg-text-2" />
-            </div>
+            <ColourName value={swatch.name} className="font-mono text-[12px] text-kg-text-2" />
           ) : null}
           {colourMode === "select" && swatch ? (
-            <div className="mt-3 flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <ColourSwatch name={swatch.name} hex={swatch.hex} family={swatch.family} size={18} />
-              <label className="min-w-0 flex-1">
+              <label className="min-w-0">
                 <span className="sr-only">Kleur</span>
                 <select
                   aria-label="Kleur"
                   value={String(index)}
                   onChange={(event) => pickColour(Number(event.target.value))}
-                  className={cn(controlClass, "max-w-[16rem]")}
+                  className={cn(controlClass, "w-full max-w-[12rem]")}
                 >
                   {card.swatches.map((item, itemIndex) => (
                     <option key={item.sampleId || `${item.name}-${itemIndex}`} value={itemIndex}>
@@ -180,10 +192,6 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
               </label>
             </div>
           ) : null}
-        </div>
-      </div>
-
-      <div className={cn("grid min-w-0 grid-cols-1 items-center gap-3", wideControls)}>
         {lengthMode === "select" ? (
           <label className="block min-w-0">
             <span className="sr-only">Lengte</span>
@@ -237,18 +245,19 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
             +
           </button>
         </div>
+      </div>
 
-        <div className="min-w-0 text-right font-mono">
+        <div className="min-w-0 text-right font-mono [grid-area:price]">
           {variant && incl > 0 ? (
             <span className="block">
               <span className="block text-[18px] leading-none font-medium text-kg-navy">
-                <VatPrice incl={incl} />
+                <VatPrice incl={incl} labeled={false} suffix={` ${unit}`} />
               </span>
-              <VatLengthCaption length={captionLength} className="mt-1 block text-[12px] text-kg-text-2" />
+              <VatLengthCaption length={captionLength} withVat={false} className="mt-1 block text-[12px] text-kg-text-2" />
             </span>
           ) : buttonLabel === "Kies lengte" && fromPrice ? (
             <span className="block text-[18px] leading-none font-medium text-kg-navy">
-              vanaf <VatPrice incl={fromPrice} />
+              vanaf <VatPrice incl={fromPrice} labeled={false} suffix={` ${unit}`} />
             </span>
           ) : (
             <span className="text-[14px] text-kg-text-2">Prijs op aanvraag</span>
@@ -265,19 +274,19 @@ export function ListingRow({ card }: { card: ListingCardModel }) {
           <button
             type="button"
             onClick={onCartClick}
-            className={cn(buttonVariants({ variant: "primary", size: "sm" }), "h-11 w-full min-w-0 px-2 whitespace-normal text-center leading-tight")}
+            aria-label="Voeg toe aan winkelwagen"
+            className={cn(buttonVariants({ variant: "primary", size: "sm" }), "h-auto min-h-11 w-full min-w-0 px-2 whitespace-normal text-center leading-tight [grid-area:buy]")}
           >
-            {buttonLabel}
+            {cartText}
           </button>
         ) : (
           <Link
             href={`/producten/${card.slug}`}
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-11 w-full min-w-0 px-2 whitespace-normal text-center leading-tight no-underline hover:no-underline")}
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-11 w-full min-w-0 px-2 whitespace-normal text-center leading-tight no-underline hover:no-underline [grid-area:buy]")}
           >
             Bekijk
           </Link>
         )}
-      </div>
     </article>
   );
 }

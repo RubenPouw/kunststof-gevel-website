@@ -84,13 +84,17 @@ test("incl copy shows 49,95 and 499, excl copy is those amounts divided by 1,21"
 
   assert.match(incl, /€ 49,95 incl\. btw/);
   assert.match(incl, /€ 499,00 incl\. btw/);
-  assert.match(excl, /€ 41,28 excl\. btw/);
-  assert.match(excl, /€ 412,40 excl\. btw/);
-  assert.match(both, /€ 41,28 excl\. btw \(€ 49,95 incl\. 21% btw\)/);
-  assert.match(both, /€ 412,40 excl\. btw \(€ 499,00 incl\. 21% btw\)/);
+  assert.match(excl, /€ 49,95 incl\. btw/);
+  assert.match(excl, /€ 499,00 incl\. btw/);
+  assert.equal(excl.includes("41,28"), false);
+  assert.equal(excl.includes("412,40"), false);
+  assert.match(both, /€ 49,95 incl\. btw/);
+  assert.match(both, /€ 499,00 incl\. btw/);
+  assert.equal(both.includes("41,28"), false);
+  assert.equal(both.includes("412,40"), false);
   assert.match(policy, /€ 49,95 incl\. btw/);
-  assert.match(policy, /€ 41,28 excl\. btw/);
   assert.match(policy, /€ 499,00 incl\. btw/);
+  assert.equal(policy.includes("41,28"), false);
 
   for (const copy of [incl, excl, both, policy]) {
     assert.equal(copy.includes("59,29"), false, copy);

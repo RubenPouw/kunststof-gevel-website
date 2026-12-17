@@ -12,9 +12,13 @@ const HERO_PHOTO = {
   alt: "Overstek en gevel in VinyPlus rondkantpaneel Turners eiken shadow, met downlight in het plafond",
 };
 
-export function HomeHero() {
+export function HomeHero({
+  badge,
+}: {
+  badge?: { name: string; priceLine?: string };
+}) {
   return (
-    <section className="container-kg pt-10 pb-4 lg:pt-14">
+    <section className="container-kg pt-3 pb-4 lg:pt-14">
       <div className="grid items-end gap-5 lg:grid-cols-[7fr_5fr]">
         <div>
           <HomeHeroCopy />
@@ -38,11 +42,15 @@ export function HomeHero() {
             className="object-cover object-[center_40%]"
           />
           <div className="absolute top-0 left-0 z-10 bg-kg-navy px-[18px] py-3.5 font-mono text-[13px] leading-[1.5] text-kg-kalk">
-            VinyPlus rondkant Turners eiken shadow
+            {badge?.name ?? "VinyPlus rondkant 150 mm"}
+            {badge?.priceLine ? (
+              <>
+                {" · "}
+                <span className="text-[22px] font-medium tracking-[-0.02em] sm:text-[26px]">{badge.priceLine}</span>
+              </>
+            ) : null}
             <br />
-            <span className="text-[22px] font-medium tracking-[-0.02em] sm:text-[26px]">
-              max. 3 werkdagen
-            </span>
+            <span className="text-[22px] font-medium tracking-[-0.02em] sm:text-[26px]">max. 3 werkdagen</span>
           </div>
         </Bevel>
       </div>

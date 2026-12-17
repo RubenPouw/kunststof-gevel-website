@@ -18,6 +18,7 @@ import { customerPageProduct, isHiddenCustomerBrand } from "@/lib/catalog/custom
 import { panelPhotoForProduct } from "@/lib/catalog/hero-aside";
 import { companionProducts, isCladdingPanel } from "@/lib/facade/match";
 import { breadcrumbJsonLd, faqJsonLd, productJsonLd } from "@/lib/seo/schema";
+import { shopifyThumb } from "@/lib/shopify/image";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -101,8 +102,10 @@ export default async function ProductPage({ params }: Props) {
       : (officialBrandLogo(product.brandSlug) ?? brandLogoSrc(product.brandSlug)),
     reviews,
   };
+  const heroSrc = product.images[0]?.url;
   return (
     <>
+      {heroSrc ? <link rel="preload" as="image" href={shopifyThumb(heroSrc, 800)} fetchPriority="high" /> : null}
       <JsonLd
         data={productJsonLd(product, categoryName, {
           includeBrand: true,
