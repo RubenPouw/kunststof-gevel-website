@@ -1,7 +1,7 @@
 import { resolveColour } from "@/lib/catalog/colours";
 import { shopifyVariantPriceIncl } from "@/lib/catalog/length-price";
 import { enrichProduct, inferProfileType } from "@/lib/catalog/derive";
-import { initialLength, isRealListedLength, parseWorkingWidthMm } from "@/lib/catalog/measures";
+import { initialLength, isCladdingPanelText, isRealListedLength, parseWorkingWidthMm } from "@/lib/catalog/measures";
 import { correctVariantImages } from "@/lib/catalog/variant-images";
 import { isHiddenOnKunststofGevel } from "@/lib/catalog/visibility";
 import {
@@ -152,7 +152,11 @@ export function normalizeTypeKey(value: string) {
 }
 
 export function categoryFromProductType(productType: string): CategorySlug | undefined {
-  return PRODUCT_TYPE_TO_CATEGORY[normalizeTypeKey(productType)];
+  const key = normalizeTypeKey(productType);
+  if (key === "hulpstukken" || key.startsWith("hulpstukken >") || key.startsWith("hulpstukken/")) {
+    return "montage";
+  }
+  return PRODUCT_TYPE_TO_CATEGORY[key];
 }
 
 export function categoryFromCollectionHandle(handle: string): CategorySlug | undefined {
@@ -174,6 +178,7 @@ export function categoryFromTitle(title: string): CategorySlug | undefined {
   if (/\bunipanel\b/.test(t) && /(bouwpaneel|sierlijst)/.test(t)) return "dakranden";
   if (/(dakrand|boeideel)/.test(t)) return "dakranden";
   if (/\bflorence\b/.test(t) || /(plafond\s*paneel|buitenplafond|binnenplafond)/.test(t)) return "plafondpanelen";
+  if (isCeilingOrHygienePanel(t)) return "plafondpanelen";
   if (
     /(rabat|sponning|velling|gevelpaneel|wandpaneel|potdeksel|steenstrip|leisteen|gevelbekleding|rondkant|quattro|vario|gevel)/.test(
       t,
@@ -203,19 +208,26 @@ export function inferCategory(
   if (fromType === "vensterbanken" || fromTitle === "vensterbanken") return "vensterbanken";
   if (isKozijnSheet(blob)) return "hpl-platen";
   if (isTerrasplankenProduct(product, collectionHandles)) return "composiet-vlonderplanken";
-  if (fromType) return fromType;
+  if (fromType) return keepPanelsOutOfHulpstukken(fromType, blob, product.productType);
 
   for (const handle of collectionHandles) {
     const fromCollection = categoryFromCollectionHandle(handle);
-    if (fromCollection) return fromCollection;
+    if (fromCollection) return keepPanelsOutOfHulpstukken(fromCollection, blob, product.productType);
   }
 
   for (const tag of product.tags) {
     const fromTag = categoryFromProductType(tag) ?? categoryFromCollectionHandle(tag);
-    if (fromTag) return fromTag;
+    if (fromTag) return keepPanelsOutOfHulpstukken(fromTag, blob, product.productType);
   }
 
-  return fromTitle ?? "montage";
+  return keepPanelsOutOfHulpstukken(fromTitle ?? "montage", blob, product.productType);
+}
+
+/** A cladding panel does not fall through into Hulpstukken. Profiles stay. */
+function keepPanelsOutOfHulpstukken(category: CategorySlug, text: string, productType?: string): CategorySlug {
+  if (category !== "montage") return category;
+  if (isCladdingPanelText(text, productType)) return "gevelbekleding";
+  return category;
 }
 
 /**
@@ -249,9 +261,13 @@ export function resolvePublicCategory(
             : isTerrasplankenProduct(product)
               ? "composiet-vlonderplanken"
               : fromType
-                ? fromType
+                ? keepPanelsOutOfHulpstukken(fromType, blob, product.productType)
                 : product.category;
-  return categoryForBrand(resolved, product.brandSlug);
+  return keepPanelsOutOfHulpstukken(
+    categoryForBrand(resolved, product.brandSlug),
+    blob,
+    product.productType,
+  );
 }
 
 function slugify(value: string) {
@@ -328,6 +344,16 @@ function colorHex(colorName: string, context = "") {
   const key = colorName.trim().toLowerCase();
   if (COLOR_HEX[key]) return COLOR_HEX[key];
   return resolveColour(colorName, context).hex;
+}
+
+/**
+ * Heering boards for a ceiling, a wall or a hygienic room.
+ * Platpaneel, sponningschroot, foodcare and hardschuim are not a gevel system.
+ */
+function isCeilingOrHygienePanel(title: string) {
+  return /platpaneel|paneelplusvulling|paneelvulling|paneel\s+afgerond|sponningschroot|foodcare\s+paneel|foodcare\s+vlak|\bhardschuim\b|extra\s*stabil/.test(
+    title,
+  );
 }
 
 function usableAlt(alt: string | null | undefined, fallback: string) {
@@ -453,13 +479,12 @@ export function brandsFromProducts(products: Product[], extras: Brand[] = []): B
     bySlug.set(brand.slug, brand);
   }
   for (const product of products) {
-    if (!bySlug.has(product.brandSlug)) {
-      bySlug.set(product.brandSlug, {
-        slug: product.brandSlug,
-        name: product.brand,
-        summary: `Producten van ${product.brand}.`,
-      });
-    }
+    if (!product.brand.trim() || bySlug.has(product.brandSlug)) continue;
+    bySlug.set(product.brandSlug, {
+      slug: product.brandSlug,
+      name: product.brand,
+      summary: `Producten van ${product.brand}.`,
+    });
   }
   const used = new Set(products.map((product) => product.brandSlug));
   return [...bySlug.values()].filter(

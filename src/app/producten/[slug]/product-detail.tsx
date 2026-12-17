@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
+import { VatSwitch } from "@/components/brand/vat-switch";
 import { AdviceBlock } from "@/components/catalog/advice-block";
+import { AreaCalculator } from "@/components/catalog/area-calculator";
 import { CompleteFacade } from "@/components/catalog/complete-facade";
 import { ForgetDrawer } from "@/components/catalog/forget-drawer";
 import { MatchingAccessories } from "@/components/catalog/matching-accessories";
@@ -23,7 +25,9 @@ import { cartLineFromVariant } from "@/lib/facade/cart-line";
 import { showsGevelCompleetLink } from "@/lib/facade/link";
 import { coloursEqual, isCladdingPanel } from "@/lib/facade/match";
 import { findVariant, uniqueLengths } from "@/lib/catalog/derive";
+import { productDescriptionView } from "@/lib/catalog/description-view";
 import { describeMeasure, isRealListedLength } from "@/lib/catalog/measures";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
 import { getDefaultVariant, productHasPrice, profileRole } from "@/lib/catalog/helpers";
 import type { Product, ProductVariant } from "@/lib/catalog/types";
 import { colourOptionText } from "@/lib/catalog/colours";
@@ -31,7 +35,7 @@ import type { HeroAsidePhoto } from "@/lib/catalog/hero-aside";
 import { trackEcommerce } from "@/lib/tracking/ecommerce";
 import { pricePerSquareMetre } from "@/lib/catalog/square-metre";
 import { centsToEuros, exclVat, formatLengthMm, pdpAmounts } from "@/lib/format";
-import { confirmedLeadTimeWeeks, deliveryIndication, leadTimeLabel } from "@/lib/lead-time";
+import { customerDeliveryLine } from "@/lib/lead-time";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
 import { cn } from "@/lib/utils";
@@ -106,7 +110,8 @@ export function ProductDetail({
   const [added, setAdded] = useState(false);
   const [forgetOpen, setForgetOpen] = useState(false);
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("omschrijving");
-  const { add } = useCart();
+  const { add, lines } = useCart();
+  const cartLines = lines.length;
 
   const selected: ProductVariant = useMemo(
     () => findVariant(product, colorName, length) ?? fallback,
@@ -168,16 +173,13 @@ export function ProductDetail({
     });
   }, [canBuy, product.brand, product.name, product.slug, selected.price, selected.sku]);
 
-  function onAdd(count = qty, goCart = true) {
+  function onAdd(amount = qty) {
     if (!canBuy) return;
-    const line = cartLineFromVariant(product, selected, count);
+    const line = cartLineFromVariant(product, selected, amount);
     add({ ...line, skuLabel: `Art. ${skuShort} · ${measureText}` });
     setAdded(true);
-    if (cladding) {
-      setForgetOpen(true);
-      return;
-    }
-    if (goCart) router.push("/winkelwagen");
+    window.setTimeout(() => setAdded(false), 2000);
+    if (cladding) setForgetOpen(true);
   }
 
   const specs = sheet
@@ -332,10 +334,27 @@ export function ProductDetail({
             </p>
           ) : null}
 
+          <div className="xl:hidden">
+            <VatSwitch tone="light" compact />
+          </div>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[32px] leading-none font-bold">
-                {canBuy ? <VatPrice incl={centsToEuros(unit.inclCents)} excl={unitExcl} /> : "Prijs op aanvraag"}
+                {canBuy ? (
+                  <VatPrice
+                    incl={centsToEuros(unit.inclCents)}
+                    excl={unitExcl}
+                    labeled={false}
+                    suffix={` ${priceUnitSuffix({
+                      saleUnit: product.saleUnit,
+                      length: sheet ? "3050 × 1300 mm" : selected.length,
+                      category: product.category,
+                      name: product.name,
+                    })}`}
+                  />
+                ) : (
+                  "Prijs op aanvraag"
+                )}
               </p>
               <p className="mt-1 text-[14px] text-kg-text-2">
                 {canBuy ? (
@@ -344,7 +363,7 @@ export function ProductDetail({
                     {priceM2Incl ? (
                       <>
                         {" · "}
-                        <VatPrice incl={priceM2Incl} excl={priceM2Excl} suffix="/m²" />
+                        <VatPrice incl={priceM2Incl} excl={priceM2Excl} labeled={false} suffix=" /m²" />
                       </>
                     ) : null}
                   </>
@@ -360,10 +379,14 @@ export function ProductDetail({
               <p className="kg-vat-excl mt-1 font-mono text-[13px] text-kg-navy">Op rekening voor zakelijke klanten</p>
             </div>
             <p className="text-right font-mono text-[13px]">
-              <span className="block whitespace-nowrap" style={{ color: status.color }}>
-                {leadTimeLabel(selected.inStock ? null : confirmedLeadTimeWeeks(product.category, product.slug), status.text)}
+              <span className="block" style={{ color: status.color }}>
+                {customerDeliveryLine({
+                  category: product.category,
+                  slug: product.slug,
+                  inStock: selected.inStock,
+                  stockText: selected.stockText,
+                })}
               </span>
-              <span className="mt-1 block text-kg-navy">{deliveryIndication({ category: product.category, inStock: selected.inStock })}</span>
             </p>
           </div>
 
@@ -436,34 +459,52 @@ export function ProductDetail({
             </fieldset>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <div className="flex flex-col gap-2">
             {canBuy ? (
               <button
                 type="button"
                 onClick={() => onAdd()}
                 disabled={!selected.inStock}
-                className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1")}
+                aria-label="Voeg toe aan winkelwagen"
+                className={cn(buttonVariants({ variant: "primary" }), "h-auto min-h-12 w-full whitespace-normal px-3 text-center leading-tight")}
               >
-                In winkelwagen
+                {added
+                  ? `Toegevoegd · ${cartLines} ${cartLines === 1 ? "regel" : "regels"}`
+                  : (
+                    <>
+                      In winkelwagen · {qty} · <VatPrice incl={centsToEuros(unit.inclCents) * qty} labeled={false} />
+                    </>
+                  )}
               </button>
             ) : (
-              <Link href="/offerte" className={cn(buttonVariants({ variant: "primary" }), "h-12 flex-1 no-underline")}>
+              <Link href="/offerte" className={cn(buttonVariants({ variant: "primary" }), "h-auto min-h-12 w-full whitespace-normal no-underline")}>
                 Vraag de prijs
               </Link>
             )}
-            {product.sampleable ? (
-              <SampleAddButton
-                sample={sampleColor}
-                label="Gratis staal"
-                caption="Zie de kleur eerst in het echt"
-                variant="secondary"
-                size="default"
-                className="h-12"
-              />
-            ) : null}
-            <Link href="/offerte" className="flex h-12 items-center px-3 text-[15px] font-medium text-kg-text-2">
-              Montage via offerte
-            </Link>
+            <div className="grid grid-cols-2 gap-2">
+              {product.sampleable ? (
+                <SampleAddButton
+                  sample={sampleColor}
+                  label="Staal aanvragen · gratis"
+                  variant="secondary"
+                  size="default"
+                  className="h-auto min-h-12 w-full whitespace-normal px-2 text-center leading-tight"
+                />
+              ) : (
+                <Link
+                  href="/stalen"
+                  className={cn(buttonVariants({ variant: "secondary" }), "h-auto min-h-12 w-full whitespace-normal px-2 text-center leading-tight no-underline")}
+                >
+                  Staal aanvragen · gratis
+                </Link>
+              )}
+              <Link
+                href="/offerte"
+                className={cn(buttonVariants({ variant: "secondary" }), "h-auto min-h-12 w-full whitespace-normal px-2 text-center leading-tight no-underline")}
+              >
+                Montage via offerte
+              </Link>
+            </div>
           </div>
           {added ? (
             <p className="font-mono text-[13px] text-kg-stock">
@@ -476,6 +517,23 @@ export function ProductDetail({
           )}
 
           {showsGevelCompleetLink(product) ? <CompleteFacade panel={product} variant={selected} /> : null}
+          {!sheet && (selected.panelsPerM2 ?? product.panelsPerM2 ?? 0) > 0 ? (
+            <AreaCalculator
+              panelsPerM2={selected.panelsPerM2 ?? product.panelsPerM2 ?? 0}
+              lengthLabel={
+                product.specs.find((spec) => /^lengte$/i.test(spec.label))?.value ||
+                (selected.length ? formatLengthMm(selected.length) : "6.000 mm")
+              }
+              colourLabel={selected.colorName}
+              unitIncl={canBuy ? selected.price : 0}
+              assumedLength={
+                !product.specs.some((spec) => /^lengte$/i.test(spec.label)) &&
+                (Boolean(selected.lengthAssumed) || !selected.length)
+              }
+              onTake={(next) => setQty(next)}
+              onOrder={(next) => onAdd(next)}
+            />
+          ) : null}
           {sheet ? (
             <SheetCalculator
               sheetM2={product.sheetM2}
@@ -530,7 +588,7 @@ export function ProductDetail({
                 <p>Voor dit artikel staat geen montagehandleiding of prestatieverklaring online.</p>
               )
             ) : tab === "omschrijving" ? (
-              product.description ? <p>{product.description}</p> : <p>Geen omschrijving bij dit artikel.</p>
+              <DescriptionTab product={product} length={selected.length} sku={selected.sku} categoryName={categoryName} />
             ) : (
               <p>{tabCopy(sheet, tab)}</p>
             )}
@@ -572,12 +630,11 @@ export function ProductDetail({
           type="button"
           onClick={() => (canBuy ? onAdd() : router.push("/offerte"))}
           disabled={canBuy && !selected.inStock}
-          className={cn(buttonVariants({ variant: "primary" }), "h-12 min-w-0 flex-1")}
+          aria-label={canBuy ? "Voeg toe aan winkelwagen" : undefined}
+          className={cn(buttonVariants({ variant: "primary" }), "h-auto min-h-12 min-w-0 flex-1 whitespace-normal px-2 text-center leading-tight")}
         >
           {canBuy ? (
-            <>
-              In winkelwagen
-            </>
+            added ? `Toegevoegd · ${cartLines} ${cartLines === 1 ? "regel" : "regels"}` : `In winkelwagen · ${qty}`
           ) : (
             "Vraag de prijs"
           )}
@@ -585,10 +642,10 @@ export function ProductDetail({
         {product.sampleable ? (
           <SampleAddButton
             sample={sampleColor}
-            label="Gratis staal"
+            label="Staal aanvragen · gratis"
             variant="secondary"
             size="default"
-            className="h-12 shrink-0"
+            className="h-auto min-h-12 shrink-0 whitespace-normal px-2 text-center leading-tight"
           />
         ) : null}
       </div>
@@ -600,6 +657,47 @@ export function ProductDetail({
           companions={companions}
           colorName={selected.colorName}
         />
+      ) : null}
+    </div>
+  );
+}
+
+function DescriptionTab({
+  product,
+  length,
+  sku,
+  categoryName,
+}: {
+  product: Product;
+  length: string;
+  sku: string;
+  categoryName: string;
+}) {
+  const view = productDescriptionView({
+    description: product.description ?? "",
+    workingWidthMm: product.workingWidthMm,
+    length,
+    specs: product.specs,
+    colors: product.colors.map((color) => color.name),
+    brand: product.brand,
+    skus: sku ? [sku] : [],
+    categoryName,
+  });
+  if (!view.prose && view.rows.length === 0) return <p>Geen omschrijving bij dit artikel.</p>;
+  return (
+    <div>
+      {view.prose ? <p className="mb-4">{view.prose}</p> : null}
+      {view.rows.length > 0 ? (
+        <table className="w-full border-collapse text-[15px]">
+          <tbody>
+            {view.rows.map((row) => (
+              <tr key={row.label} className="border-b border-[#DDD9D0]">
+                <th className="w-[42%] py-2 pr-4 text-left font-mono text-[13px] font-normal text-[#4A5568]">{row.label}</th>
+                <td className="py-2 text-kg-navy">{row.label === "Kleuren" ? <ColourName value={row.value} /> : row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       ) : null}
     </div>
   );

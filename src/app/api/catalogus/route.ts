@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const basis = parseBasis(url.searchParams.get("basis") ?? "");
   if (!basis) return NextResponse.json({ error: "Onbekende lijst" }, { status: 400 });
-  if (basis.kind === "categorie" && (!isCategorySlug(basis.slug) || basis.slug === "montage")) {
+  if (basis.kind === "categorie" && !isCategorySlug(basis.slug)) {
     return NextResponse.json({ error: "Onbekende lijst" }, { status: 400 });
   }
 

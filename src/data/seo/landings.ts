@@ -31,6 +31,7 @@ type LandingProduct = {
   category: string;
   profileType: string;
   name: string;
+  slug?: string;
 };
 
 export function isLandingSlug(slug: string): slug is LandingSlug {
@@ -45,7 +46,8 @@ export function landingMatches(slug: LandingSlug, product: LandingProduct) {
   if (slug === "zierer-steenstrips") {
     return product.brandSlug === "zierer" || product.profileType === "steenstrip";
   }
-  return product.profileType === "vensterbank" || /vensterbank/i.test(product.name);
+  const text = `${product.name} ${product.slug ?? ""}`;
+  return product.category === "vensterbanken" || product.profileType === "vensterbank" || /vensterbank/i.test(text);
 }
 
 export const landingStories: Record<LandingSlug, LandingStory> = {

@@ -26,6 +26,16 @@ export function inferProductGroup(name: string, productType?: string): ProductGr
   return "toebehoren";
 }
 
+/**
+ * Gevelpanelen and Foodcare / hygienische wandbekleding panels are not hulpstukken.
+ * A Foodcare profiel stays a profile: the trim test runs before the panel test.
+ */
+export function isCladdingPanelText(name: string, productType?: string): boolean {
+  const text = `${name} ${productType ?? ""}`;
+  if (/hygienische\s*wandbekleding/i.test(text)) return true;
+  return inferProductGroup(name, productType) === "gevelpaneel";
+}
+
 function asNumber(raw: string) {
   return Number(raw.replace(",", "."));
 }

@@ -141,6 +141,49 @@ test("unipanel panels and florence leave gevel, even when the stored type still 
   );
 });
 
+test("Heering ceiling and hygiene boards leave gevelbekleding", () => {
+  const boards = [
+    ["platpaneel-100x9mm", "Platpaneel 100x9mm", "Wandpanelen"],
+    ["sponningschroot-250x10mm", "Sponningschroot 250x10mm", "Sponningdelen"],
+    ["rabatdeel-hardschuim-150mm", "Rabatdeel hardschuim 150mm", "Rabatdelen"],
+    ["foodcare-paneel-massief-200x8mm", "Foodcare paneel massief 200x8mm", "Wandpanelen"],
+  ] as const;
+  for (const [handle, title, productType] of boards) {
+    assert.equal(inferCategory(shop({ handle, title, productType }), ["gevelbekleding"]), "plafondpanelen");
+    assert.equal(
+      resolvePublicCategory({
+        category: "gevelbekleding",
+        productType,
+        name: title,
+        slug: handle,
+        brandSlug: "heering",
+      }),
+      "plafondpanelen",
+    );
+  }
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "novicell-sponningdeel-167-mm-fijne-nerf",
+        title: "Novicell sponningdeel 167 mm fijne nerf",
+        productType: "Sponningdelen",
+      }),
+      ["gevelbekleding"],
+    ),
+    "gevelbekleding",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "multitexx-gevelpaneel-250-mm-structuur",
+        title: "Multitexx gevelpaneel 250 mm structuur",
+        productType: "Sponningdelen",
+      }),
+    ),
+    "gevelbekleding",
+  );
+});
+
 test("a vensterbank leaves kozijnafwerking, by type, title or handle", () => {
   assert.equal(categoryFromProductType("Vensterbank"), "vensterbanken");
   assert.equal(categoryFromProductType("Vensterbanken"), "vensterbanken");
@@ -329,4 +372,103 @@ test("linerio and wonderboard stay out of the kunststof-gevel catalog", () => {
   assert.equal(catalog.products.find((product) => product.brandSlug === "keralit")?.category, "gevelbekleding");
   assert.equal(catalog.brands.some((brand) => brand.slug === "linerio" || brand.slug === "wonderboard"), false);
   assert.equal(mapShopifyProduct(shop({ handle: "linerio-startprofiel-s-2650x28x12", title: "Linerio startprofiel S" })), null);
+});
+
+test("a Hulpstukken product type stays on hulpstukken, a vensterbank title does not", () => {
+  assert.equal(categoryFromProductType("Hulpstukken"), "montage");
+  assert.equal(categoryFromProductType("Hulpstukken > Hoekprofielen"), "montage");
+  assert.equal(categoryFromProductType("Hulpstukken > Toebehoren"), "montage");
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "hoekprofiel-100x20x3-mm-afgerond",
+        title: "Hoekprofiel 100x20x3 mm afgerond",
+        productType: "Hulpstukken > Afwerkprofielen",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "unifix-primer",
+        title: "Unifix primer",
+        productType: "Hulpstukken > Dakafwerking",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "gevelbekleding",
+      productType: "Hulpstukken > Gevelbekleding",
+      name: "Hoekprofiel 30x20x2 mm",
+      slug: "hoekprofiel-30x20x2-mm",
+      brandSlug: "overig",
+    }),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "steenlook-vensterbank-eindkap-500-mm",
+        title: "Steenlook eindkap 500 mm",
+        productType: "Hulpstukken > Eindkappen",
+      }),
+    ),
+    "vensterbanken",
+  );
+});
+
+test("a Foodcare panel leaves hulpstukken for plafondpanelen and a Foodcare profile stays", () => {
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Heering overig",
+      name: "Special Foodcare vlakwerkend 200x8mm",
+      slug: "special-foodcare-vlakwerkend-200x8mm",
+      brandSlug: "heering",
+    }),
+    "plafondpanelen",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "special-foodcare-vlakwerkend-200x8mm",
+        title: "Special Foodcare vlakwerkend 200x8mm",
+        productType: "Heering overig",
+      }),
+    ),
+    "plafondpanelen",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Kunststof profielen",
+      name: "Foodcare startprofiel 8mm",
+      slug: "foodcare-startprofiel-8mm",
+      brandSlug: "heering",
+    }),
+    "montage",
+  );
+  assert.equal(
+    inferCategory(
+      shop({
+        handle: "hoekpaneel-143-mm",
+        title: "Hoekpaneel 143 mm",
+        productType: "Hulpstukken > Hoekprofielen",
+      }),
+    ),
+    "montage",
+  );
+  assert.equal(
+    resolvePublicCategory({
+      category: "montage",
+      productType: "Hygienische wandbekleding",
+      name: "Foodcare paneel massief 200x8mm",
+      slug: "foodcare-paneel-massief-200x8mm",
+      brandSlug: "heering",
+    }),
+    "plafondpanelen",
+  );
 });

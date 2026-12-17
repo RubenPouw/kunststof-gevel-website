@@ -16,7 +16,7 @@ export function FacadeComplete({ lines }: { lines: CartLine[] }) {
 
   useEffect(() => {
     if (!FASE2_GEVEL_COMPLEET || !key) {
-      setCladding([]);
+      queueMicrotask(() => setCladding([]));
       return;
     }
     const controller = new AbortController();

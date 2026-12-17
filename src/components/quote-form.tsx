@@ -474,8 +474,14 @@ function PhotoThumb({ file }: { file: File }) {
   useEffect(() => {
     if (!file.type.startsWith("image/") || heic) return;
     const next = URL.createObjectURL(file);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setUrl(next);
+    });
+    return () => {
+      active = false;
+      URL.revokeObjectURL(next);
+    };
   }, [file, heic]);
   if (!url) {
     return (

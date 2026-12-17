@@ -37,7 +37,9 @@ export function ProductPhoto({
   className?: string;
   imageClassName?: string;
 }) {
-  const style: CSSProperties | undefined = image ? undefined : { background: fallback };
+  const style: CSSProperties = image
+    ? { background: "repeating-linear-gradient(90deg,#C9C4B8 0 10px,#D9D5CB 10px 20px)" }
+    : { background: fallback };
   const content = image ? (
     <Image
       src={image.url}
@@ -45,11 +47,13 @@ export function ProductPhoto({
       fill
       sizes={sizes}
       priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
       loader={isShopifyImage(image.url) ? shopifyImageLoader : undefined}
-      className={cn(fit === "cover" ? "object-cover" : "object-contain", imageClassName)}
+      className={cn("bg-white", fit === "cover" ? "object-cover" : "object-contain", imageClassName)}
     />
   ) : null;
-  const classes = cn("relative overflow-hidden", image && "bg-white", className);
+  const classes = cn("relative overflow-hidden", className);
 
   if (bevel === null) {
     return (

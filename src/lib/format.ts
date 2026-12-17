@@ -211,12 +211,17 @@ export function quoteShipping(subtotalExcl: number, hasLines: boolean, materialI
   };
 }
 
+/** Customer sentence. Both btw modes use the incl. amounts, so the threshold stays €499. */
+export function shippingCustomerCopy() {
+  return `Verzending ${formatPrice(SHIPPING_FLAT)} incl. btw. Gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)} incl. btw. Het bedrag in de checkout is leidend.`;
+}
+
 export function shippingEstimateCopy() {
-  return `Verzending ${formatPrice(exclVat(SHIPPING_FLAT))} excl. btw. Gratis vanaf ${formatPrice(exclVat(FREE_SHIPPING_FROM))} excl. btw. Het bedrag in de checkout is leidend.`;
+  return shippingCustomerCopy();
 }
 
 export function shippingEstimateInclCopy() {
-  return `Verzending ${formatPrice(SHIPPING_FLAT)} incl. btw. Gratis vanaf ${formatPrice(FREE_SHIPPING_FROM)} incl. btw. Het bedrag in de checkout is leidend.`;
+  return shippingCustomerCopy();
 }
 
 /** Korte regel direct bij de prijs. Zelfde bedragen als de incl.-indicatie, altijd zichtbaar. */
@@ -225,11 +230,11 @@ export function shippingBesidePriceCopy() {
 }
 
 export function shippingEstimateBothCopy() {
-  return `Verzending ${formatPrice(exclVat(SHIPPING_FLAT))} excl. btw (${formatPrice(SHIPPING_FLAT)} incl. 21% btw). Gratis vanaf ${formatPrice(exclVat(FREE_SHIPPING_FROM))} excl. btw (${formatPrice(FREE_SHIPPING_FROM)} incl. 21% btw). Het bedrag in de checkout is leidend.`;
+  return shippingCustomerCopy();
 }
 
 export function shippingPolicyCopy() {
-  return `We leveren in Nederland. Levering in België kan alleen op aanvraag. Onder ${formatPrice(FREE_SHIPPING_FROM)} incl. btw betaalt u ${formatPrice(SHIPPING_FLAT)} incl. btw verzending (${formatPrice(exclVat(SHIPPING_FLAT))} excl. btw). Vanaf ${formatPrice(FREE_SHIPPING_FROM)} incl. btw is de verzending gratis. Het bedrag in de checkout is het bedrag dat u betaalt.`;
+  return `We leveren in Nederland. Levering in België kan alleen op aanvraag. Onder ${formatPrice(FREE_SHIPPING_FROM)} incl. btw rekenen we in de winkelwagen ${formatPrice(SHIPPING_FLAT)} incl. btw verzending als indicatie. Daarboven is de indicatie gratis. Het bedrag in de Shopify-checkout is leidend, omdat de vervoerder en het gewicht daar worden bepaald.`;
 }
 
 export function formatLengthMm(length: string) {

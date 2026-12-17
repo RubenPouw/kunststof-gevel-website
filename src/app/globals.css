@@ -372,6 +372,12 @@ a.kg-type-card:hover {
   cursor: pointer;
 }
 
+.kg-btw-switch.kg-btw-switch-compact button {
+  min-width: 0;
+  padding: 0 0.45rem;
+  font-size: 12px;
+}
+
 html:not([data-btw="excl"]) .kg-btw-switch button[data-mode="incl"],
 html[data-btw="excl"] .kg-btw-switch button[data-mode="excl"] {
   background: var(--kg-signal);
@@ -409,6 +415,8 @@ html[data-btw="excl"] .kg-price-incl {
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 a.kg-stalen-cta:hover {

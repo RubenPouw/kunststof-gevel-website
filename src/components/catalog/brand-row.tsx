@@ -85,7 +85,9 @@ export function BrandRow({
                     width={120}
                     height={40}
                     unoptimized
-                    className="max-h-10 w-auto max-w-[7.5rem] object-contain"
+                    loading="eager"
+                    sizes="120px"
+                    className="h-10 w-[120px] object-contain"
                   />
                 ) : (
                   <span className="text-center text-[15px] leading-tight font-bold text-kg-navy">{brand.name}</span>

@@ -408,8 +408,8 @@ export const articles: Article[] = [
       {
         heading: "Garantie",
         paragraphs: [
-          "De garantie op het kozijn, het glas en het beslag komt op de offerte te staan. We publiceren geen jaren zolang de leverancier die niet per onderdeel bevestigt.",
-          "Op kleur van gevelbekleding geldt op deze site 10 jaar. Dat is een andere productgroep. Die termijn plakken we niet op het kozijn.",
+          "Op het kozijn, het glas en het beslag geldt 5 jaar garantie. Die termijn staat ook op de offerte.",
+          "Op gevelbekleding, dakranden en afwerking geldt een andere termijn. Die termijn plakken we niet op het kozijn.",
         ],
       },
     ],

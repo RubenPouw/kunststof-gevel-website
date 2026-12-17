@@ -176,3 +176,11 @@ export function lineIdForProduct(product: { brandSlug: string; name: string; cat
 export function ruleForProduct(product: { brandSlug: string; name: string; category?: string }): FacadeLineRule {
   return FACADE_LINE_RULES[lineIdForProduct(product)];
 }
+
+/** Merkfilter op /hulpstukken. Een lijn zonder merk gaat naar de hele lijst. */
+export function hulpstukkenLineHref(product: { brandSlug: string; name: string; category?: string }) {
+  const line = lineIdForProduct(product);
+  if (line === "default") return "/hulpstukken";
+  const brand = line.endsWith("-dakrand") ? line.slice(0, -"-dakrand".length) : line;
+  return `/hulpstukken?merk=${brand}`;
+}

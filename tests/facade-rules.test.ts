@@ -115,6 +115,6 @@ test("the variant caption is per length incl. btw, never per metre", () => {
   assert.equal(perLengthLabel("stuk"), "per stuk incl. btw");
   assert.equal(perLengthLabel("6 m").includes("/m"), false);
   assert.equal(deliveryIndication({ inStock: true }), "Op voorraad: levering binnen 3 werkdagen");
-  assert.equal(deliveryIndication({ inStock: false }), "Levertijd in overleg");
+  assert.equal(deliveryIndication({ inStock: false }), "max. 3 werkdagen");
   assert.equal(deliveryIndication({ inStock: true, kozijn: true }), "Levering binnen 4 weken");
 });

@@ -14,7 +14,7 @@ import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import type { CartMontageItem } from "@/lib/cart-montage-request";
 import { moneyForCartLine, resolveCartLine, useCart } from "@/lib/cart";
 import { deliveryIndication } from "@/lib/lead-time";
-import { centsToEuros, formatLengthMm, formatPrice, orderFromParts, sumMoney } from "@/lib/format";
+import { centsToEuros, formatLengthMm, formatPrice, orderFromParts, SHIPPING_FLAT, sumMoney } from "@/lib/format";
 import { kozijnCartDetails } from "@/lib/kozijnen/cart-line";
 import { PROFILE } from "@/lib/kozijnen/config";
 import { montageOverviewLabel } from "@/lib/montage-choice";
@@ -236,13 +236,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
             <div className="flex justify-between gap-3">
               <dt>Verzending</dt>
               <dd>
-                {pickup ? (
-                  "afhalen"
-                ) : order.shipping.inclCents ? (
-                  <VatPrice incl={shippingQuote.shippingIncl} excl={shippingQuote.shippingExcl} />
-                ) : (
-                  "gratis"
-                )}
+                {pickup ? "afhalen" : order.shipping.inclCents ? `${formatPrice(SHIPPING_FLAT)} incl. btw` : "gratis"}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -268,8 +262,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
           </div>
           {!pickup && shippingQuote.remainingIncl > 0 && lines.length > 0 ? (
             <p className="mt-2 text-[15px]">
-              Nog <VatPrice incl={shippingQuote.remainingIncl} excl={shippingQuote.remainingExcl} /> tot gratis
-              verzending.
+              Nog {formatPrice(shippingQuote.remainingIncl)} incl. btw tot gratis verzending.
             </p>
           ) : null}
           {lines.length > 0 && !volume.codeApplied && !volume.applied && volume.nextKortingIncl > 0 ? (

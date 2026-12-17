@@ -6,7 +6,8 @@ import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
 import type { Product } from "@/lib/catalog/types";
 import { productHasPrice } from "@/lib/catalog/helpers";
-import { confirmedLeadTimeWeeks, leadTimeLabel } from "@/lib/lead-time";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
+import { customerDeliveryLine } from "@/lib/lead-time";
 import { stockLabel } from "@/lib/week";
 import { productAlt } from "@/lib/seo/alt";
 import { cn } from "@/lib/utils";
@@ -22,10 +23,18 @@ export function ProductCard({
   const variant = product.variants[0];
   const incl = variant?.price ?? product.price;
   const status = stockLabel(variant?.inStock ?? product.inStock, variant?.stockText ?? product.stockText);
-  const delivery = leadTimeLabel(
-    variant?.inStock ?? product.inStock ? null : confirmedLeadTimeWeeks(product.category, product.slug),
-    status.text,
-  );
+  const delivery = customerDeliveryLine({
+    category: product.category,
+    slug: product.slug,
+    inStock: variant?.inStock ?? product.inStock,
+    stockText: variant?.stockText ?? product.stockText,
+  });
+  const unit = priceUnitSuffix({
+    saleUnit: product.saleUnit,
+    length: product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length,
+    category: product.category,
+    name: product.name,
+  });
   const sku = (variant?.sku ?? product.slug).replace(/-3M$/, "");
 
   return (
@@ -56,9 +65,10 @@ export function ProductCard({
         <div className="mt-1 font-mono text-[14px]">
           {productHasPrice(product) ? (
             <>
-              <VatPrice incl={incl}  />
+              <VatPrice incl={incl} labeled={false} suffix={` ${unit}`} />
               <VatLengthCaption
                 length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
+                withVat={false}
                 className="mt-1 block text-[12px] text-kg-text-2"
               />
               <span className="mt-1 block text-[12px] text-kg-text-2">

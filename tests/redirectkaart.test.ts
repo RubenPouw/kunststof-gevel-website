@@ -147,6 +147,36 @@ test("landing pages keep the products that belong on that slug", () => {
     }),
     true,
   );
+  assert.equal(
+    landingMatches("kunststof-vensterbank", {
+      brandSlug: "milinboard",
+      category: "vensterbanken",
+      profileType: "profiel",
+      name: "Steenlook eindkap 500 mm",
+      slug: "steenlook-vensterbank-eindkap-500-mm",
+    }),
+    true,
+  );
+  assert.equal(
+    landingMatches("kunststof-vensterbank", {
+      brandSlug: "milinboard",
+      category: "vensterbanken",
+      profileType: "profiel",
+      name: "Type B eindkap 2-zijdig 420 mm",
+      slug: "vensterbank-type-b-eindkap-2-zijdig-420-mm",
+    }),
+    true,
+  );
+  assert.equal(
+    landingMatches("kunststof-vensterbank", {
+      brandSlug: "overig",
+      category: "montage",
+      profileType: "profiel",
+      name: "Hoekprofiel 100x20x3 mm afgerond",
+      slug: "hoekprofiel-100x20x3-mm-afgerond",
+    }),
+    false,
+  );
 });
 
 test("every old URL in the redirect map reaches a 200 in one hop", () => {

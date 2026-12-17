@@ -71,14 +71,19 @@ export function ShippingEstimate({ className }: { className?: string }) {
 export function VatLengthCaption({
   length,
   className,
+  withVat = true,
 }: {
   length: string | undefined;
   className?: string;
+  withVat?: boolean;
 }) {
+  const incl = lengthCaption(length, "incl", withVat);
+  const excl = lengthCaption(length, "excl", withVat);
+  if (!withVat && !/\d/.test(incl)) return null;
   return (
     <span className={cn("kg-vat", className)}>
-      <span className="kg-vat-incl">{lengthCaption(length, "incl")}</span>
-      <span className="kg-vat-excl">{lengthCaption(length, "excl")}</span>
+      <span className="kg-vat-incl">{incl}</span>
+      <span className="kg-vat-excl">{excl}</span>
     </span>
   );
 }

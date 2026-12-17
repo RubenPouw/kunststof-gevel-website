@@ -12,22 +12,6 @@ import { SAMPLE_LIMIT, useSamples } from "@/lib/samples";
 import { activeNavHref, isShopNavActive, kozijnNav, productNav, shopNav, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-function VatBar() {
-  return (
-    <div className="border-t border-[var(--kg-line-dark)]">
-      <div className="container-kg flex min-h-11 flex-wrap items-center justify-end gap-x-4 gap-y-1 py-1">
-        <Link
-          href="/zakelijk/snelbestellen"
-          className="kg-vat-excl text-[15px] font-medium text-kg-kalk no-underline hover:text-kg-signal hover:no-underline"
-        >
-          Snelbestellen
-        </Link>
-        <VatSwitch />
-      </div>
-    </div>
-  );
-}
-
 function Control({
   href,
   controlRef,
@@ -218,6 +202,24 @@ function SearchIcon() {
   );
 }
 
+function AccountIcon() {
+  return (
+    <svg viewBox="0 0 48 48" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+      <circle cx="24" cy="16" r="8" />
+      <path d="M8 42c2-8 8-12 16-12s14 4 16 12" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <span className="flex w-4 flex-col gap-[5px]" aria-hidden>
+      <span className="block h-0.5 bg-kg-kalk" />
+      <span className="block h-0.5 bg-kg-kalk" />
+    </span>
+  );
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -246,18 +248,27 @@ export function SiteHeader() {
       <header className="relative z-20 border-b border-[var(--kg-line-dark)] bg-kg-navy print:hidden">
         <div className="container-kg flex min-h-[72px] items-center justify-between gap-4 py-2">
           <Logo size={20} tone="dark" lockup />
+          <VatSwitch compact />
         </div>
-        <VatBar />
       </header>
     );
   }
 
   return (
     <header className="relative z-20 border-b border-[var(--kg-line-dark)] bg-kg-navy print:hidden">
-        <div className="container-kg flex min-h-[72px] items-center gap-3 py-2 xl:gap-6">
+        <div className="container-kg flex min-h-[72px] min-w-0 items-center gap-2 py-2 xl:gap-4">
+        <button
+          type="button"
+          className="grid size-11 shrink-0 place-items-center xl:hidden"
+          aria-label={menuOpen ? "Menu sluiten" : "Menu openen"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((value) => !value)}
+        >
+          <MenuIcon />
+        </button>
         <Logo size={20} tone="dark" lockup />
 
-        <nav className="hidden items-center gap-0.5 whitespace-nowrap text-[15px] font-medium text-kg-kalk lg:flex xl:gap-1" aria-label="Hoofdmenu">
+        <nav className="hidden shrink-0 items-center gap-0.5 whitespace-nowrap text-[15px] font-medium text-kg-kalk xl:flex xl:gap-1" aria-label="Hoofdmenu">
           <NavMenu label="Producten" items={productNav} pathname={pathname} />
           <NavMenu label="Kunststof kozijnen" href="/kunststof-kozijnen" items={kozijnNav} pathname={pathname} precise />
           {shopNav.map((item) => {
@@ -281,7 +292,7 @@ export function SiteHeader() {
           action="/zoeken"
           method="get"
           onSubmit={onSearch}
-          className="hidden h-10 min-w-[6.5rem] max-w-[15rem] flex-1 items-center gap-2 bg-white px-3 md:flex xl:min-w-[9rem]"
+          className="hidden h-10 min-w-[8.5rem] max-w-[240px] flex-1 items-center gap-2 bg-white px-3 md:flex"
         >
           <button type="submit" className="grid shrink-0 place-items-center" aria-label="Zoeken">
             <SearchIcon />
@@ -300,7 +311,7 @@ export function SiteHeader() {
           <Link
             href="/staalaanvraag"
             className={cn(
-              "hidden h-10 items-center gap-2.5 border border-[var(--kg-grind)] px-3 text-[14px] font-medium text-kg-kalk no-underline transition-colors duration-150 hover:bg-kg-signal hover:text-kg-navy hover:no-underline sm:inline-flex",
+              "hidden h-10 items-center gap-2.5 border border-[var(--kg-grind)] px-2 text-[14px] font-medium text-kg-kalk no-underline transition-colors duration-150 hover:bg-kg-signal hover:text-kg-navy hover:no-underline md:inline-flex xl:px-3",
               (pathname === "/staalaanvraag" || pathname.startsWith("/staalaanvraag/")) &&
                 "bg-kg-signal text-kg-navy hover:bg-kg-signal hover:text-kg-navy",
             )}
@@ -315,43 +326,40 @@ export function SiteHeader() {
                 />
               ))}
             </span>
-            <span className="hidden xl:inline">Gratis stalen</span> <span className="font-mono">{sampleCount}/4</span>
+            <span className="hidden min-[1440px]:inline">Gratis stalen {sampleCount}/4</span>
           </Link>
           <Link
             href={accountHref}
             className={cn(
-              "hidden h-10 items-center px-3 font-mono text-[13px] text-kg-grind no-underline hover:bg-kg-signal hover:text-kg-navy hover:no-underline min-[1360px]:inline-flex",
+              "hidden h-10 items-center gap-2 px-2 font-mono text-[13px] text-kg-grind no-underline hover:bg-kg-signal hover:text-kg-navy hover:no-underline md:inline-flex",
               (pathname === accountHref || pathname.startsWith("/account") || pathname.startsWith("/inloggen")) &&
                 "bg-kg-signal text-kg-navy",
             )}
+            aria-label="Account"
           >
-            Account
+            <AccountIcon />
+            <span className="hidden xl:inline">Account</span>
           </Link>
           <Link
             href="/winkelwagen"
-            className="inline-flex h-10 items-center gap-2 bg-kg-signal px-3.5 text-[14px] font-medium text-kg-navy no-underline hover:text-kg-navy hover:no-underline"
+            className="inline-flex h-10 shrink-0 items-center gap-2 bg-kg-signal px-3 text-[14px] font-medium text-kg-navy no-underline hover:text-kg-navy hover:no-underline"
           >
             Winkelwagen <span className="font-mono text-[13px]">{count}</span>
           </Link>
-          <button
-            type="button"
-            className="grid size-11 place-items-center lg:hidden"
-            aria-label={menuOpen ? "Menu sluiten" : "Menu openen"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((value) => !value)}
+          <span className="hidden xl:inline-flex">
+            <VatSwitch compact />
+          </span>
+          <Link
+            href="/zakelijk/snelbestellen"
+            className="kg-vat-excl hidden text-[14px] font-medium text-kg-kalk no-underline hover:text-kg-signal xl:inline"
           >
-            <span className="flex w-4 flex-col gap-[5px]">
-              <span className="block h-0.5 bg-kg-kalk" />
-              <span className="block h-0.5 bg-kg-kalk" />
-            </span>
-          </button>
+            Snelbestellen
+          </Link>
         </div>
       </div>
 
-      <VatBar />
-
       {menuOpen ? (
-        <div className="border-t border-[var(--kg-line-dark)] bg-kg-navy px-6 py-4 lg:hidden">
+        <div className="border-t border-[var(--kg-line-dark)] bg-kg-navy px-6 py-4 xl:hidden">
           <nav className="flex flex-col" aria-label="Hoofdmenu">
             <a href={site.mobileHref} className="flex min-h-11 items-center font-mono text-[15px] text-kg-kalk no-underline">
               {site.mobileDisplay}
@@ -476,6 +484,12 @@ export function SiteHeader() {
             >
               Account
             </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-3 px-2">
+              <VatSwitch compact />
+              <Link href="/zakelijk/snelbestellen" onClick={() => setMenuOpen(false)} className="kg-vat-excl text-[15px] font-medium text-kg-kalk no-underline">
+                Snelbestellen
+              </Link>
+            </div>
           </nav>
         </div>
       ) : null}

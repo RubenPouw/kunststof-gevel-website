@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ProductPhoto } from "@/components/brand/product-photo";
 import { PlaneSketch } from "@/components/facade/plane-sketch";
@@ -30,7 +30,7 @@ import { facadePhoto } from "@/lib/facade/photo-lookup";
 import { orderPlane, planeShapeLabel, type PlaneShape } from "@/lib/facade/planes";
 import { buildFacadeQuote, quoteMaterialMoney, type FacadeQuote, type FacadeQuoteLine } from "@/lib/facade/quote";
 import { choiceFromCart, choiceFromQuery, variantForChoice, type FacadeChoice, type FacadeQuery } from "@/lib/facade/select";
-import { lineIdForProduct, ruleForProduct } from "@/lib/facade/rules";
+import { hulpstukkenLineHref, ruleForProduct } from "@/lib/facade/rules";
 import { centsToEuros, formatNlNumber, formatPrice, lineFromUnitIncl, pdpAmounts } from "@/lib/format";
 import { deliveryIndication } from "@/lib/lead-time";
 import { montagePartForLine, montageQuoteHref, saveMontageQuoteDraft } from "@/lib/montage-quote";
@@ -577,6 +577,11 @@ function StepPanel({
   const lengths = panel && variant ? lengthChoices(panel, variant.colorName) : [];
   const stagePhoto = panel && variant ? facadePhoto(photos, panel, variant.colorName, variant) : undefined;
 
+  useEffect(() => {
+    if (!variant?.lengthAssumed) return;
+    console.warn("[catalog] ontbrekend veld", { field: "Lengte" });
+  }, [variant?.lengthAssumed]);
+
   return (
     <section aria-labelledby="gevel-stap-paneel">
       <h2 id="gevel-stap-paneel" className="text-[22px] font-medium tracking-[-0.03em]">
@@ -750,7 +755,7 @@ function StepPanel({
               ) : null}
               {variant.lengthAssumed ? (
                 <p className="mt-3 font-mono text-[13px] text-kg-text-2">
-                  Lengte 6 m aangehouden, omdat de artikeldata geen paneellengte geeft. Controleer het aantal voor je bestelt.
+                  Berekend met paneellengte 6.000 mm.
                 </p>
               ) : null}
               {coverage <= 0 ? (
@@ -1035,7 +1040,7 @@ function StepProfiles({
           })}
         </ul>
         <p className="mt-4 text-[14px]">
-          <Link href={`/hulpstukken#${lineIdForProduct(panel)}`}>Alle hulpstukken van deze lijn</Link>
+          <Link href={hulpstukkenLineHref(panel)}>Alle hulpstukken van deze lijn</Link>
         </p>
       </div>
     </section>
@@ -1163,7 +1168,7 @@ function StepOverview({
       </div>
       <p className="mt-3 text-[14px] text-kg-text-2">
         Paneel: {panel.name}. Ontbreekt er een profiel in deze kleur, dan bestelt u alleen de artikelen die er zijn.{" "}
-        <Link href={`/hulpstukken#${lineIdForProduct(panel)}`}>Alle hulpstukken van deze lijn</Link>
+        <Link href={hulpstukkenLineHref(panel)}>Alle hulpstukken van deze lijn</Link>
       </p>
       <p className="mt-2 text-[13px] text-kg-text-2">
         <Link href={GEVEL_PATH}>Opnieuw beginnen zonder een paneel uit de winkelwagen</Link>

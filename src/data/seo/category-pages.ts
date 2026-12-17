@@ -66,12 +66,13 @@ export const categoryPageSeo: Record<CategorySlug, CategoryPageSeo> = {
   },
   montage: {
     id: "montage",
-    slug: "montage",
-    title: "Montagemateriaal",
-    h1: "Montage",
+    slug: "hulpstukken",
+    title: "Hulpstukken | Afwerkprofielen en toebehoren",
+    h1: "Hulpstukken",
     description:
-      "Startprofielen, eindprofielen, hoeken, schroeven en verbinders voor kunststof gevelbekleding. Per merk, niet door elkaar.",
-    previousSlugs: [],
+      "Afwerkprofielen en toebehoren voor gevel, dakrand en kozijn. Ook artikelen zonder merk. Filter op type. De prijs staat bij het artikel.",
+    previousSlugs: ["montage"],
+    direct: true,
   },
   "hpl-platen": {
     id: "hpl-platen",

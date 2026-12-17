@@ -13,6 +13,8 @@ import { feedSiteOrigin } from "./origin";
  * inclusief btw, en die hangt af van lengte en kleur. Eén prijs per product zou alleen
  * de goedkoopste lengte zijn. item_group_id is de publieke productslug.
  * g:sale_price ontbreekt: de catalogus heeft geen compare-at prijs.
+ * Zonder merk blijft g:brand weg. identifier_exists is alleen ja bij een GTIN,
+ * of bij een MPN samen met een merk. Een los artikelnummer of een los merk blijft staan.
  */
 
 export const FEED_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600";
@@ -224,7 +226,8 @@ export function buildMerchantFeed(products: Product[], options?: { origin?: stri
       const description = clip(leadCapital(feedPlain(product.description)) || `${title}. ${categoryLabel(product)}.`, 5000);
       const gtin = validGtin(variant.ean);
       const mpn = catalogSku(product, variant);
-      const identifierExists = Boolean(gtin || mpn);
+      // Merchant: GTIN, of MPN plus merk. Anders identifier_exists=no, met de codes die er wel zijn.
+      const identifierExists = Boolean(gtin || (mpn && brand.brand));
       const size = dimensions(product, variant);
       const weight = shippingWeight(product);
       const item: MerchantItem = {
@@ -242,7 +245,7 @@ export function buildMerchantFeed(products: Product[], options?: { origin?: stri
         mpn,
         identifierExists,
         condition: "new",
-        productType: productTypePath(product, brand.brand),
+        productType: customerProductType(product, brand.brand),
         googleProductCategory: GOOGLE_PRODUCT_CATEGORY[product.category] ?? "115",
         shippingWeight: weight,
         productLength: size.productLength,
@@ -402,7 +405,7 @@ function excludeAll(product: Product, reason: ExclusionReason, exclusions: FeedE
 function publicBrand(product: Product) {
   const blob = `${product.brand} ${product.brandSlug} ${product.vendor}`;
   const milin = MILIN.test(blob);
-  const cleaned = tidy(stripBrands(product.brand));
+  const cleaned = feedCustomerText(product.brand);
   const brand = cleaned && !FORBIDDEN_BRAND.test(cleaned) ? leadCapital(cleaned) : undefined;
   const otherForbidden = !milin && !brand && FORBIDDEN_OTHER.test(blob);
   return { brand, milin, otherForbidden };
@@ -417,6 +420,13 @@ function productTypePath(product: Product, brand?: string) {
   if (product.productGroup) parts.push(labelForProductGroup(product.productGroup, `/${product.category}`));
   if (brand) parts.push(brand);
   return parts.join(" > ");
+}
+
+function customerProductType(product: Product, brand?: string) {
+  const text = feedCustomerText(productTypePath(product, brand))
+    .replace(/^(?:\s*>\s*)+|(?:\s*>\s*)+$/g, "")
+    .trim();
+  return text || categoryLabel(product);
 }
 
 function variantTitle(name: string, variant: ProductVariant, many: boolean) {
@@ -526,6 +536,21 @@ function stripBrands(value: string) {
   return value.replace(new RegExp(FORBIDDEN_SOURCE, "gi"), " ");
 }
 
+/** Leeg of weggehaald merk: de merkzin en een leeg label Merk: horen niet in de tekst. */
+function dropEmptyBrandCopy(value: string) {
+  return value
+    .replace(/\bonderdeel\s+(?:van\s+)?het\s*-?\s*assortiment\.?/gi, "")
+    .replace(/\bvan\s+is\b/gi, "is")
+    .replace(
+      /\bMerk\s*:\s*(?=(?:Productlijn|Categorie|Afmeting|Materiaal|Toepassing|Uitvoeringen|SKU|Product)\s*:|[.\s]*$)/gi,
+      "",
+    );
+}
+
+function feedCustomerText(value: string) {
+  return tidy(dropEmptyBrandCopy(tidy(stripBrands(value))));
+}
+
 function feedPlain(value: string) {
   const withoutTags = value.replace(/<br\s*\/?>/gi, " ").replace(/<\/p>/gi, " ").replace(/<[^>]+>/g, " ");
   const decoded = withoutTags
@@ -540,8 +565,25 @@ function feedPlain(value: string) {
   const dashed = decoded.replace(/[—–]/g, "-");
   const kept = dashed
     .split(/(?<=[.!?])\s+/)
-    .filter((sentence) => !/\b(inkoopprijs|inkoop|kostprijs)\b/i.test(sentence));
-  return tidy(stripBrands(kept.join(" ")));
+    .filter((sentence) => !/\b(inkoopprijs|inkoop|kostprijs)\b/i.test(sentence))
+    .map((sentence) => readableSentence(sentence))
+    .filter(Boolean);
+  return tidy(kept.join(" "));
+}
+
+function readableSentence(sentence: string) {
+  const next = feedCustomerText(sentence);
+  if (!next || !sentenceHasContent(next)) return "";
+  return next;
+}
+
+function sentenceHasContent(sentence: string) {
+  const words = sentence
+    .replace(/[^a-zA-Zà-ÿ]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word && !/^(van|door|voor|met|en|of|het|de|een|niet|ook|dit|die|is|zijn)$/i.test(word));
+  return words.length > 0;
 }
 
 function tidy(value: string) {
@@ -550,7 +592,8 @@ function tidy(value: string) {
     .replace(/\s+([.,;:)])/g, "$1")
     .replace(/[(]\s+/g, "(")
     .replace(/\(\s*\)/g, "")
-    .replace(/\b(van|door)\s+(voor|het|de|een)\b/gi, "$2")
+    .replace(/\bvan\s+voor\b/gi, "voor")
+    .replace(/\bdoor\s+voor\b/gi, "voor")
     .replace(/\b(van|door|voor|met)(\s*\.)?$/i, (_match, _word, dot) => (dot ? "." : ""))
     .replace(/\s+([.,;:)])/g, "$1")
     .replace(/^[\s,.;:/|-]+/, "")

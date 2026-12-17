@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 
-import { resolveVatMode, setVatMode, VAT_COOKIE, VAT_STORAGE, type VatMode } from "@/lib/vat-mode";
+import { ACCOUNT_KIND_STORAGE, resolveVatMode, setVatMode, VAT_COOKIE, VAT_STORAGE, type VatMode } from "@/lib/vat-mode";
 
 type VatContextValue = {
   mode: VatMode;
@@ -32,10 +32,16 @@ export function VatProvider({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     const stored = storedVatMode();
-    const next = resolveVatMode(document.cookie, stored);
+    let kind: string | null = null;
+    try {
+      kind = globalThis.localStorage?.getItem(ACCOUNT_KIND_STORAGE) ?? null;
+    } catch {
+      kind = null;
+    }
+    const next = resolveVatMode(document.cookie, stored, kind);
     document.documentElement.dataset.btw = next;
-    setMode(next);
     if (!cookieHasVatMode() && stored === next) setVatMode(next);
+    queueMicrotask(() => setMode(next));
   }, []);
 
   function choose(next: VatMode) {

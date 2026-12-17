@@ -7,6 +7,7 @@ import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand
 import { SectionHead } from "@/components/brand/section-head";
 import { SampleAddButton } from "@/components/samples/sample-add-button";
 import { buttonVariants } from "@/components/ui/button";
+import { priceUnitSuffix } from "@/lib/catalog/price-unit";
 import type { Product } from "@/lib/catalog/types";
 import { productAlt } from "@/lib/seo/alt";
 import { stockLabel } from "@/lib/week";
@@ -52,9 +53,19 @@ export function Bestsellers({ products }: { products: Product[] }) {
                 <div className="mt-auto flex justify-between border-t border-kg-lijn pt-2.5 font-mono text-[14px] tabular-nums">
                   <span style={{ color: status.color }}>{status.text}</span>
                   <span className="text-right">
-                    <VatPrice incl={variant?.price ?? product.price}  />
+                    <VatPrice
+                      incl={variant?.price ?? product.price}
+                      labeled={false}
+                      suffix={` ${priceUnitSuffix({
+                        saleUnit: product.saleUnit,
+                        length: product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length,
+                        category: product.category,
+                        name: product.name,
+                      })}`}
+                    />
                     <VatLengthCaption
                       length={product.saleUnit === "sheet" ? "3050 × 1300 mm" : variant?.length}
+                      withVat={false}
                       className="mt-1 block text-[12px] font-normal text-kg-text-2"
                     />
                     <span className="mt-1 block text-[12px] font-normal text-kg-text-2">

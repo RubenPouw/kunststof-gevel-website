@@ -142,7 +142,8 @@ export function KozijnConfigurator({
 
   useEffect(() => {
     if (variantProp) return;
-    setVariant(resolveFlowVariant(window.location.search));
+    const next = resolveFlowVariant(window.location.search);
+    queueMicrotask(() => setVariant(next));
   }, [variantProp]);
 
   useEffect(() => {
@@ -162,10 +163,12 @@ export function KozijnConfigurator({
     if (!pricesActive) return;
     const query = serializeConfig(config);
     if (!sizeInRange(layout, config.width, config.height)) {
-      setPrice({ pricesActive: false });
-      setPriceFor(query);
-      setComboDenied(false);
-      setBlocks([]);
+      queueMicrotask(() => {
+        setPrice({ pricesActive: false });
+        setPriceFor(query);
+        setComboDenied(false);
+        setBlocks([]);
+      });
       return;
     }
     const controller = new AbortController();
@@ -493,9 +496,9 @@ export function KozijnConfigurator({
                     </button>
                     {open ? (
                       <div id={`kozijn-paneel-${item.id}`} className="bg-white px-4 pt-5 pb-6">
-                        <StepIntro stepId={item.steps[0]} />
+                        {StepIntro({ stepId: item.steps[0] })}
                         <div className="mt-6">{stepFields(item.id)}</div>
-                        <StepNav />
+                        {StepNav()}
                       </div>
                     ) : null}
                   </li>
@@ -530,9 +533,9 @@ export function KozijnConfigurator({
                   Stap {flowIndex(config.step) + 1} van {FLOW.length}
                 </p>
                 <h2 className="mt-1 text-[28px] leading-none font-bold tracking-[-0.03em] text-kg-navy">{flow.label}</h2>
-                <StepIntro stepId={flow.steps[0]} />
+                {StepIntro({ stepId: flow.steps[0] })}
                 <div className="mt-6">{stepFields(flow.id)}</div>
-                <StepNav />
+                {StepNav()}
               </div>
             </div>
           )}

@@ -5,7 +5,7 @@ import test from "node:test";
 import { colourFilterMatches } from "../src/lib/catalog/colours.ts";
 import { slugKey } from "../src/lib/catalog/derive.ts";
 import { CATEGORY_PAGE_SIZE, prepareListing, toListingCard } from "../src/lib/catalog/listing.ts";
-import { decodeListingState, listingRewriteTarget } from "../src/lib/catalog/paths.ts";
+import { decodeListingState, listingRewriteTarget, parseBasis } from "../src/lib/catalog/paths.ts";
 import {
   applyListingFilters,
   listingFacets,
@@ -161,6 +161,22 @@ test("raster view rewrites and the default list does not", () => {
   assert.equal(listingRewriteTarget("/gevelbekleding", new URLSearchParams("sorteer=naam")), "/weergave/categorie/gevelbekleding/p/1/sorteer/naam");
   const decoded = decodeListingState("categorie", "gevelbekleding", ["p", "1", "weergave", "raster"]);
   assert.equal(decoded?.search.get("weergave"), "raster");
+});
+
+test("hulpstukken uses the category listing, with page and group", () => {
+  assert.equal(parseBasis("/hulpstukken")?.slug, "montage");
+  assert.equal(
+    listingRewriteTarget("/hulpstukken", new URLSearchParams("pagina=2")),
+    "/weergave/categorie/montage/p/2",
+  );
+  assert.equal(
+    listingRewriteTarget("/hulpstukken", new URLSearchParams("groep=toebehoren")),
+    "/weergave/categorie/montage/p/1/groep/toebehoren",
+  );
+  assert.equal(
+    listingRewriteTarget("/hulpstukken", new URLSearchParams("groep=afwerkprofiel")),
+    "/weergave/categorie/montage/p/1/groep/afwerkprofiel",
+  );
 });
 
 test("pagina and filters rewrite to a cacheable path and back", () => {

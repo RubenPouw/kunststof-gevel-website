@@ -239,7 +239,7 @@ export type ListingFilters = {
   /** Finer type on /kozijnafwerking. Same `type` query as the gevel profile. */
   kozijnType?: KozijnType;
   kozijnTypes?: KozijnType[];
-  /** Second filter for eindkappen: Keralit, Novaboard, Lignodur, Milinboard. */
+  /** Second filter for eindkappen: Keralit, Novaboard, Lignodur, Overzetvensterbank. */
   eindkapSystem?: EindkapSystem;
   eindkapSystems?: EindkapSystem[];
   colorFamily?: ColorFamily;
