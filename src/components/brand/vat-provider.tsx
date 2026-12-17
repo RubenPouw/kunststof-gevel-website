@@ -40,8 +40,8 @@ export function VatProvider({ children }: { children: ReactNode }) {
     }
     const next = resolveVatMode(document.cookie, stored, kind);
     document.documentElement.dataset.btw = next;
-    setMode(next);
     if (!cookieHasVatMode() && stored === next) setVatMode(next);
+    queueMicrotask(() => setMode(next));
   }, []);
 
   function choose(next: VatMode) {

@@ -62,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/blog",
     "/privacy",
     "/algemene-voorwaarden",
+    "/algemene-voorwaarden-zakelijk",
     "/herroepingsrecht",
     "/verzenden-retour",
     "/klachtenprocedure",

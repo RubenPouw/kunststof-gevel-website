@@ -143,7 +143,7 @@ test("the project quote form keeps its fields, and the page uses the montage for
   assert.match(form, /projectQuoteDataLayer\(tracked\)/);
   assert.equal(form.split("dataLayer.push").length - 1, 1);
   assert.equal(form.includes("Geen spam"), false);
-  assert.match(form, /We gebruiken uw gegevens alleen voor deze aanvraag\./);
+  assert.match(form, /MontageRequestNotice/);
   const visible = `${page}\n${form}`;
   assert.equal(visible.includes("\u2014"), false);
   assert.equal(/085-?4010650|06-?46011057|duafort|profex|canexel|linerio|wonderboard/i.test(visible), false);

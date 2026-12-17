@@ -420,7 +420,7 @@ test("a Hulpstukken product type stays on hulpstukken, a vensterbank title does 
   );
 });
 
-test("a Foodcare panel leaves hulpstukken and a Foodcare profile stays", () => {
+test("a Foodcare panel leaves hulpstukken for plafondpanelen and a Foodcare profile stays", () => {
   assert.equal(
     resolvePublicCategory({
       category: "montage",
@@ -429,7 +429,7 @@ test("a Foodcare panel leaves hulpstukken and a Foodcare profile stays", () => {
       slug: "special-foodcare-vlakwerkend-200x8mm",
       brandSlug: "heering",
     }),
-    "gevelbekleding",
+    "plafondpanelen",
   );
   assert.equal(
     inferCategory(
@@ -439,7 +439,7 @@ test("a Foodcare panel leaves hulpstukken and a Foodcare profile stays", () => {
         productType: "Heering overig",
       }),
     ),
-    "gevelbekleding",
+    "plafondpanelen",
   );
   assert.equal(
     resolvePublicCategory({
@@ -469,6 +469,6 @@ test("a Foodcare panel leaves hulpstukken and a Foodcare profile stays", () => {
       slug: "foodcare-paneel-massief-200x8mm",
       brandSlug: "heering",
     }),
-    "gevelbekleding",
+    "plafondpanelen",
   );
 });

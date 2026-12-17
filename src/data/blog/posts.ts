@@ -237,7 +237,7 @@ const corePosts: BlogPost[] = [
       {
         heading: "De bandbreedte",
         paragraphs: [
-          "Kunststof gevelbekleding prijzen hangen af van het profiel, de kleur en het merk. Materiaal voor een gangbaar gevelpaneel ligt tussen € 65 en € 120 per m² excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+          "Kunststof gevelbekleding prijzen hangen af van het profiel, de kleur en het merk. Materiaal voor een gangbaar gevelpaneel ligt tussen € 78,65 en € 145,20 per m² incl. btw (€ 65 en € 120 per m² excl. btw). Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
           "Een rechte zijgevel zonder veel hoeken zit onderin. Een woning met topgevels, veel dagkanten en een dakrand erbij zit bovenin. Kleur en merk schuiven de paneelprijs; de achterconstructie schuift de montage.",
         ],
       },
@@ -259,7 +259,7 @@ const corePosts: BlogPost[] = [
     faqs: [
       {
         q: "Is de prijs op de site inclusief btw?",
-        a: "Productprijzen en de m²-indicatie op de productpagina zijn excl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
+        a: "Productprijzen op de site zijn incl. btw, per lengte. De schakelaar bovenaan zet de prijzen op excl. btw voor zakelijke klanten. De m²-indicatie voor particulieren is incl. btw. Montage door ons, indicatie circa €200 per m², altijd na een offerte op maat.",
       },
     ],
     links: [

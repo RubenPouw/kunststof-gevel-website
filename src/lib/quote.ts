@@ -30,6 +30,8 @@ export type QuoteInput = {
   frameCount?: string;
   /** zelf of vraag. Afvoer is een vraag, geen belofte. */
   removal?: string;
+  /** Toestemming voor de nieuwsbrief. Niet voorgevinkt. */
+  newsletter?: boolean;
 };
 
 export type QuoteEstimate = {
@@ -122,6 +124,7 @@ export function parseQuoteBody(raw: unknown): QuoteInput | null {
     colour: str("colour"),
     frameCount: str("frameCount"),
     removal: str("removal"),
+    newsletter: o.newsletter === true || o.newsletter === "ja",
   };
 }
 
@@ -154,5 +157,6 @@ export function quoteDeliveryLines(
   }
   lines.push(`Foto's: ${extras.photoNames.length ? extras.photoNames.join(", ") : "-"}`);
   lines.push(`Bericht: ${input.message.trim() || "-"}`);
+  if (input.newsletter) lines.push("Nieuwsbrief: ja, toestemming bij de aanvraag");
   return lines;
 }

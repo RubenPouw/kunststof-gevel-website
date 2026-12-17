@@ -28,7 +28,7 @@ test("footer keeps a visible tel link and renames projecten", () => {
   assert.equal(site.kvk, "66527376");
   assert.equal(site.btw, "NL856594842B01");
   assert.equal(site.iban, "NL20INGB0007321511");
-  assert.match(footer, /IBAN \{site\.iban\}/);
+  assert.match(footer, /IBAN NL20 INGB 0007 3215 11/);
   const bedrijf = footerColumns.find((column) => column.title === "Bedrijf");
   const projecten = bedrijf?.links.find((link) => link.href === "/projecten");
   assert.equal(projecten?.label, "Montage projecten");
@@ -50,7 +50,7 @@ test("samples panel is one navy and the montage line says monteren", () => {
   assert.match(band, /href="\/zakelijk"/);
   assert.deepEqual(businessPoints, [
     "Zakelijk kopen met voordeel",
-    "Bestellen op rekening is mogelijk",
+    "Op rekening voor zakelijke klanten",
     "Gemakkelijk herbestellen",
   ]);
   assert.match(band, /✓/);

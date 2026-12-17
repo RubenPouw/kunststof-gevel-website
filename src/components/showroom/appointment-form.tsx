@@ -278,8 +278,8 @@ export function AppointmentForm({
           {pending ? "Verzenden…" : "Aanvraag versturen"}
         </button>
         <p className="text-[13px] text-kg-text-2">
-          Je hoort van ons. We gebruiken je gegevens alleen voor deze aanvraag.{" "}
-          <Link href="/privacy">Privacy</Link>.
+          Je hoort van ons. We gebruiken je gegevens voor deze aanvraag. Zie onze{" "}
+          <Link href="/privacy">privacyverklaring</Link>.
         </p>
       </div>
     </form>

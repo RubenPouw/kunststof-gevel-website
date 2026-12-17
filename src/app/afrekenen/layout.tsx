@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "Afrekenen",
-  description: "Gegevens voor de Shopify-checkout. Er is pas een bestelling na betaling.",
+  description: "Gegevens voor de checkout. Er is pas een bestelling na betaling.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/afrekenen" },
 };

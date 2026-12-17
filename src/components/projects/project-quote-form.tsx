@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 
 import { submitProjectQuote, type ProjectQuoteState } from "@/app/projecten/actions";
+import { MontageRequestNotice, NewsletterOptIn } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import {
   PROJECT_ATTRIBUTION_KEYS,
@@ -228,18 +229,16 @@ export function ProjectQuoteForm({
               </p>
             ) : null}
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <NewsletterOptIn />
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start">
               <button type="submit" disabled={pending} className={cn(buttonVariants({ variant: "primary", size: "lg" }))}>
                 {pending ? "Verzenden…" : "Verzenden"}
               </button>
-              <p className="text-[13px] text-[var(--color-text-muted)]">
-                We gebruiken uw gegevens alleen voor deze aanvraag.{" "}
-                <a href="/privacy" className="underline">
-                  Privacy
-                </a>
-                . Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
-              </p>
+              <MontageRequestNotice />
             </div>
+            <p className="mt-3 text-[13px] text-[var(--color-text-muted)]">
+              Liever bellen? <a href={site.phoneHref}>{site.phone}</a>.
+            </p>
           </form>
         )}
       </div>

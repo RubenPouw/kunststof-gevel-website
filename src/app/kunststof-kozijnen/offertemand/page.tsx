@@ -18,8 +18,11 @@ export default function OffertemandPage() {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    setItems(readBasket());
-    setReady(true);
+    const next = readBasket();
+    queueMicrotask(() => {
+      setItems(next);
+      setReady(true);
+    });
   }, []);
 
   function remove(item: BasketItem) {

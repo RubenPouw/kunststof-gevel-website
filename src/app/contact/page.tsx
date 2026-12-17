@@ -21,6 +21,20 @@ export default function ContactPage() {
         Voor een prijs: gebruik het offerteformulier, dan hebben we meteen het
         oppervlak.
       </p>
+      <div className="mt-8 max-w-xl border border-kg-lijn bg-white p-5 text-[15px] leading-[1.6]">
+        <p>Pouw Online Group B.V., handelend onder de naam Kunststof-gevel.nl</p>
+        <p>{site.officeAddress}</p>
+        <p>
+          KvK {site.kvk} · Btw {site.btw}
+        </p>
+        <p>
+          Telefoon <a href={site.phoneHref}>{site.phone}</a> · WhatsApp{" "}
+          <a href={site.whatsapp}>{site.mobileDisplay}</a> · <a href={site.emailHref}>{site.email}</a>
+        </p>
+        <p>
+          Showroom (alleen op afspraak): <Link href="/showroom">{site.address}</Link>, ma t/m vr 08:00 - 17:00
+        </p>
+      </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         <a
@@ -48,11 +62,6 @@ export default function ContactPage() {
           <p className="text-[13px] text-[var(--color-text-muted)]">{site.address}</p>
           <p className="text-[13px] text-[var(--color-text-muted)]">{site.addressNote}</p>
           <p className="text-[13px] text-[var(--color-text-muted)]">{site.hours}</p>
-          <p className="mt-2 text-[13px] text-[var(--color-text-muted)]">
-            {site.company}
-            <br />
-            KvK {site.kvk} · BTW {site.btw}
-          </p>
         </div>
       </div>
 

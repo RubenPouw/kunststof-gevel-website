@@ -7,6 +7,7 @@ import { useActionState } from "react";
 import { beginCheckout } from "@/app/afrekenen/actions";
 import { VatBoth } from "@/components/brand/vat-price";
 import { ColourName } from "@/components/catalog/colour-name";
+import { BillieNotice, NewsletterOptOut, PrivacyAfterOrder, TermsCheckbox } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import { moneyForCartLine, useCart } from "@/lib/cart";
@@ -35,6 +36,8 @@ export function CheckoutForm({
   const [customerType, setCustomerType] = useState<"particulier" | "zakelijk">("particulier");
   const [pickup, setPickup] = useState(pickupDefault);
   const [country, setCountry] = useState<"NL" | "BE">("NL");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [businessTerms, setBusinessTerms] = useState(false);
   const [state, action, pending] = useActionState(beginCheckout, { error: null, checkoutUrl: null });
   const material = sumMoney(lines.flatMap((line) => moneyForCartLine(line)?.money ?? []));
   const volume = quoteOrderDiscount(materialIncl);
@@ -194,8 +197,13 @@ export function CheckoutForm({
               <fieldset>
                 <legend className="text-[14px] font-semibold">Betalen</legend>
                 <div className="mt-2 grid gap-2">
-                  <PayOption name="checkout" label="Betalen in de checkout" defaultChecked />
-                  {customerType === "zakelijk" ? <PayOption name="rekening" label="Op rekening" /> : null}
+                  <PayOption name="checkout" label="Direct betalen in de checkout" defaultChecked />
+                  {customerType === "zakelijk" ? (
+                    <>
+                      <PayOption name="rekening" label="Op rekening voor zakelijke klanten" />
+                      <BillieNotice />
+                    </>
+                  ) : null}
                   {klarna ? <PayOption name="klarna" label="Klarna" /> : null}
                   {riverty ? <PayOption name="riverty" label="Riverty, achteraf betalen" /> : null}
                 </div>
@@ -263,16 +271,38 @@ export function CheckoutForm({
                   <dd>{formatPrice(totalIncl)}</dd>
                 </div>
               </dl>
+              <TermsCheckbox checked={termsAccepted} onChange={setTermsAccepted} />
+              {customerType === "zakelijk" ? (
+                <label className="mt-3 flex items-start gap-3 text-[14px] leading-snug">
+                  <input
+                    type="checkbox"
+                    name="termsBusiness"
+                    value="ja"
+                    checked={businessTerms}
+                    onChange={(event) => setBusinessTerms(event.target.checked)}
+                    className="mt-1"
+                  />
+                  <span>Ik bestel als zakelijke klant en ga akkoord met de algemene voorwaarden voor zakelijke klanten.</span>
+                </label>
+              ) : null}
+              <NewsletterOptOut />
               <div className="mt-5 flex flex-wrap gap-2">
                 <button type="button" className={buttonVariants({ variant: "secondary" })} onClick={() => setStep(1)}>
                   Terug
                 </button>
-                <button type="submit" disabled={pending} className={buttonVariants({ variant: "primary" })}>
-                  {pending ? "Checkout starten…" : "Naar betalen"}
+                <button
+                  type="submit"
+                  disabled={pending || !termsAccepted || (customerType === "zakelijk" && !businessTerms)}
+                  className={buttonVariants({ variant: "primary" })}
+                >
+                  {pending ? "Bestelling starten…" : "Bestelling met betalingsverplichting"}
                 </button>
               </div>
+              <PrivacyAfterOrder />
               <p className="mt-3 text-[13px] text-kg-text-2">
-                U betaalt bij Shopify, behalve op rekening. Er is pas een bestelling als die stap lukt. Het bedrag daar is leidend, inclusief btw. Montage zit niet in dat bedrag.
+                U betaalt in de checkout, behalve op rekening voor zakelijke klanten. Wij verzenden na ontvangst van uw
+                betaling. Er is pas een bestelling als de betaling lukt. Het bedrag in de checkout is het bedrag dat u
+                betaalt, inclusief btw. Montage zit niet in dat bedrag.
               </p>
               <p className="mt-3 text-[13px] text-kg-text-2">
                 <Link href="/algemene-voorwaarden">Voorwaarden</Link>

@@ -8,6 +8,7 @@ import { ColourName } from "@/components/catalog/colour-name";
 import { FacadeComplete } from "@/components/catalog/facade-complete";
 import { ShippingEstimate, VatLengthCaption, VatPrice } from "@/components/brand/vat-price";
 import { MontageChoice } from "@/components/cart/montage-choice";
+import { CartPromise, PrivacyAfterOrder, TermsCheckbox } from "@/components/legal/notices";
 import { buttonVariants } from "@/components/ui/button";
 import { quoteOrderDiscount } from "@/lib/catalog/volume-discount";
 import type { CartMontageItem } from "@/lib/cart-montage-request";
@@ -35,6 +36,7 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
   } = useCart();
   const [pickup, setPickup] = useState(false);
   const [montageSent, setMontageSent] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const montageOpen = montageEnabled && montageArea === "inside";
   const montageItems: CartMontageItem[] = lines.flatMap((line) => {
     const resolved = resolveCartLine(line);
@@ -269,18 +271,29 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
               <VatPrice incl={volume.nextKortingIncl} /> korting.
             </p>
           ) : null}
-          {montageQuote ? null : (
+          {lines.length > 0 ? (
+            <>
+              <CartPromise />
+              <TermsCheckbox checked={termsAccepted} onChange={setTermsAccepted} />
+            </>
+          ) : null}
+          {montageQuote || lines.length === 0 ? null : termsAccepted ? (
             <Link
               id="naar-bestellen"
               href={checkoutHref}
-              className={cn(
-                buttonVariants({ variant: "signal", block: true }),
-                "mt-5 no-underline hover:no-underline",
-                lines.length === 0 && "pointer-events-none opacity-45",
-              )}
+              className={cn(buttonVariants({ variant: "signal", block: true }), "mt-5 no-underline hover:no-underline")}
             >
-              Naar bestellen
+              Bestelling met betalingsverplichting
             </Link>
+          ) : lines.length === 0 ? null : (
+            <button
+              id="naar-bestellen"
+              type="button"
+              disabled
+              className={cn(buttonVariants({ variant: "signal", block: true }), "mt-5 opacity-45")}
+            >
+              Bestelling met betalingsverplichting
+            </button>
           )}
           <Link
             href="/offerte"
@@ -292,10 +305,17 @@ export function CartView({ montageEnabled = true }: { montageEnabled?: boolean }
           >
             Bewaar als offerte
           </Link>
+          {lines.length > 0 ? <PrivacyAfterOrder /> : null}
           {montageQuote ? (
-            <Link href={checkoutHref} className="mt-2 block text-center text-[13px] text-kg-text-2 underline">
-              Alleen materialen bestellen
-            </Link>
+            termsAccepted ? (
+              <Link href={checkoutHref} className="mt-2 block text-center text-[13px] text-kg-text-2 underline">
+                Alleen materialen bestellen
+              </Link>
+            ) : (
+              <button type="button" disabled className="mt-2 block w-full text-center text-[13px] text-kg-text-2">
+                Alleen materialen bestellen
+              </button>
+            )
           ) : null}
           {montageEnabled ? (
             <MontageChoice

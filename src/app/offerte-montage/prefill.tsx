@@ -10,7 +10,8 @@ export function MontageQuotePrefill() {
 
   useEffect(() => {
     const stored = localStorage.getItem(MONTAGE_QUOTE_KEY) ?? sessionStorage.getItem(MONTAGE_QUOTE_KEY);
-    setDraft(readMontageQuoteRequest(window.location.search, stored));
+    const next = readMontageQuoteRequest(window.location.search, stored);
+    queueMicrotask(() => setDraft(next));
   }, []);
 
   return (

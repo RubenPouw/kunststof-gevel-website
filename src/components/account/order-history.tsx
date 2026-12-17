@@ -84,13 +84,13 @@ export function OrderHistory({ email }: { email: string }) {
     <section className="mt-10">
       <h2 className="text-[22px] font-bold tracking-[-0.03em]">Bestellingen</h2>
       <p className="mt-2 max-w-xl text-[15px] text-kg-text-2">
-        Opnieuw bestellen zet de regels van een eerdere Shopify-bestelling in uw winkelwagen. U betaalt nog niets.
+        Opnieuw bestellen zet de regels van een eerdere bestelling in uw winkelwagen. U betaalt nog niets.
       </p>
       {orders === null ? <p className="mt-4 text-[15px] text-kg-text-2">Bestellingen laden.</p> : null}
       {orders !== null && !signedIn ? (
         <form onSubmit={onFetch} className="mt-4 grid gap-4 border border-kg-lijn bg-white p-6">
           <p className="text-[14px] text-kg-text-2">
-            Haal uw bestellingen op met het e-mailadres en wachtwoord van uw Shopify-account.
+            Haal uw bestellingen op met het e-mailadres en wachtwoord van uw account.
           </p>
           <label className="grid gap-1.5 text-[13px] font-medium">
             E-mail
@@ -117,7 +117,7 @@ export function OrderHistory({ email }: { email: string }) {
         </p>
       ) : null}
       {signedIn && orders && orders.length === 0 ? (
-        <p className="mt-4 text-[15px] text-kg-text-2">Geen bestellingen op dit Shopify-account.</p>
+        <p className="mt-4 text-[15px] text-kg-text-2">Geen bestellingen op dit account.</p>
       ) : null}
       {signedIn && orders && orders.length > 0 ? (
         <ul className="mt-4 divide-y divide-kg-lijn border-y border-kg-lijn">

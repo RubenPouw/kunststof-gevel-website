@@ -40,7 +40,7 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   const block = read("../src/components/cart/montage-choice.tsx");
   const aside = cart.slice(cart.indexOf("<aside"));
   const overviewAt = aside.indexOf(">Overzicht<");
-  const orderAt = aside.indexOf("Naar bestellen");
+  const orderAt = aside.indexOf("Bestelling met betalingsverplichting");
   const saveAt = aside.indexOf("Bewaar als offerte");
   const choiceAt = aside.indexOf("<MontageChoice");
   assert.ok(overviewAt >= 0 && orderAt > overviewAt && saveAt > orderAt && choiceAt > saveAt);
@@ -70,7 +70,7 @@ test("cart shows the choice above the totals, with the live payment methods", ()
   assert.equal(/\d{2,4}[\s-]?\d{3}[\s-]?\d{2,4}/.test(block), false);
   assert.equal(block.includes("aria-pressed={true}"), false);
   assert.match(cart, /montageOverviewLabel\(montageKeuze\)/);
-  assert.match(cart, /Naar bestellen/);
+  assert.match(cart, /Bestelling met betalingsverplichting/);
   assert.equal(cart.includes("Offerte aanvragen incl. montage"), false);
   assert.equal(cart.includes("#montage-aanvraag"), false);
   assert.match(cart, /Alleen materialen bestellen/);

@@ -74,6 +74,11 @@ export default async function ShowroomPage({ searchParams }: Props) {
               In Hedel liggen gevelpanelen, kleuren, dakranden en HPL klaar. U ziet ze en u voelt ze. Alleen op
               afspraak. De koffie staat klaar.
             </p>
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.5] text-kg-text-2">
+              Showroom en afhaalpunt Hedel, alleen op afspraak. Maak een afspraak via{" "}
+              <a href={site.phoneHref}>{site.phone}</a> of <a href={site.emailHref}>{site.email}</a>. Hedel is ook ons
+              retouradres (alleen na aanmelding), maar geen postadres. Ons vestigings- en postadres is {site.officeAddress}.
+            </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href="#afspraak" className={cn(buttonVariants({ variant: "primary", size: "lg" }))}>
                 {sent ? "Aanvraag ontvangen" : "Vraag een afspraak aan"}

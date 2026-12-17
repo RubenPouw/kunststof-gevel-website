@@ -3,7 +3,6 @@
 import { cookies } from "next/headers";
 
 import { paymentMethodsEnabled } from "@/lib/payments";
-import { deliveryCountryCodes } from "@/lib/shopify/countries";
 import { parseMontageKeuze } from "@/lib/montage-choice";
 import { montageEnabled } from "@/lib/montage-flag";
 import { createShopifyCheckout, type CheckoutLineInput } from "@/lib/shopify/checkout";
@@ -15,17 +14,18 @@ export type CheckoutActionState = { error: string | null; checkoutUrl: string | 
 export async function beginCheckout(_prev: CheckoutActionState, formData: FormData): Promise<CheckoutActionState> {
   const pickup = String(formData.get("pickup") ?? "") === "1";
   const business = String(formData.get("customerType") ?? "") === "zakelijk";
-  let country: "NL" | "BE" = String(formData.get("country") ?? "NL") === "BE" ? "BE" : "NL";
+  const country: "NL" | "BE" = String(formData.get("country") ?? "NL") === "BE" ? "BE" : "NL";
   if (country === "BE") {
-    const allowed = await deliveryCountryCodes();
-    if (!allowed.includes("BE")) {
-      return {
-        error: "België is geen leverland. Kies Nederland of bel ons.",
-        checkoutUrl: null,
-      };
-    }
-  } else {
-    country = "NL";
+    return {
+      error: "Levering in België kan alleen op aanvraag. Vraag een offerte aan. In de checkout leveren we in Nederland.",
+      checkoutUrl: null,
+    };
+  }
+  if (String(formData.get("terms") ?? "") !== "ja") {
+    return { error: "Vink de algemene voorwaarden aan om te bestellen.", checkoutUrl: null };
+  }
+  if (business && String(formData.get("termsBusiness") ?? "") !== "ja") {
+    return { error: "Vink de zakelijke voorwaarden aan om als bedrijf te bestellen.", checkoutUrl: null };
   }
   const required = ["name", "email", "phone", ...(pickup ? [] : ["address", "city", "postcode"])] as const;
   if (required.some((key) => String(formData.get(key) ?? "").trim().length < 2)) {
@@ -85,8 +85,9 @@ export async function beginCheckout(_prev: CheckoutActionState, formData: FormDa
       reference: String(formData.get("reference") ?? "").slice(0, 40),
       deliveryDate: String(formData.get("deliveryDate") ?? "").slice(0, 10),
       pickup,
-      country: pickup ? "NL" : country,
+      country: "NL",
       payment,
+      newsletterOptOut: String(formData.get("newsletterOptOut") ?? "") === "ja",
     },
   });
 

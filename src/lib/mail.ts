@@ -31,12 +31,15 @@ function providerName(value: string | undefined): Provider | "auto" | "invalid" 
   return "invalid";
 }
 
+/** Operationeel postvak als de env leeg is. Het publieke adres op de site is site.email. */
+const MAILBOX_FALLBACK = "info@kunststof-gevel.nl";
+
 function fromAddress() {
-  return process.env.LEAD_EMAIL_FROM?.trim() || site.email;
+  return process.env.LEAD_EMAIL_FROM?.trim() || MAILBOX_FALLBACK;
 }
 
 function toAddress() {
-  return process.env.LEAD_EMAIL_TO?.trim() || site.email;
+  return process.env.LEAD_EMAIL_TO?.trim() || MAILBOX_FALLBACK;
 }
 
 function smtpHost() {
@@ -44,7 +47,7 @@ function smtpHost() {
 }
 
 function smtpUser() {
-  return process.env.SMTP_USER?.trim() || site.email;
+  return process.env.SMTP_USER?.trim() || MAILBOX_FALLBACK;
 }
 
 function smtpPort() {
@@ -90,7 +93,7 @@ export function missingMailEnv(): string[] {
 /**
  * Gmail SMTP is the default. The names Render sets are SMTP_HOST, SMTP_PORT,
  * SMTP_SECURE, SMTP_USER and SMTP_PASS. LEAD_EMAIL_FROM and LEAD_EMAIL_TO
- * fall back to info@kunststof-gevel.nl when they are empty.
+ * fall back to the operational mailbox when they are empty. The public address stays site.email.
  */
 export function leadMailPlan() {
   const provider = detectProvider();

@@ -234,7 +234,7 @@ export function shippingEstimateBothCopy() {
 }
 
 export function shippingPolicyCopy() {
-  return `We leveren in Nederland. Onder ${formatPrice(FREE_SHIPPING_FROM)} incl. btw rekenen we in de winkelwagen ${formatPrice(SHIPPING_FLAT)} incl. btw verzending als indicatie. Daarboven is de indicatie gratis. Het bedrag in de Shopify-checkout is leidend, omdat de vervoerder en het gewicht daar worden bepaald.`;
+  return `We leveren in Nederland. Levering in België kan alleen op aanvraag. Onder ${formatPrice(FREE_SHIPPING_FROM)} incl. btw rekenen we in de winkelwagen ${formatPrice(SHIPPING_FLAT)} incl. btw verzending als indicatie. Daarboven is de indicatie gratis. Het bedrag in de Shopify-checkout is leidend, omdat de vervoerder en het gewicht daar worden bepaald.`;
 }
 
 export function formatLengthMm(length: string) {

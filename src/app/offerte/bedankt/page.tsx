@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { RememberLead } from "@/components/account/remember-lead";
 import { buttonVariants } from "@/components/ui/button";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, inclVat } from "@/lib/format";
 import { montageIndicationCopy } from "@/lib/quote";
 import { site } from "@/lib/site";
 
@@ -55,10 +55,15 @@ export default async function OfferteBedanktPage({
         {area > 0 && !montage && low > 0 && high > 0 ? (
           <p className="mt-4 bg-kg-offwhite px-4 py-3 text-[14px]">
             Indicatie voor materiaal voor {area} m²:{" "}
-            <strong className="font-mono text-[22px] font-medium">
-              {formatPrice(low)} tot {formatPrice(high)}
-            </strong>{" "}
-            excl. btw. Dit is geen offerte. De vaste prijs volgt na opname.
+            <strong className="kg-vat font-mono text-[22px] font-medium">
+              <span className="kg-vat-incl">
+                {formatPrice(inclVat(low))} tot {formatPrice(inclVat(high))} incl. btw
+              </span>
+              <span className="kg-vat-excl">
+                {formatPrice(low)} tot {formatPrice(high)} excl. btw
+              </span>
+            </strong>
+            . Dit is geen offerte. De vaste prijs volgt na opname.
           </p>
         ) : null}
         <div className="mt-8 flex flex-wrap gap-3">

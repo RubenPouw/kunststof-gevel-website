@@ -35,10 +35,21 @@ export function organizationJsonLd() {
     description: site.description,
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.street,
-      postalCode: site.postalCode,
-      addressLocality: site.city,
+      streetAddress: site.officeStreet,
+      postalCode: site.officePostalCode,
+      addressLocality: site.officeCity,
       addressCountry: "NL",
+    },
+    location: {
+      "@type": "Store",
+      name: "Showroom en afhaalpunt Hedel",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: site.street,
+        postalCode: site.postalCode,
+        addressLocality: site.city,
+        addressCountry: "NL",
+      },
     },
     openingHoursSpecification: [
       {

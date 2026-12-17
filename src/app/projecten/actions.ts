@@ -72,6 +72,7 @@ export async function submitProjectQuote(
     delen: listField(formData, "deel_van_het_huis"),
     maand: textField(formData, "maand"),
     afmetingen: textField(formData, "afmetingen"),
+    nieuwsbrief: formData.get("newsletter") === "ja",
     companyWebsite: textField(formData, "companyWebsite"),
     attribution: {
       utm_source: textField(formData, "utm_source"),

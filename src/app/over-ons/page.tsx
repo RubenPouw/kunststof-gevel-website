@@ -18,10 +18,11 @@ export default function OverOnsPage() {
       <h1 className="mt-2">Webshop eerst. Montage als u wilt.</h1>
       <div className="mt-8 space-y-5 text-[var(--color-text-soft)]">
         <p>
-          {site.name} is de webshop van {site.company} voor kunststof
-          gevelbekleding, dakranden en kozijnafwerking. KvK {site.kvk}, BTW {site.btw}.
-          De showroom aan de {site.address} is alleen op afspraak. U bestelt online,
-          of wij rekenen een vaste prijs voor plaatsing.
+          {site.name} is een handelsnaam van {site.company}. Vestigings- en postadres: {site.officeAddress}. KvK{" "}
+          {site.kvk}, btw {site.btw}. Mail <a href={site.emailHref}>{site.email}</a> of bel{" "}
+          <a href={site.phoneHref}>{site.phone}</a>. De showroom, het afhaalpunt en het retouradres aan de {site.address}{" "}
+          zijn alleen op afspraak. Hedel is geen postadres. U bestelt online, of wij rekenen een vaste prijs voor
+          plaatsing.
         </p>
         <p>
           We werken landelijk, met vaste ploegen en een korte lijst merken die
@@ -38,8 +39,15 @@ export default function OverOnsPage() {
 
       <dl className="mt-12 grid gap-4 sm:grid-cols-2">
         <div className="border border-[var(--color-border)] bg-surface p-5">
-          <dt className="text-[13px] text-[var(--color-text-muted)]">Adres</dt>
-          <dd className="mt-1 font-heading text-[22px] font-semibold">{site.address}</dd>
+          <dt className="text-[13px] text-[var(--color-text-muted)]">Vestiging en post</dt>
+          <dd className="mt-1 font-heading text-[22px] font-semibold">{site.officeAddress}</dd>
+        </div>
+        <div className="border border-[var(--color-border)] bg-surface p-5">
+          <dt className="text-[13px] text-[var(--color-text-muted)]">Showroom, afhaalpunt en retouradres</dt>
+          <dd className="mt-1 font-heading text-[22px] font-semibold">
+            <Link href="/showroom">{site.address}</Link>
+          </dd>
+          <dd className="mt-1 text-[14px] text-[var(--color-text-muted)]">Alleen op afspraak, geen postadres.</dd>
         </div>
         <div className="border border-[var(--color-border)] bg-surface p-5">
           <dt className="text-[13px] text-[var(--color-text-muted)]">Bereikbaar</dt>
